@@ -63,7 +63,7 @@ var allowedFonts = map[string]bool{
 	"Roboto": true, "Open Sans": true, "Montserrat": true, "Lato": true,
 	"Poppins": true, "Inter": true, "DM Sans": true, "Public Sans": true,
 	"Manrope": true, "Sora": true, "Outfit": true, "Urbanist": true,
-	"Space Grotesk": true, "Geist": true, "JetBrains Mono": true, "Space Mono": true,
+	"Space Grotesk": true, "Geist": true, "Inter Tight": true, "JetBrains Mono": true, "Space Mono": true,
 	"Geist Mono": true, "Lora": true, "Rajdhani": true, "Gabarito": true,
 	"Oxanium": true, "Russo one": true, "Bricolage Grotesque": true, "Onest": true,
 }

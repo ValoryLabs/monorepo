@@ -41,6 +41,7 @@ const fonts: string[] = [
   'Urbanist',
   'Space Grotesk',
   'Geist',
+  'Inter Tight',
   'JetBrains Mono',
   'Space Mono',
   'Geist Mono',
