@@ -22,12 +22,18 @@ func registerUtils(api huma.API, a *API) {
 // pingOutput mirrors the previous /utils/ping payload. uptime stays the epoch
 // timestamp of the previous time.time() semantics.
 type pingOutput struct {
-	Ping            string  `json:"ping"`
-	StatusValue     string  `json:"status"`
-	Timestamp       string  `json:"timestamp"`
-	Uptime          float64 `json:"uptime"`
-	SchedulerRunning bool   `json:"scheduler_running"`
-	RedisConnected  bool    `json:"redis_connected"`
+	Ping             string  `json:"ping"`
+	StatusValue      string  `json:"status"`
+	Timestamp        string  `json:"timestamp"`
+	Uptime           float64 `json:"uptime"`
+	SchedulerRunning bool    `json:"scheduler_running"`
+	RedisConnected   bool    `json:"redis_connected"`
+}
+
+// pingBody is the huma output wrapper; without a Body field huma treats the
+// response as contentless (204) and dumps fields into headers.
+type pingBody struct {
+	Body pingOutput
 }
 
 // isoformat renders a Python datetime.now().isoformat()-style timestamp:
@@ -42,7 +48,7 @@ func isoformat(t time.Time) string {
 	return base + "." + t.Format(".000000")[1:]
 }
 
-func (a *API) ping(ctx context.Context, _ *struct{}) (*pingOutput, error) {
+func (a *API) ping(ctx context.Context, _ *struct{}) (*pingBody, error) {
 	now := a.deps.Clock()
 
 	redisConnected := false
@@ -52,12 +58,12 @@ func (a *API) ping(ctx context.Context, _ *struct{}) (*pingOutput, error) {
 		cancel()
 	}
 
-	return &pingOutput{
-		Ping:            "pong!",
-		StatusValue:     "healthy",
-		Timestamp:       isoformat(now),
-		Uptime:          float64(now.UnixNano()) / 1e9,
+	return &pingBody{Body: pingOutput{
+		Ping:             "pong!",
+		StatusValue:      "healthy",
+		Timestamp:        isoformat(now),
+		Uptime:           float64(now.UnixNano()) / 1e9,
 		SchedulerRunning: a.deps.Scheduler.Running(),
-		RedisConnected:  redisConnected,
-	}, nil
+		RedisConnected:   redisConnected,
+	}}, nil
 }

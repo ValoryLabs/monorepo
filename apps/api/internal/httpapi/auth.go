@@ -7,7 +7,9 @@ import (
 	"encoding/json"
 	"errors"
 	"math/big"
+	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -37,6 +39,43 @@ const (
 	twitchStateCookie = "twitch_state"
 	authCookie        = "Authorization"
 )
+
+// setCookieHeader appends a Set-Cookie header with canonical attribute
+// casing (Domain, Path, Expires, Max-Age, Secure, SameSite). Fiber serializes
+// through fasthttp, which emits lowercase attributes (max-age, domain,
+// secure), and net/http's Cookie.String strips a cookie domain's leading
+// dot; the previous FastAPI backend emitted the canonical form with the dot
+// preserved, which browsers observe either way but clients assert.
+func setCookieHeader(c *fiber.Ctx, name, value, domain string, maxAge int, expires time.Time, secure bool, sameSite string) {
+	var b strings.Builder
+	b.WriteString(name)
+	b.WriteByte('=')
+	b.WriteString(value)
+	if domain != "" {
+		b.WriteString("; Domain=")
+		b.WriteString(domain)
+	}
+	if path := c.Path(); path != "" {
+		b.WriteString("; Path=")
+		b.WriteString(path)
+	}
+	if !expires.IsZero() {
+		b.WriteString("; Expires=")
+		b.WriteString(expires.UTC().Format(http.TimeFormat))
+	}
+	if maxAge > 0 {
+		b.WriteString("; Max-Age=")
+		b.WriteString(strconv.Itoa(maxAge))
+	}
+	if secure {
+		b.WriteString("; Secure")
+	}
+	if sameSite != "" {
+		b.WriteString("; SameSite=")
+		b.WriteString(sameSite)
+	}
+	c.Append(fiber.HeaderSetCookie, b.String())
+}
 
 // errMissingSub marks a valid token whose payload lacks the sub claim.
 var errMissingSub = errors.New("token payload does not contain 'sub' field")
@@ -94,16 +133,8 @@ func (a *API) twitchLogin(ctx context.Context, _ *struct{}) (out *redirectOutput
 		a.log.Warn("Redis cache not available, continuing without state caching")
 	}
 
-	fiberCtx.Cookie(&fiber.Cookie{
-		Name:     twitchStateCookie,
-		Value:    state,
-		MaxAge:   int(oauthStateTTL.Seconds()),
-		Path:     "/",
-		Domain:   a.cfg.CookieDomain(),
-		Secure:   !a.cfg.Debug,
-		HTTPOnly: false,
-		SameSite: "Lax",
-	})
+	setCookieHeader(fiberCtx, twitchStateCookie, state, a.cfg.CookieDomain(),
+		int(oauthStateTTL.Seconds()), time.Time{}, !a.cfg.Debug, "Lax")
 
 	a.log.Info("Initiated Twitch OAuth login")
 	return &redirectOutput{
@@ -192,26 +223,12 @@ func (a *API) twitchCallback(ctx context.Context, input *callbackInput) (out *re
 		return nil, apiErr(500, "Internal server error during authentication")
 	}
 
-	fiberCtx.Cookie(&fiber.Cookie{
-		Name:     authCookie,
-		Value:    token,
-		MaxAge:   sessionCookieMaxAge,
-		Expires:  expiresAt,
-		Path:     "/",
-		Domain:   a.cfg.CookieDomain(),
-		Secure:   !a.cfg.Debug,
-		HTTPOnly: false, // the frontend reads document.cookie
-		SameSite: "Lax",
-	})
+	setCookieHeader(fiberCtx, authCookie, token, a.cfg.CookieDomain(),
+		sessionCookieMaxAge, expiresAt, !a.cfg.Debug, "Lax")
 
 	// Clear the state cookie with the same domain it was set with.
-	fiberCtx.Cookie(&fiber.Cookie{
-		Name:    twitchStateCookie,
-		Value:   "",
-		Expires: time.Unix(0, 0),
-		Path:    "/",
-		Domain:  a.cfg.CookieDomain(),
-	})
+	setCookieHeader(fiberCtx, twitchStateCookie, "", a.cfg.CookieDomain(),
+		0, time.Unix(0, 0), false, "")
 
 	a.log.Info("Successfully authenticated user via Twitch OAuth")
 	return &redirectOutput{

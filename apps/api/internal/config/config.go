@@ -28,8 +28,7 @@ const (
 	DefaultRedisIP       = "localhost"
 	DefaultRedisPort     = 6379
 
-	DefaultCacheTTL               = 60 * 60 * 24 * 31 // 31 days
-	DefaultSchedulerUpdateInterval = 30
+	DefaultCacheTTL = 60 * 60 * 24 * 31 // 31 days
 )
 
 // Environment variable names, kept identical to the Python backend.
@@ -70,9 +69,7 @@ type Config struct {
 	RedisIP       string
 	RedisPort     int
 
-	CacheTTL                int
-	SchedulerUpdateInterval int
-	SchedulerEnabled        bool
+	CacheTTL int
 }
 
 // Load resolves the configuration. envPath optionally forces a specific .env
@@ -97,18 +94,6 @@ func Load(envPath string) (Config, error) {
 		return Config{}, err
 	}
 	cfg.CacheTTL = cacheTTL
-
-	schedInterval, err := getInt("SCHEDULER_UPDATE_INTERVAL", DefaultSchedulerUpdateInterval)
-	if err != nil {
-		return Config{}, err
-	}
-	cfg.SchedulerUpdateInterval = schedInterval
-
-	schedEnabled, err := getBool("SCHEDULER_ENABLED", true)
-	if err != nil {
-		return Config{}, err
-	}
-	cfg.SchedulerEnabled = schedEnabled
 
 	cfg.SecretKey = getRequiredName(EnvSecretKey)
 	cfg.Algorithm = getRequiredName(EnvAlgorithm)
@@ -207,13 +192,25 @@ func (c Config) validateProduction() error {
 	return nil
 }
 
-// RedirectURI is the Twitch OAuth callback URL, matching the Python computed
-// setting: https://<APP_BACKEND>/api/auth/callback.
-func (c Config) RedirectURI() string {
-	return "https://" + c.AppBackend + "/api/auth/callback"
+// oauthScheme is https in production and http in DEBUG, where the backend is
+// exposed directly without a TLS-terminating reverse proxy.
+func (c Config) oauthScheme() string {
+	if c.Debug {
+		return "http://"
+	}
+	return "https://"
 }
 
-// FrontendCallbackURL is where OAuth success redirects the browser.
+// RedirectURI is the OAuth redirect URI registered in the Twitch developer
+// setting: <oauthScheme><APP_BACKEND>/api/auth/callback.
+func (c Config) RedirectURI() string {
+	return c.oauthScheme() + c.AppBackend + "/api/auth/callback"
+}
+
+// FrontendCallbackURL is where OAuth success redirects the browser. The
+// redirect always lands on the public HTTPS frontend: the auth cookie is set
+// for its domain and the browser carries it through the production origin
+// even when the backend runs in DEBUG over plain HTTP.
 func (c Config) FrontendCallbackURL() string {
 	return "https://" + c.AppFrontend + "/callback"
 }
@@ -250,7 +247,7 @@ func (c Config) RedisUsername() string {
 // CookieDomain is the cookie domain used by the auth endpoints.
 func (c Config) CookieDomain() string {
 	if c.Debug {
-		return "valory.localhost"
+		return "localhost"
 	}
 	return ".valory.su"
 }

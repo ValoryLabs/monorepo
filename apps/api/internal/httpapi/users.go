@@ -63,7 +63,18 @@ type userProfile struct {
 	OverlayID         string  `json:"overlay_id"`
 }
 
-func (a *API) readUsersMe(ctx context.Context, _ *struct{}) (out *userProfile, err error) {
+// userBody is the huma output wrapper; without a Body field huma treats the
+// response as contentless (204).
+type userBody struct {
+	Body userProfile
+}
+
+// messageBody is the huma output wrapper for {"message": ...} responses.
+type messageBody struct {
+	Body messageResponse
+}
+
+func (a *API) readUsersMe(ctx context.Context, _ *struct{}) (out *userBody, err error) {
 	defer catch(&err, "Internal server error")
 
 	fiberCtx := fiberFromCtx(ctx)
@@ -79,7 +90,7 @@ func (a *API) readUsersMe(ctx context.Context, _ *struct{}) (out *userProfile, e
 		return nil, apiErr(500, "Internal server error")
 	}
 
-	return &userProfile{
+	return &userBody{Body: userProfile{
 		ID:                user.ID,
 		TwitchID:          user.TwitchID,
 		BroadcasterType:   user.BroadcasterType,
@@ -87,12 +98,12 @@ func (a *API) readUsersMe(ctx context.Context, _ *struct{}) (out *userProfile, e
 		Username:          user.Username,
 		AvatarURL:         user.AvatarURL,
 		OverlayID:         overlay.ID.String(),
-	}, nil
+	}}, nil
 }
 
 func (a *API) setRiotID(ctx context.Context, input *struct {
 	Body riotIDRequest
-}) (out *messageResponse, err error) {
+}) (out *messageBody, err error) {
 	defer catch(&err, "Internal server error")
 
 	fiberCtx := fiberFromCtx(ctx)
@@ -115,12 +126,12 @@ func (a *API) setRiotID(ctx context.Context, input *struct {
 		a.log.Warn("Failed to set Riot ID")
 		return nil, apiErr(500, "Failed to set Riot ID. User not  found")
 	}
-	return &messageResponse{Message: "Riot ID set successfully"}, nil
+	return &messageBody{Body: messageResponse{Message: "Riot ID set successfully"}}, nil
 }
 
 func (a *API) setHdevAPIKey(ctx context.Context, input *struct {
 	Body hdevApiKeyRequest
-}) (out *messageResponse, err error) {
+}) (out *messageBody, err error) {
 	defer catch(&err, "Internal server error")
 
 	fiberCtx := fiberFromCtx(ctx)
@@ -143,7 +154,7 @@ func (a *API) setHdevAPIKey(ctx context.Context, input *struct {
 		a.log.Warn("Failed to set HDEV API key")
 		return nil, apiErr(500, "Failed to set HDEV API key. User not found")
 	}
-	return &messageResponse{Message: "HDEV API key set successfully"}, nil
+	return &messageBody{Body: messageResponse{Message: "HDEV API key set successfully"}}, nil
 }
 
 // messageResponse is the shared {"message": ...} payload.
@@ -152,8 +163,11 @@ type messageResponse struct {
 }
 
 // overlaySettingsRequest carries the optional camelCase overlay fields. The
-// previous endpoint ignored unknown keys and only sent provided values.
+// previous endpoint ignored unknown keys and only sent provided values, so
+// the generated schema allows (and unmarshalling drops) unknown properties.
 type overlaySettingsRequest struct {
+	_ struct{} `additionalProperties:"true"`
+
 	OverlayStyle               *string `json:"overlayStyle,omitempty"`
 	BackgroundColor            *string `json:"backgroundColor,omitempty"`
 	DisabledBackground         *bool   `json:"disabledBackground,omitempty"`
@@ -247,6 +261,11 @@ type overlaySettingsResponse struct {
 	Settings map[string]any `json:"settings"`
 }
 
+// overlaySettingsBody is the huma output wrapper.
+type overlaySettingsBody struct {
+	Body overlaySettingsResponse
+}
+
 // overlaySettingsMap converts an overlay into the camelCase settings object.
 func overlaySettingsMap(o *model.Overlay) map[string]any {
 	return map[string]any{
@@ -278,7 +297,7 @@ func overlaySettingsMap(o *model.Overlay) map[string]any {
 
 func (a *API) saveOverlaySettings(ctx context.Context, input *struct {
 	Body overlaySettingsRequest
-}) (out *overlaySettingsResponse, err error) {
+}) (out *overlaySettingsBody, err error) {
 	defer catch(&err, "Internal server error while saving overlay settings")
 
 	fiberCtx := fiberFromCtx(ctx)
@@ -302,8 +321,8 @@ func (a *API) saveOverlaySettings(ctx context.Context, input *struct {
 	}
 
 	a.log.Info("Overlay settings saved", "user_id", user.ID)
-	return &overlaySettingsResponse{
+	return &overlaySettingsBody{Body: overlaySettingsResponse{
 		Message:  "Overlay settings saved successfully",
 		Settings: overlaySettingsMap(saved),
-	}, nil
+	}}, nil
 }

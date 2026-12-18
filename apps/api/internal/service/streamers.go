@@ -24,42 +24,6 @@ const (
 	StreamersCacheTTL = 300 * time.Second
 )
 
-// STREAMER_USERNAMES preserved verbatim from the Python router (order matters:
-// it defines the stable base order for ties).
-var StreamerUsernames = []string{
-	"hardywtffell",
-	"akakiryuuu",
-	"akaira",
-	"samuraj",
-	"pa1ka",
-	"hiemo0",
-	"averash1",
-	"MAGICXcmd",
-	"TimoshkaXgenius",
-	"kirisaa",
-	"mplatooo",
-	"sharrny",
-	"Sindics",
-	"asyouwisxh",
-	"hytaim",
-	"d3nzvlr",
-	"keilaqt",
-	"poluvme",
-	"kkkayten",
-	"ssshapa",
-	"pyrolll",
-	"batujnax",
-	"q1ngvl",
-	"4min21sec",
-	"ka1davl",
-	"kospa1n",
-	"callmeakumu",
-	"yoh7zzz",
-	"pholmys",
-	"dukynho",
-	"digisaka",
-}
-
 // Streamer is one entry of the shared cache. The JSON shape matches the
 // Python cache (viewers/game/title are null when the streamer is offline).
 type Streamer struct {
@@ -108,13 +72,14 @@ type StreamersService struct {
 	group singleflight.Group
 }
 
-// NewStreamers builds the service. usernames defaults to StreamerUsernames;
-// tests inject smaller fixtures.
+// NewStreamers builds the service. Callers pass the tracked usernames
+// explicitly; an empty (or absent) list disables the Twitch polling and the
+// service serves only what is already in the cache.
 func NewStreamers(client TwitchClient, cacheClient cache.Client, log *slog.Logger, usernames ...[]string) *StreamersService {
 	if log == nil {
 		log = slog.Default()
 	}
-	list := StreamerUsernames
+	list := []string{}
 	if len(usernames) > 0 {
 		list = usernames[0]
 	}
@@ -161,6 +126,10 @@ func (s *StreamersService) Update(ctx context.Context) []Streamer {
 }
 
 func (s *StreamersService) update(ctx context.Context) []Streamer {
+	if len(s.usernames) == 0 {
+		return nil
+	}
+
 	s.log.Info("Updating streamers cache from Twitch API")
 
 	streams := s.client.GetStreamsStatus(ctx, s.usernames)

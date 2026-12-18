@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"fmt"
+	"strconv"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/gofiber/fiber/v2"
@@ -111,11 +112,21 @@ func limitError(max int) error {
 	}})
 }
 
-// resolveLimit treats 0 as "absent" and validates the range the previous
-// backend enforced through FastAPI's Query constraints.
-func resolveLimit(value, max int) (*int, error) {
-	if value == 0 {
+// parseLimit mirrors the previous Optional[int] Query(None, ge=1, le=N)
+// constraints: an absent parameter allows everything; a non-integer value or
+// one outside the range is a FastAPI-style 422. Huma rejects pointer query
+// parameters, so the limit arrives as its raw string.
+func parseLimit(raw string, max int) (*int, error) {
+	if raw == "" {
 		return nil, nil
+	}
+	value, err := strconv.Atoi(raw)
+	if err != nil {
+		return nil, validationErr([]validationItem{{
+			Loc:  []string{"query", "limit"},
+			Msg:  "Input should be a valid integer, unable to parse string as an integer",
+			Type: "int_parsing",
+		}})
 	}
 	if value < 1 || value > max {
 		return nil, limitError(max)
@@ -123,14 +134,23 @@ func resolveLimit(value, max int) (*int, error) {
 	return &value, nil
 }
 
+// withLimitDefault applies a default to an absent limit (the previous
+// backend's Query(10, ...) semantics).
+func withLimitDefault(value *int, def int) *int {
+	if value == nil {
+		return &def
+	}
+	return value
+}
+
 func (a *API) getOnlineStreamers(ctx context.Context, input *struct {
-	Limit        int  `query:"limit" default:"0"`
-	VerifiedOnly bool `query:"verified_only"`
-	RefreshCache bool `query:"refresh_cache"`
+	Limit        string `query:"limit"`
+	VerifiedOnly bool   `query:"verified_only"`
+	RefreshCache bool   `query:"refresh_cache"`
 }) (out *streamerList, err error) {
 	defer catch(&err, "Failed to get online streamers")
 
-	limit, err := resolveLimit(input.Limit, 100)
+	limit, err := parseLimit(input.Limit, 100)
 	if err != nil {
 		return nil, err
 	}
@@ -139,20 +159,20 @@ func (a *API) getOnlineStreamers(ctx context.Context, input *struct {
 	if err != nil {
 		return nil, err
 	}
-	online := service.SortOnline(service.FilterStreamers(data, boolPtr(input.VerifiedOnly), nil))
+	online := service.SortOnline(service.FilterStreamers(data, boolPtr(input.VerifiedOnly), boolPtr(true)))
 	items := toItems(service.LimitStreamers(online, limit))
 	return &streamerList{Body: items}, nil
 }
 
 func (a *API) getAllStreamers(ctx context.Context, input *struct {
-	LiveOnly     bool `query:"live_only"`
-	VerifiedOnly bool `query:"verified_only"`
-	Limit        int  `query:"limit" default:"0"`
-	RefreshCache bool `query:"refresh_cache"`
+	LiveOnly     bool   `query:"live_only"`
+	VerifiedOnly bool   `query:"verified_only"`
+	Limit        string `query:"limit"`
+	RefreshCache bool   `query:"refresh_cache"`
 }) (out *streamerList, err error) {
 	defer catch(&err, "Failed to get streamers")
 
-	limit, err := resolveLimit(input.Limit, 100)
+	limit, err := parseLimit(input.Limit, 100)
 	if err != nil {
 		return nil, err
 	}
@@ -166,9 +186,14 @@ func (a *API) getAllStreamers(ctx context.Context, input *struct {
 	return &streamerList{Body: items}, nil
 }
 
+// statsBody is the huma output wrapper.
+type statsBody struct {
+	Body service.StreamersStats
+}
+
 func (a *API) getStreamersStats(ctx context.Context, input *struct {
 	RefreshCache bool `query:"refresh_cache"`
-}) (out *service.StreamersStats, err error) {
+}) (out *statsBody, err error) {
 	defer catch(&err, "Failed to get streamers statistics")
 
 	data, err := a.loadStreamers(ctx, input.RefreshCache)
@@ -176,20 +201,20 @@ func (a *API) getStreamersStats(ctx context.Context, input *struct {
 		return out, err
 	}
 	stats := service.BuildStats(data, input.RefreshCache)
-	return &stats, nil
+	return &statsBody{Body: stats}, nil
 }
 
 func (a *API) getSortedStreamers(ctx context.Context, input *struct {
-	SortBy       service.SortBy    `query:"sort_by" enum:"followers,viewers,username,live_status"`
-	SortOrder    service.SortOrder `query:"sort_order" enum:"asc,desc"`
+	SortBy       service.SortBy    `query:"sort_by" enum:"followers,viewers,username,live_status" default:"followers"`
+	SortOrder    service.SortOrder `query:"sort_order" enum:"asc,desc" default:"desc"`
 	LiveOnly     bool              `query:"live_only"`
 	VerifiedOnly bool              `query:"verified_only"`
-	Limit        int               `query:"limit" default:"0"`
+	Limit        string            `query:"limit"`
 	RefreshCache bool              `query:"refresh_cache"`
 }) (out *streamerList, err error) {
 	defer catch(&err, "Failed to get sorted streamers")
 
-	limit, err := resolveLimit(input.Limit, 100)
+	limit, err := parseLimit(input.Limit, 100)
 	if err != nil {
 		return nil, err
 	}
@@ -205,15 +230,15 @@ func (a *API) getSortedStreamers(ctx context.Context, input *struct {
 }
 
 func (a *API) getTopStreamers(ctx context.Context, input *struct {
-	By           service.SortBy `query:"by" enum:"followers,viewers,username,live_status"`
-	Limit        int            `query:"limit" default:"10"`
+	By           service.SortBy `query:"by" enum:"followers,viewers,username,live_status" default:"followers"`
+	Limit        string         `query:"limit"`
 	LiveOnly     bool           `query:"live_only"`
 	VerifiedOnly bool           `query:"verified_only"`
 	RefreshCache bool           `query:"refresh_cache"`
 }) (out *streamerList, err error) {
 	defer catch(&err, "Failed to get top streamers")
 
-	limit, err := resolveLimit(input.Limit, 50)
+	limit, err := parseLimit(input.Limit, 50)
 	if err != nil {
 		return nil, err
 	}
@@ -224,22 +249,23 @@ func (a *API) getTopStreamers(ctx context.Context, input *struct {
 	}
 	filtered := service.FilterStreamers(data, boolPtr(input.VerifiedOnly), boolPtr(input.LiveOnly))
 	// "top" is always descending regardless of an order parameter.
+	limit = withLimitDefault(limit, 10)
 	sorted := service.SortByField(filtered, input.By, service.SortDesc)
 	items := toItems(service.LimitStreamers(sorted, limit))
 	return &streamerList{Body: items}, nil
 }
 
 func (a *API) getMixedSortedStreamers(ctx context.Context, input *struct {
-	PrimarySort   service.SortBy    `query:"primary_sort" enum:"followers,viewers,username,live_status"`
-	SecondarySort service.SortBy    `query:"secondary_sort" enum:"followers,viewers,username,live_status"`
-	SortOrder     service.SortOrder `query:"sort_order" enum:"asc,desc"`
+	PrimarySort   service.SortBy    `query:"primary_sort" enum:"followers,viewers,username,live_status" default:"live_status"`
+	SecondarySort service.SortBy    `query:"secondary_sort" enum:"followers,viewers,username,live_status" default:"followers"`
+	SortOrder     service.SortOrder `query:"sort_order" enum:"asc,desc" default:"desc"`
 	VerifiedOnly  bool              `query:"verified_only"`
-	Limit         int               `query:"limit" default:"0"`
+	Limit         string            `query:"limit"`
 	RefreshCache  bool              `query:"refresh_cache"`
 }) (out *streamerList, err error) {
 	defer catch(&err, "Failed to get mixed sorted streamers")
 
-	limit, err := resolveLimit(input.Limit, 100)
+	limit, err := parseLimit(input.Limit, 100)
 	if err != nil {
 		return nil, err
 	}

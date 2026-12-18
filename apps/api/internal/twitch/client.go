@@ -108,7 +108,10 @@ func New(httpClient *http.Client, oauthBaseURL, helixBaseURL string, cfg config.
 	}
 }
 
-// AuthorizeURL builds the Twitch OAuth consent screen URL.
+// AuthorizeURL builds the Twitch OAuth consent screen URL. The consent screen
+// always lives on the production Twitch domain; oauthBaseURL exists so tests
+// can fake the token-exchange endpoint without pointing the browser consent
+// screen at it.
 func (c *Client) AuthorizeURL(state, redirectURI string) string {
 	params := url.Values{
 		"response_type": {"code"},
@@ -117,12 +120,12 @@ func (c *Client) AuthorizeURL(state, redirectURI string) string {
 		"state":         {state},
 		"scope":         {"user:read:email"},
 	}
-	return c.oauthBaseURL + "/oauth2/authorize?" + params.Encode()
+	return defaultOAuthBaseURL + "/oauth2/authorize?" + params.Encode()
 }
 
 // ExchangeTokenResult is the relevant subset of the OAuth token response.
 type ExchangeTokenResult struct {
-	AccessToken string
+	AccessToken string `json:"access_token"`
 }
 
 // ExchangeToken exchanges an authorization code for an access token via the

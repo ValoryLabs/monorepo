@@ -96,16 +96,31 @@ func New(cfg config.Config, deps Dependencies, log *slog.Logger) (*fiber.App, er
 	app.Use(processTimeMiddleware)
 	app.Use(loggingMiddleware(log))
 
-	// FastAPI auto-redirects /api/streamers to /api/streamers/ with 307.
-	app.Get("/api/streamers", func(c *fiber.Ctx) error {
-		return c.Redirect(c.OriginalURL()+"/", fiber.StatusTemporaryRedirect)
+	// FastAPI auto-redirects /api/streamers to /api/streamers/ with 307,
+	// preserving the query string.
+	app.Use(func(c *fiber.Ctx) error {
+		if c.Method() == fiber.MethodGet && c.Path() == "/api/streamers" {
+			location := "/api/streamers/"
+			if query := string(c.Request().URI().QueryString()); query != "" {
+				location += "?" + query
+			}
+			return c.Redirect(location, fiber.StatusTemporaryRedirect)
+		}
+		return c.Next()
 	})
 
 	humaConfig := huma.DefaultConfig(apiTitle, apiVersion)
 	humaConfig.Info.Description = apiDescription
 	humaConfig.OpenAPIPath = "/openapi"
 	humaConfig.DocsPath = ""
-	humaConfig.SchemasPath = "schemas"
+	humaConfig.SchemasPath = ""
+	// DefaultConfig's create hook unconditionally registers a transformer
+	// that injects a $schema field and Link header into every response; the
+	// hook runs inside New, so it must be dropped here to keep bodies plain
+	// FastAPI-style JSON.
+	humaConfig.CreateHooks = nil
+	humaConfig.Transformers = nil
+	humaConfig.OnAddOperation = nil
 	api := humafiber.New(app, humaConfig)
 
 	// Expose the raw Fiber context to typed handlers through the request

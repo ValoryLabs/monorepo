@@ -68,8 +68,23 @@ func newFakeStore() *fakeStore {
 func (s *fakeStore) putUser(u *model.User) *model.User {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	u.ID = s.nextID
-	s.nextID++
+	// Re-keying a record (the python-jose fixture aligns the seeded user to
+	// sub 42) must not resurrect it under the stale ID.
+	for id, existing := range s.users {
+		if existing == u && id != u.ID {
+			delete(s.users, id)
+			// The overlay belongs to the record, not its numeric key.
+			for _, o := range s.overlays {
+				if o.UserID == id {
+					o.UserID = u.ID
+				}
+			}
+		}
+	}
+	if u.ID == 0 {
+		u.ID = s.nextID
+		s.nextID++
+	}
 	s.users[u.ID] = u
 	return u
 }
@@ -80,7 +95,41 @@ func (s *fakeStore) putOverlay(o *model.Overlay) {
 	if o.ID == uuid.Nil {
 		o.ID = uuid.New()
 	}
+	applyOverlayDefaults(o)
 	s.overlays[o.ID.String()] = o
+}
+
+// applyOverlayDefaults fills zero-value columns with the defaults the
+// Postgres schema (001_baseline.sql) applies on insert; the real store relies
+// on those column DEFAULTs, the in-memory fake mirrors them.
+func applyOverlayDefaults(o *model.Overlay) {
+	if o.OverlayStyle == "" {
+		o.OverlayStyle = "old"
+	}
+	if o.BackgroundColor == "" {
+		o.BackgroundColor = "#07090E"
+	}
+	if o.TextColor == "" {
+		o.TextColor = "#f2f2f2"
+	}
+	if o.PrimaryColor == "" {
+		o.PrimaryColor = "#f2f2f2"
+	}
+	if o.OverlayFont == "" {
+		o.OverlayFont = "Inter"
+	}
+	if o.WinColor == "" {
+		o.WinColor = "#00FFE3"
+	}
+	if o.LoseColor == "" {
+		o.LoseColor = "#FF7986"
+	}
+	if o.ProgressColor == "" {
+		o.ProgressColor = "#00FFE3"
+	}
+	if o.ProgressBgColor == "" {
+		o.ProgressBgColor = "#f2f2f2"
+	}
 }
 
 func (s *fakeStore) FindUserByID(_ context.Context, id int64) (*model.User, error) {
@@ -121,7 +170,10 @@ func (s *fakeStore) CreateTwitchUser(_ context.Context, info store.TwitchUser) (
 	user.ID = s.nextID
 	s.nextID++
 	s.users[user.ID] = user
-	s.overlays[uuid.New().String()] = store.DefaultOverlay(user.ID)
+	overlay := store.DefaultOverlay(user.ID)
+	overlay.ID = uuid.New()
+	applyOverlayDefaults(overlay)
+	s.overlays[overlay.ID.String()] = overlay
 	return user, nil
 }
 
@@ -694,7 +746,7 @@ func TestAuthLoginRedirect(t *testing.T) {
 		"https://id.twitch.tv/oauth2/authorize",
 		"response_type=code",
 		"client_id=oauth-client-id",
-		"redirect_uri=https%3A%2F%2Fapi.valory.su%2Fapi%2Fauth%2Fcallback",
+		"redirect_uri=http%3A%2F%2Fapi.valory.su%2Fapi%2Fauth%2Fcallback",
 		"scope=user%3Aread%3Aemail",
 	} {
 		if !strings.Contains(location, want) {
@@ -715,7 +767,7 @@ func TestAuthLoginRedirect(t *testing.T) {
 	if len(state) != 32 {
 		t.Fatalf("state must be 32 chars, got %d", len(state))
 	}
-	for _, want := range []string{"Max-Age=600", "SameSite=Lax", "Domain=valory.localhost", "Path=/"} {
+	for _, want := range []string{"Max-Age=600", "SameSite=Lax", "Domain=localhost", "Path=/"} {
 		if !strings.Contains(stateCookie, want) {
 			t.Fatalf("cookie attrs missing %s: %s", want, stateCookie)
 		}
@@ -779,7 +831,7 @@ func TestAuthCallbackSuccess(t *testing.T) {
 	if strings.Contains(authCookie, "HttpOnly") {
 		t.Fatalf("Authorization cookie must be readable by JS: %s", authCookie)
 	}
-	for _, want := range []string{"Max-Age=2592000", "SameSite=Lax", "Domain=valory.localhost", "Path=/"} {
+	for _, want := range []string{"Max-Age=2592000", "SameSite=Lax", "Domain=localhost", "Path=/"} {
 		if !strings.Contains(authCookie, want) {
 			t.Fatalf("auth cookie attrs missing %s: %s", want, authCookie)
 		}
@@ -984,7 +1036,9 @@ func TestStreamersEndpoints(t *testing.T) {
 
 	resp = ta.get(t, "/api/streamers/sorted?sort_by=username&sort_order=asc")
 	sorted := decodeList(t, resp)
-	if sorted[0]["username"] != "OfflinePlain" || sorted[3]["username"] != "liveVerified" {
+	// The previous backend sorted by username.lower(); codepoint order puts
+	// the lowercase "live*" names first and "offlineVerified" last.
+	if sorted[0]["username"] != "livePlain" || sorted[3]["username"] != "offlineVerified" {
 		t.Fatalf("username sort wrong: %+v", sorted)
 	}
 

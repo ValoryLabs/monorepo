@@ -49,6 +49,11 @@ type overlayResponse struct {
 	HdevAPIKey                  *string   `json:"hdev_api_key"`
 }
 
+// overlayBody is the huma output wrapper.
+type overlayBody struct {
+	Body overlayResponse
+}
+
 // hexColorPattern validates the color fields of a serialized overlay.
 var hexColorPattern = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
 
@@ -64,7 +69,7 @@ var allowedFonts = map[string]bool{
 
 func (a *API) getOverlay(ctx context.Context, input *struct {
 	OverlayID uuid.UUID `path:"overlay_id"`
-}) (out *overlayResponse, err error) {
+}) (out *overlayBody, err error) {
 	defer catch(&err, "Internal server error")
 
 	overlay, err := a.deps.Store.FindOverlayByID(ctx, input.OverlayID)
@@ -95,7 +100,7 @@ func (a *API) getOverlay(ctx context.Context, input *struct {
 		hdevAPIKey = user.HdevAPIKey
 	}
 
-	return &overlayResponse{
+	return &overlayBody{Body: overlayResponse{
 		ID:                         overlay.ID,
 		OverlayStyle:               overlay.OverlayStyle,
 		BackgroundColor:            strings.ToUpper(overlay.BackgroundColor),
@@ -118,5 +123,5 @@ func (a *API) getOverlay(ctx context.Context, input *struct {
 		ProgressBgColor:            strings.ToUpper(overlay.ProgressBgColor),
 		RiotID:                     riotID,
 		HdevAPIKey:                 hdevAPIKey,
-	}, nil
+	}}, nil
 }

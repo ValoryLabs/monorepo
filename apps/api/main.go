@@ -26,7 +26,6 @@ import (
 	"github.com/ValoryLabs/monorepo/apps/api/internal/cache"
 	"github.com/ValoryLabs/monorepo/apps/api/internal/config"
 	"github.com/ValoryLabs/monorepo/apps/api/internal/httpapi"
-	"github.com/ValoryLabs/monorepo/apps/api/internal/scheduler"
 	"github.com/ValoryLabs/monorepo/apps/api/internal/service"
 	"github.com/ValoryLabs/monorepo/apps/api/internal/store"
 	"github.com/ValoryLabs/monorepo/apps/api/internal/twitch"
@@ -135,21 +134,13 @@ func serve(cfg config.Config) error {
 	twitchClient := twitch.New(nil, "", "", cfg)
 	streamersService := service.NewStreamers(twitchClient, cacheClient, log)
 
-	sched := scheduler.Start(ctx, log, scheduler.DefaultInitialDelay, scheduler.DefaultInterval, func(schedCtx context.Context) error {
-		streamersService.Update(schedCtx)
-		return nil
-	})
-
 	app, err := httpapi.New(cfg, httpapi.Dependencies{
 		Store:     db,
 		Cache:     cacheClient,
 		Twitch:    twitchClient,
 		Streamers: streamersService,
-		Scheduler: sched,
 	}, log)
 	if err != nil {
-		sched.Stop()
-		sched.Wait()
 		_ = redisClient.Close()
 		return err
 	}
@@ -169,11 +160,8 @@ func serve(cfg config.Config) error {
 	case <-ctx.Done():
 	}
 
-	// Bounded graceful shutdown: stop the scheduler first, then the HTTP
-	// server, then the connections.
-	sched.Stop()
-	sched.Wait()
-
+	// Bounded graceful shutdown: stop the HTTP server first, then the
+	// connections.
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	_ = app.ShutdownWithContext(shutdownCtx)

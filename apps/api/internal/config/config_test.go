@@ -83,9 +83,6 @@ func TestDevDefaultsWhenBlank(t *testing.T) {
 	if cfg.CacheTTL != DefaultCacheTTL {
 		t.Fatalf("cache ttl default wrong: %d", cfg.CacheTTL)
 	}
-	if cfg.SchedulerUpdateInterval != DefaultSchedulerUpdateInterval || !cfg.SchedulerEnabled {
-		t.Fatalf("scheduler defaults wrong: %+v", cfg)
-	}
 }
 
 func TestBlankValuesFallBackToDefaults(t *testing.T) {
@@ -228,13 +225,13 @@ func TestComputedValues(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := cfg.RedirectURI(); got != "https://api.valory.su/api/auth/callback" {
+	if got := cfg.RedirectURI(); got != "http://api.valory.su/api/auth/callback" {
 		t.Fatalf("redirect uri: %s", got)
 	}
 	if got := cfg.FrontendCallbackURL(); got != "https://valory.su/callback" {
 		t.Fatalf("frontend callback: %s", got)
 	}
-	if got := cfg.CookieDomain(); got != "valory.localhost" {
+	if got := cfg.CookieDomain(); got != "localhost" {
 		t.Fatalf("debug cookie domain: %s", got)
 	}
 

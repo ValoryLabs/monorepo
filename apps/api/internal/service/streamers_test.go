@@ -429,12 +429,6 @@ func TestServiceSingleFlight(t *testing.T) {
 	}
 }
 
-func TestStreamerUsernamesIsThirtyOne(t *testing.T) {
-	if len(StreamerUsernames) != 31 {
-		t.Fatalf("streamer list must stay at 31 entries, got %d", len(StreamerUsernames))
-	}
-}
-
 // marshalForTest serializes a value for wire-shape assertions.
 func marshalForTest(v any) (string, error) {
 	raw, err := json.Marshal(v)
