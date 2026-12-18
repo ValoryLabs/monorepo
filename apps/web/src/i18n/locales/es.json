@@ -345,7 +345,8 @@
       "label": "Navegación principal",
       "preview": "Overlay",
       "setup": "Configuración",
-      "signIn": "Iniciar sesión"
+      "signIn": "Iniciar sesión",
+      "dashboard": "Panel"
     },
     "hero": {
       "eyebrow": "Para streamers de Valorant",

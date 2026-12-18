@@ -345,7 +345,8 @@
       "label": "Main navigation",
       "preview": "Overlay",
       "setup": "Setup",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "dashboard": "Dashboard"
     },
     "hero": {
       "eyebrow": "Built for Valorant streamers",

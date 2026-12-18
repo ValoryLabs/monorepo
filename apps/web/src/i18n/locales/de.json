@@ -345,7 +345,8 @@
       "label": "Hauptnavigation",
       "preview": "Overlay",
       "setup": "Einrichtung",
-      "signIn": "Anmelden"
+      "signIn": "Anmelden",
+      "dashboard": "Dashboard"
     },
     "hero": {
       "eyebrow": "Für Valorant-Streamer",

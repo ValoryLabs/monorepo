@@ -338,7 +338,8 @@
       "label": "Навигация",
       "preview": "Оверлей",
       "setup": "Настройка",
-      "signIn": "Войти"
+      "signIn": "Войти",
+      "dashboard": "Дашборд"
     },
     "hero": {
       "eyebrow": "Для стримеров Valorant",

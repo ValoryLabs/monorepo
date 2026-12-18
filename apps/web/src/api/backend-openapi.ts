@@ -67,6 +67,7 @@ export interface OverlaySettingsRequest {
   progressColor?: string;
   textColor?: string;
   winColor?: string;
+  [key: string]: any;
 }
 
 export interface OverlaySettingsResponse {
@@ -132,6 +133,7 @@ export interface UserProfile {
   username: string;
 }
 
+/** @default "live_status" */
 export enum GetMixedSortedStreamersParamsPrimarySortEnum {
   Followers = "followers",
   Viewers = "viewers",
@@ -139,6 +141,7 @@ export enum GetMixedSortedStreamersParamsPrimarySortEnum {
   LiveStatus = "live_status",
 }
 
+/** @default "followers" */
 export enum GetMixedSortedStreamersParamsSecondarySortEnum {
   Followers = "followers",
   Viewers = "viewers",
@@ -146,11 +149,13 @@ export enum GetMixedSortedStreamersParamsSecondarySortEnum {
   LiveStatus = "live_status",
 }
 
+/** @default "desc" */
 export enum GetMixedSortedStreamersParamsSortOrderEnum {
   Asc = "asc",
   Desc = "desc",
 }
 
+/** @default "followers" */
 export enum GetSortedStreamersParamsSortByEnum {
   Followers = "followers",
   Viewers = "viewers",
@@ -158,11 +163,13 @@ export enum GetSortedStreamersParamsSortByEnum {
   LiveStatus = "live_status",
 }
 
+/** @default "desc" */
 export enum GetSortedStreamersParamsSortOrderEnum {
   Asc = "asc",
   Desc = "desc",
 }
 
+/** @default "followers" */
 export enum GetTopStreamersParamsByEnum {
   Followers = "followers",
   Viewers = "viewers",
@@ -512,11 +519,7 @@ export class Api<SecurityDataType extends unknown> {
       query?: {
         live_only?: boolean;
         verified_only?: boolean;
-        /**
-         * @format int64
-         * @default 0
-         */
-        limit?: number;
+        limit?: string;
         refresh_cache?: boolean;
       },
       params: RequestParams = {},
@@ -541,15 +544,14 @@ export class Api<SecurityDataType extends unknown> {
      */
     getMixedSortedStreamers: (
       query?: {
+        /** @default "live_status" */
         primary_sort?: GetMixedSortedStreamersParamsPrimarySortEnum;
+        /** @default "followers" */
         secondary_sort?: GetMixedSortedStreamersParamsSecondarySortEnum;
+        /** @default "desc" */
         sort_order?: GetMixedSortedStreamersParamsSortOrderEnum;
         verified_only?: boolean;
-        /**
-         * @format int64
-         * @default 0
-         */
-        limit?: number;
+        limit?: string;
         refresh_cache?: boolean;
       },
       params: RequestParams = {},
@@ -574,11 +576,7 @@ export class Api<SecurityDataType extends unknown> {
      */
     getOnlineStreamers: (
       query?: {
-        /**
-         * @format int64
-         * @default 0
-         */
-        limit?: number;
+        limit?: string;
         verified_only?: boolean;
         refresh_cache?: boolean;
       },
@@ -604,15 +602,13 @@ export class Api<SecurityDataType extends unknown> {
      */
     getSortedStreamers: (
       query?: {
+        /** @default "followers" */
         sort_by?: GetSortedStreamersParamsSortByEnum;
+        /** @default "desc" */
         sort_order?: GetSortedStreamersParamsSortOrderEnum;
         live_only?: boolean;
         verified_only?: boolean;
-        /**
-         * @format int64
-         * @default 0
-         */
-        limit?: number;
+        limit?: string;
         refresh_cache?: boolean;
       },
       params: RequestParams = {},
@@ -661,12 +657,9 @@ export class Api<SecurityDataType extends unknown> {
      */
     getTopStreamers: (
       query?: {
+        /** @default "followers" */
         by?: GetTopStreamersParamsByEnum;
-        /**
-         * @format int64
-         * @default 10
-         */
-        limit?: number;
+        limit?: string;
         live_only?: boolean;
         verified_only?: boolean;
         refresh_cache?: boolean;

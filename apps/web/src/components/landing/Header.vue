@@ -1,12 +1,31 @@
 <script setup lang="ts">
 import { Valory } from '@/components/shared/icons'
 import { LanguageSwitcher } from '@/components/ui'
+import { useAuthStore, useUserStore } from '@/stores'
 import { useWindowScroll } from '@vueuse/core'
 import { ArrowUpRight } from 'lucide-vue-next'
+import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 const { y } = useWindowScroll()
+
+// Pinia is installed client-side only (plugins/client-services.client.ts), so
+// the header renders the signed-out variant during SSR and switches after
+// hydration.
+const signedIn = ref(false)
+const avatarUrl = ref<string | null>(null)
+const usernameInitial = ref('')
+
+onMounted(async () => {
+  const authStore = useAuthStore()
+  if (!authStore.isAuthenticated) return
+  signedIn.value = true
+  const userStore = useUserStore()
+  await userStore.fetchUser()
+  avatarUrl.value = userStore.user?.avatar_url ?? null
+  usernameInitial.value = userStore.user?.username?.charAt(0).toUpperCase() ?? ''
+})
 </script>
 
 <template>
@@ -46,10 +65,32 @@ const { y } = useWindowScroll()
       <div class="flex items-center gap-2.5 max-[420px]:gap-1">
         <LanguageSwitcher variant="compact" />
         <NuxtLink
+          v-if="!signedIn"
           to="/sign-in"
           class="landing-action min-h-[38px] whitespace-nowrap px-[18px] py-2 text-sm max-[420px]:px-3 max-[420px]:text-[13px]"
           >{{ t('landing.nav.signIn') }}</NuxtLink
         >
+        <template v-else>
+          <NuxtLink
+            to="/configurator"
+            class="landing-action min-h-[38px] whitespace-nowrap px-[18px] py-2 text-sm max-[420px]:px-3 max-[420px]:text-[13px]"
+            >{{ t('landing.nav.dashboard') }}</NuxtLink
+          >
+          <NuxtLink to="/configurator" aria-label="Dashboard" class="shrink-0">
+            <img
+              v-if="avatarUrl"
+              class="size-9 rounded-full ring-1 ring-white/15 max-[420px]:size-8"
+              :src="avatarUrl"
+              alt=""
+            />
+            <span
+              v-else
+              class="flex size-9 items-center justify-center rounded-full bg-neutral-600 ring-1 ring-white/15 max-[420px]:size-8"
+            >
+              <span class="text-sm font-medium text-white">{{ usernameInitial }}</span>
+            </span>
+          </NuxtLink>
+        </template>
       </div>
     </div>
   </header>
