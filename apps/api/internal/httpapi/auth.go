@@ -46,7 +46,7 @@ const (
 // secure), and net/http's Cookie.String strips a cookie domain's leading
 // dot; the previous FastAPI backend emitted the canonical form with the dot
 // preserved, which browsers observe either way but clients assert.
-func setCookieHeader(c *fiber.Ctx, name, value, domain string, maxAge int, expires time.Time, secure bool, sameSite string) {
+func setCookieHeader(c *fiber.Ctx, name, value, domain, path string, maxAge int, expires time.Time, secure bool, sameSite string) {
 	var b strings.Builder
 	b.WriteString(name)
 	b.WriteByte('=')
@@ -55,7 +55,7 @@ func setCookieHeader(c *fiber.Ctx, name, value, domain string, maxAge int, expir
 		b.WriteString("; Domain=")
 		b.WriteString(domain)
 	}
-	if path := c.Path(); path != "" {
+	if path != "" {
 		b.WriteString("; Path=")
 		b.WriteString(path)
 	}
@@ -133,7 +133,7 @@ func (a *API) twitchLogin(ctx context.Context, _ *struct{}) (out *redirectOutput
 		a.log.Warn("Redis cache not available, continuing without state caching")
 	}
 
-	setCookieHeader(fiberCtx, twitchStateCookie, state, a.cfg.CookieDomain(),
+	setCookieHeader(fiberCtx, twitchStateCookie, state, a.cfg.CookieDomain(), "/",
 		int(oauthStateTTL.Seconds()), time.Time{}, !a.cfg.Debug, "Lax")
 
 	a.log.Info("Initiated Twitch OAuth login")
@@ -223,11 +223,11 @@ func (a *API) twitchCallback(ctx context.Context, input *callbackInput) (out *re
 		return nil, apiErr(500, "Internal server error during authentication")
 	}
 
-	setCookieHeader(fiberCtx, authCookie, token, a.cfg.CookieDomain(),
+	setCookieHeader(fiberCtx, authCookie, token, a.cfg.CookieDomain(), "/",
 		sessionCookieMaxAge, expiresAt, !a.cfg.Debug, "Lax")
 
 	// Clear the state cookie with the same domain it was set with.
-	setCookieHeader(fiberCtx, twitchStateCookie, "", a.cfg.CookieDomain(),
+	setCookieHeader(fiberCtx, twitchStateCookie, "", a.cfg.CookieDomain(), "/",
 		0, time.Unix(0, 0), false, "")
 
 	a.log.Info("Successfully authenticated user via Twitch OAuth")

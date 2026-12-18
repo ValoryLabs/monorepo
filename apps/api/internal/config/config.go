@@ -208,11 +208,10 @@ func (c Config) RedirectURI() string {
 }
 
 // FrontendCallbackURL is where OAuth success redirects the browser. The
-// redirect always lands on the public HTTPS frontend: the auth cookie is set
-// for its domain and the browser carries it through the production origin
-// even when the backend runs in DEBUG over plain HTTP.
+// scheme follows the frontend itself: https in production, http in DEBUG,
+// where the dev frontend serves plain HTTP.
 func (c Config) FrontendCallbackURL() string {
-	return "https://" + c.AppFrontend + "/callback"
+	return c.oauthScheme() + c.AppFrontend + "/callback"
 }
 
 // DatabaseDSN builds a postgres connection URL. Credentials are passed through

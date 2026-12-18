@@ -767,7 +767,7 @@ func TestAuthLoginRedirect(t *testing.T) {
 	if len(state) != 32 {
 		t.Fatalf("state must be 32 chars, got %d", len(state))
 	}
-	for _, want := range []string{"Max-Age=600", "SameSite=Lax", "Domain=localhost", "Path=/"} {
+	for _, want := range []string{"Max-Age=600", "SameSite=Lax", "Domain=localhost", "; Path=/;"} {
 		if !strings.Contains(stateCookie, want) {
 			t.Fatalf("cookie attrs missing %s: %s", want, stateCookie)
 		}
@@ -815,7 +815,7 @@ func TestAuthCallbackSuccess(t *testing.T) {
 	if resp.StatusCode != 302 {
 		t.Fatalf("callback: %d %s", resp.StatusCode, detail(t, resp))
 	}
-	if loc := resp.Header.Get("Location"); loc != "https://valory.su/callback" {
+	if loc := resp.Header.Get("Location"); loc != "http://valory.su/callback" {
 		t.Fatalf("redirect target: %s", loc)
 	}
 
@@ -831,7 +831,7 @@ func TestAuthCallbackSuccess(t *testing.T) {
 	if strings.Contains(authCookie, "HttpOnly") {
 		t.Fatalf("Authorization cookie must be readable by JS: %s", authCookie)
 	}
-	for _, want := range []string{"Max-Age=2592000", "SameSite=Lax", "Domain=localhost", "Path=/"} {
+	for _, want := range []string{"Max-Age=2592000", "SameSite=Lax", "Domain=localhost", "; Path=/;"} {
 		if !strings.Contains(authCookie, want) {
 			t.Fatalf("auth cookie attrs missing %s: %s", want, authCookie)
 		}

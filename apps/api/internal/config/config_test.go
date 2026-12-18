@@ -228,7 +228,7 @@ func TestComputedValues(t *testing.T) {
 	if got := cfg.RedirectURI(); got != "http://api.valory.su/api/auth/callback" {
 		t.Fatalf("redirect uri: %s", got)
 	}
-	if got := cfg.FrontendCallbackURL(); got != "https://valory.su/callback" {
+	if got := cfg.FrontendCallbackURL(); got != "http://valory.su/callback" {
 		t.Fatalf("frontend callback: %s", got)
 	}
 	if got := cfg.CookieDomain(); got != "localhost" {
