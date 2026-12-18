@@ -1,0 +1,309 @@
+package httpapi
+
+import (
+	"context"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/gofiber/fiber/v2"
+
+	"github.com/ValoryLabs/monorepo/apps/api/internal/model"
+)
+
+// registerUsers registers the authenticated /users endpoints.
+func registerUsers(api huma.API, a *API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "read-users-me",
+		Method:      fiber.MethodGet,
+		Path:        "/api/users/me",
+		Summary:     "Получить информацию о текущем пользователе",
+		Tags:        []string{"Users"},
+	}, a.readUsersMe)
+
+	huma.Register(api, huma.Operation{
+		OperationID: "set-riot-id",
+		Method:      fiber.MethodPost,
+		Path:        "/api/users/me/riotid",
+		Summary:     "Установить Riot ID",
+		Tags:        []string{"Users"},
+	}, a.setRiotID)
+
+	huma.Register(api, huma.Operation{
+		OperationID: "set-hdev-api-key",
+		Method:      fiber.MethodPost,
+		Path:        "/api/users/me/hdev_api_key",
+		Summary:     "Установить HDEV API key",
+		Tags:        []string{"Users"},
+	}, a.setHdevAPIKey)
+
+	huma.Register(api, huma.Operation{
+		OperationID: "save-overlay-settings",
+		Method:      fiber.MethodPost,
+		Path:        "/api/users/me/overlay",
+		Summary:     "Сохранить настройки оверлея",
+		Tags:        []string{"Users"},
+	}, a.saveOverlaySettings)
+}
+
+type riotIDRequest struct {
+	RiotID string `json:"riot_id"`
+}
+
+type hdevApiKeyRequest struct {
+	HdevAPIKey string `json:"hdev_api_key"`
+}
+
+// userProfile is the GET /users/me wire shape.
+type userProfile struct {
+	ID                int64   `json:"id"`
+	TwitchID          *string `json:"twitch_id"`
+	BroadcasterType   *string `json:"broadcaster_type"`
+	TwitchDisplayName *string `json:"twitch_display_name"`
+	Username          string  `json:"username"`
+	AvatarURL         *string `json:"avatar_url"`
+	OverlayID         string  `json:"overlay_id"`
+}
+
+func (a *API) readUsersMe(ctx context.Context, _ *struct{}) (out *userProfile, err error) {
+	defer catch(&err, "Internal server error")
+
+	fiberCtx := fiberFromCtx(ctx)
+	user, err := a.currentUser(ctx, fiberCtx)
+	if err != nil {
+		return nil, err
+	}
+
+	overlay, err := a.deps.Store.FindOverlayByUserID(ctx, user.ID)
+	if err != nil {
+		// A user without (exactly one) overlay cannot render a profile.
+		a.log.Warn("profile overlay lookup failed", "error", err)
+		return nil, apiErr(500, "Internal server error")
+	}
+
+	return &userProfile{
+		ID:                user.ID,
+		TwitchID:          user.TwitchID,
+		BroadcasterType:   user.BroadcasterType,
+		TwitchDisplayName: user.TwitchDisplayName,
+		Username:          user.Username,
+		AvatarURL:         user.AvatarURL,
+		OverlayID:         overlay.ID.String(),
+	}, nil
+}
+
+func (a *API) setRiotID(ctx context.Context, input *struct {
+	Body riotIDRequest
+}) (out *messageResponse, err error) {
+	defer catch(&err, "Internal server error")
+
+	fiberCtx := fiberFromCtx(ctx)
+	user, err := a.currentUser(ctx, fiberCtx)
+	if err != nil {
+		return nil, err
+	}
+
+	if input.Body.RiotID == "" {
+		a.log.Warn("Riot ID is empty")
+		return nil, apiErr(400, "Riot ID is empty")
+	}
+
+	updated, err := a.deps.Store.SetRiotID(ctx, user.ID, input.Body.RiotID)
+	if err != nil {
+		a.log.Error("failed to update Riot ID", "error", err)
+		return nil, apiErr(500, "Internal server error")
+	}
+	if !updated {
+		a.log.Warn("Failed to set Riot ID")
+		return nil, apiErr(500, "Failed to set Riot ID. User not  found")
+	}
+	return &messageResponse{Message: "Riot ID set successfully"}, nil
+}
+
+func (a *API) setHdevAPIKey(ctx context.Context, input *struct {
+	Body hdevApiKeyRequest
+}) (out *messageResponse, err error) {
+	defer catch(&err, "Internal server error")
+
+	fiberCtx := fiberFromCtx(ctx)
+	user, err := a.currentUser(ctx, fiberCtx)
+	if err != nil {
+		return nil, err
+	}
+
+	if input.Body.HdevAPIKey == "" {
+		a.log.Warn("HDEV API key is empty")
+		return nil, apiErr(400, "HDEV API key is empty")
+	}
+
+	updated, err := a.deps.Store.SetHdevAPIKey(ctx, user.ID, input.Body.HdevAPIKey)
+	if err != nil {
+		a.log.Error("failed to update HDEV API key", "error", err)
+		return nil, apiErr(500, "Internal server error")
+	}
+	if !updated {
+		a.log.Warn("Failed to set HDEV API key")
+		return nil, apiErr(500, "Failed to set HDEV API key. User not found")
+	}
+	return &messageResponse{Message: "HDEV API key set successfully"}, nil
+}
+
+// messageResponse is the shared {"message": ...} payload.
+type messageResponse struct {
+	Message string `json:"message"`
+}
+
+// overlaySettingsRequest carries the optional camelCase overlay fields. The
+// previous endpoint ignored unknown keys and only sent provided values.
+type overlaySettingsRequest struct {
+	OverlayStyle               *string `json:"overlayStyle,omitempty"`
+	BackgroundColor            *string `json:"backgroundColor,omitempty"`
+	DisabledBackground         *bool   `json:"disabledBackground,omitempty"`
+	DisabledBorder             *bool   `json:"disabledBorder,omitempty"`
+	DisabledBackgroundGradient *bool   `json:"disabledBackgroundGradient,omitempty"`
+	DisabledGlowEffect         *bool   `json:"disabledGlowEffect,omitempty"`
+	DisabledPeakRankIcon       *bool   `json:"disabledPeakRankIcon,omitempty"`
+	DisabledLeaderboardPlace   *bool   `json:"disabledLeaderboardPlace,omitempty"`
+	DisabledPeakRR             *bool   `json:"disabledPeakRR,omitempty"`
+	TextColor                  *string `json:"textColor,omitempty"`
+	PrimaryTextColor           *string `json:"primaryTextColor,omitempty"`
+	OverlayFont                *string `json:"overlayFont,omitempty"`
+	WinColor                   *string `json:"winColor,omitempty"`
+	LoseColor                  *string `json:"loseColor,omitempty"`
+	DisabledWinLose            *bool   `json:"disabledWinLose,omitempty"`
+	DisabledLastMatchPoints    *bool   `json:"disabledLastMatchPoints,omitempty"`
+	DisabledProgress           *bool   `json:"disabledProgress,omitempty"`
+	ProgressColor              *string `json:"progressColor,omitempty"`
+	ProgressBgColor            *string `json:"progressBgColor,omitempty"`
+}
+
+// overlayPatch converts provided fields into DB column values, mirroring the
+// previous FIELD_MAPPING.
+func (r *overlaySettingsRequest) patch() map[string]any {
+	patch := make(map[string]any, 19)
+	set := func(column string, v any) { patch[column] = v }
+	if r.OverlayStyle != nil {
+		set("overlay_style", *r.OverlayStyle)
+	}
+	if r.BackgroundColor != nil {
+		set("background_color", *r.BackgroundColor)
+	}
+	if r.DisabledBackground != nil {
+		set("disabled_background", *r.DisabledBackground)
+	}
+	if r.DisabledBorder != nil {
+		set("disabled_border", *r.DisabledBorder)
+	}
+	if r.DisabledBackgroundGradient != nil {
+		set("disabled_background_gradient", *r.DisabledBackgroundGradient)
+	}
+	if r.DisabledGlowEffect != nil {
+		set("disabled_glow_effect", *r.DisabledGlowEffect)
+	}
+	if r.DisabledPeakRankIcon != nil {
+		set("disabled_peak_rank_icon", *r.DisabledPeakRankIcon)
+	}
+	if r.DisabledLeaderboardPlace != nil {
+		set("disabled_leaderboard_place", *r.DisabledLeaderboardPlace)
+	}
+	if r.DisabledPeakRR != nil {
+		set("disabled_peak_rr", *r.DisabledPeakRR)
+	}
+	if r.TextColor != nil {
+		set("text_color", *r.TextColor)
+	}
+	if r.PrimaryTextColor != nil {
+		set("primary_color", *r.PrimaryTextColor)
+	}
+	if r.OverlayFont != nil {
+		set("overlay_font", *r.OverlayFont)
+	}
+	if r.WinColor != nil {
+		set("win_color", *r.WinColor)
+	}
+	if r.LoseColor != nil {
+		set("lose_color", *r.LoseColor)
+	}
+	if r.DisabledWinLose != nil {
+		set("disabled_win_lose", *r.DisabledWinLose)
+	}
+	if r.DisabledLastMatchPoints != nil {
+		set("disabled_last_match_points", *r.DisabledLastMatchPoints)
+	}
+	if r.DisabledProgress != nil {
+		set("disabled_progress", *r.DisabledProgress)
+	}
+	if r.ProgressColor != nil {
+		set("progress_color", *r.ProgressColor)
+	}
+	if r.ProgressBgColor != nil {
+		set("progress_bg_color", *r.ProgressBgColor)
+	}
+	return patch
+}
+
+// overlaySettingsResponse renders the saved overlay with the frontend field
+// names plus the system fields, exactly like the previous _overlay_to_dict.
+type overlaySettingsResponse struct {
+	Message  string         `json:"message"`
+	Settings map[string]any `json:"settings"`
+}
+
+// overlaySettingsMap converts an overlay into the camelCase settings object.
+func overlaySettingsMap(o *model.Overlay) map[string]any {
+	return map[string]any{
+		"overlayStyle":                o.OverlayStyle,
+		"backgroundColor":             o.BackgroundColor,
+		"disabledBackground":          o.DisabledBackground,
+		"disabledBorder":              o.DisabledBorder,
+		"disabledBackgroundGradient":  o.DisabledBackgroundGradient,
+		"disabledGlowEffect":          o.DisabledGlowEffect,
+		"disabledPeakRankIcon":        o.DisabledPeakRankIcon,
+		"disabledLeaderboardPlace":    o.DisabledLeaderboardPlace,
+		"disabledPeakRR":              o.DisabledPeakRR,
+		"textColor":                   o.TextColor,
+		"primaryTextColor":            o.PrimaryColor,
+		"overlayFont":                 o.OverlayFont,
+		"winColor":                    o.WinColor,
+		"loseColor":                   o.LoseColor,
+		"disabledWinLose":             o.DisabledWinLose,
+		"disabledLastMatchPoints":     o.DisabledLastMatchPoints,
+		"disabledProgress":            o.DisabledProgress,
+		"progressColor":               o.ProgressColor,
+		"progressBgColor":             o.ProgressBgColor,
+		"id":                          o.ID,
+		"user_id":                     o.UserID,
+		"created_at":                  o.CreatedAt,
+		"updated_at":                  o.UpdatedAt,
+	}
+}
+
+func (a *API) saveOverlaySettings(ctx context.Context, input *struct {
+	Body overlaySettingsRequest
+}) (out *overlaySettingsResponse, err error) {
+	defer catch(&err, "Internal server error while saving overlay settings")
+
+	fiberCtx := fiberFromCtx(ctx)
+	user, err := a.currentUser(ctx, fiberCtx)
+	if err != nil {
+		return nil, err
+	}
+
+	patch := input.Body.patch()
+	if len(patch) == 0 {
+		// The previous route caught its own 400 in a blanket except and
+		// surfaced it as this 500; the contract is preserved.
+		a.log.Warn("No overlay settings provided")
+		return nil, apiErr(500, "Internal server error while saving overlay settings")
+	}
+
+	saved, err := a.deps.Store.SaveOverlaySettings(ctx, user.ID, patch)
+	if err != nil {
+		a.log.Error("failed to save overlay settings", "error", err)
+		return nil, apiErr(500, "Internal server error while saving overlay settings")
+	}
+
+	a.log.Info("Overlay settings saved", "user_id", user.ID)
+	return &overlaySettingsResponse{
+		Message:  "Overlay settings saved successfully",
+		Settings: overlaySettingsMap(saved),
+	}, nil
+}

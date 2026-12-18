@@ -1,13 +1,14 @@
 services:
   postgres:
     image: postgres:18-alpine
-    container_name: ${DATABASE_HOST:-postgres}
+    container_name: postgres
+
     ports:
       - "${DATABASE_PORT:-5432}:${DATABASE_PORT:-5432}"
     environment:
-      POSTGRES_DB: ${DATABASE_NAME}
-      POSTGRES_USER: ${DATABASE_USER}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME:-valory_db}
+      POSTGRES_USER: ${DATABASE_LOGIN:-valory_user}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-valory_password}
       PGPORT: ${DATABASE_PORT:-5432}
     command:
       - -p
@@ -21,7 +22,8 @@ services:
       - -c
       - max_connections=100
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
+
     networks:
       - app_network
     restart: unless-stopped
@@ -37,7 +39,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U ${DATABASE_USER} -d ${DATABASE_NAME} -p ${DATABASE_PORT:-5432}",
+          "pg_isready -U ${DATABASE_LOGIN:-valory_user} -d ${DATABASE_NAME:-valory_db} -p ${DATABASE_PORT:-5432}",
         ]
       interval: 10s
       timeout: 5s
@@ -45,7 +47,8 @@ services:
 
   valkey:
     image: valkey/valkey:latest
-    container_name: ${REDIS_HOST:-valkey}
+    container_name: valkey
+
     ports:
       - "${REDIS_PORT:-6379}:${REDIS_PORT:-6379}"
     volumes:
@@ -58,7 +61,7 @@ services:
       - --port
       - "${REDIS_PORT:-6379}"
       - --requirepass
-      - "${REDIS_PASSWORD}"
+      - "${REDIS_PASSWORD:-valory_password}"
       - --maxmemory
       - 384mb
       - --maxmemory-policy
@@ -81,7 +84,7 @@ services:
           "-p",
           "${REDIS_PORT:-6379}",
           "-a",
-          "${REDIS_PASSWORD}",
+          "${REDIS_PASSWORD:-valory_password}",
           "ping",
         ]
       interval: 10s

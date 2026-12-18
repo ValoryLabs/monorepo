@@ -1,0 +1,122 @@
+package httpapi
+
+import (
+	"context"
+	"regexp"
+	"strings"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/gofiber/fiber/v2"
+	"github.com/google/uuid"
+)
+
+// registerOverlay registers the public overlay endpoint.
+func registerOverlay(api huma.API, a *API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "get-overlay",
+		Method:      fiber.MethodGet,
+		Path:        "/api/overlay/{overlay_id}",
+		Summary:     "Retrieves a specific overlay by its ID",
+		Tags:        []string{"Overlay"},
+	}, a.getOverlay)
+}
+
+// overlayResponse is the GET /api/overlay/{id} wire shape: 19 snake_case
+// setting fields plus id, riot_id and hdev_api_key (no user_id), matching the
+// previous SOverlayResponse.
+type overlayResponse struct {
+	ID                          uuid.UUID `json:"id"`
+	OverlayStyle                string    `json:"overlay_style"`
+	BackgroundColor             string    `json:"background_color"`
+	DisabledBackground          bool      `json:"disabled_background"`
+	DisabledBorder              bool      `json:"disabled_border"`
+	DisabledBackgroundGradient  bool      `json:"disabled_background_gradient"`
+	DisabledGlowEffect          bool      `json:"disabled_glow_effect"`
+	DisabledPeakRankIcon        bool      `json:"disabled_peak_rank_icon"`
+	DisabledLeaderboardPlace    bool      `json:"disabled_leaderboard_place"`
+	DisabledPeakRR              bool      `json:"disabled_peak_rr"`
+	TextColor                   string    `json:"text_color"`
+	PrimaryColor                string    `json:"primary_color"`
+	OverlayFont                 string    `json:"overlay_font"`
+	WinColor                    string    `json:"win_color"`
+	LoseColor                   string    `json:"lose_color"`
+	DisabledWinLose             bool      `json:"disabled_win_lose"`
+	DisabledLastMatchPoints     bool      `json:"disabled_last_match_points"`
+	DisabledProgress            bool      `json:"disabled_progress"`
+	ProgressColor               string    `json:"progress_color"`
+	ProgressBgColor             string    `json:"progress_bg_color"`
+	RiotID                      *string   `json:"riot_id"`
+	HdevAPIKey                  *string   `json:"hdev_api_key"`
+}
+
+// hexColorPattern validates the color fields of a serialized overlay.
+var hexColorPattern = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
+
+// allowedFonts is the whitelist of the previous SOverlay response validator.
+var allowedFonts = map[string]bool{
+	"Roboto": true, "Open Sans": true, "Montserrat": true, "Lato": true,
+	"Poppins": true, "Inter": true, "DM Sans": true, "Public Sans": true,
+	"Manrope": true, "Sora": true, "Outfit": true, "Urbanist": true,
+	"Space Grotesk": true, "Geist": true, "JetBrains Mono": true, "Space Mono": true,
+	"Geist Mono": true, "Lora": true, "Rajdhani": true, "Gabarito": true,
+	"Oxanium": true, "Russo one": true, "Bricolage Grotesque": true, "Onest": true,
+}
+
+func (a *API) getOverlay(ctx context.Context, input *struct {
+	OverlayID uuid.UUID `path:"overlay_id"`
+}) (out *overlayResponse, err error) {
+	defer catch(&err, "Internal server error")
+
+	overlay, err := a.deps.Store.FindOverlayByID(ctx, input.OverlayID)
+	if err != nil {
+		return nil, apiErr(404, "Overlay not found")
+	}
+
+	// Response validation of the previous schema: colors must be hex and the
+	// font must be whitelisted, otherwise the route surfaced a 500.
+	for _, color := range []string{
+		overlay.BackgroundColor, overlay.TextColor, overlay.PrimaryColor,
+		overlay.WinColor, overlay.LoseColor, overlay.ProgressColor, overlay.ProgressBgColor,
+	} {
+		if !hexColorPattern.MatchString(color) {
+			a.log.Error("overlay response validation failed", "reason", "invalid color", "value", color)
+			return nil, apiErr(500, "Internal server error")
+		}
+	}
+	if !allowedFonts[overlay.OverlayFont] {
+		a.log.Error("overlay response validation failed", "reason", "invalid font", "value", overlay.OverlayFont)
+		return nil, apiErr(500, "Internal server error")
+	}
+
+	var riotID, hdevAPIKey *string
+	user, userErr := a.deps.Store.FindUserByID(ctx, overlay.UserID)
+	if userErr == nil && user != nil {
+		riotID = user.RiotID
+		hdevAPIKey = user.HdevAPIKey
+	}
+
+	return &overlayResponse{
+		ID:                         overlay.ID,
+		OverlayStyle:               overlay.OverlayStyle,
+		BackgroundColor:            strings.ToUpper(overlay.BackgroundColor),
+		DisabledBackground:         overlay.DisabledBackground,
+		DisabledBorder:             overlay.DisabledBorder,
+		DisabledBackgroundGradient: overlay.DisabledBackgroundGradient,
+		DisabledGlowEffect:         overlay.DisabledGlowEffect,
+		DisabledPeakRankIcon:       overlay.DisabledPeakRankIcon,
+		DisabledLeaderboardPlace:   overlay.DisabledLeaderboardPlace,
+		DisabledPeakRR:             overlay.DisabledPeakRR,
+		TextColor:                  strings.ToUpper(overlay.TextColor),
+		PrimaryColor:               strings.ToUpper(overlay.PrimaryColor),
+		OverlayFont:                overlay.OverlayFont,
+		WinColor:                   strings.ToUpper(overlay.WinColor),
+		LoseColor:                  strings.ToUpper(overlay.LoseColor),
+		DisabledWinLose:            overlay.DisabledWinLose,
+		DisabledLastMatchPoints:    overlay.DisabledLastMatchPoints,
+		DisabledProgress:           overlay.DisabledProgress,
+		ProgressColor:              strings.ToUpper(overlay.ProgressColor),
+		ProgressBgColor:            strings.ToUpper(overlay.ProgressBgColor),
+		RiotID:                     riotID,
+		HdevAPIKey:                 hdevAPIKey,
+	}, nil
+}

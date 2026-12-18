@@ -59,9 +59,6 @@ All dependencies are installed automatically via `uv install` command using the 
 4. Create .env configuration file:
 
    ```env
-   PROJECT_NAME="Valory Backend"
-   PROJECT_DESCRIPTION="FastAPI backend for Valory application"
-   VERSION="1.0.0"
    DEBUG=True
 
    TWITCH_CLIENT_ID=your_twitch_client_id
