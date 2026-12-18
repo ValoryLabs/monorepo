@@ -1,9 +1,10 @@
 import { CS2, Fortnite, Spotify, Valorant } from '@/components/shared/icons'
 import { Bell, Crosshair, House, MessageSquare, Settings } from 'lucide-vue-next'
+import type { RouteNamedMap } from 'vue-router/auto-routes'
 
 interface ConfiguratorLink {
   label: string
-  link?: string
+  link?: keyof RouteNamedMap
   color?: string
   description: string
   status?: 'process' | 'disabled' | 'release' | 'planned'

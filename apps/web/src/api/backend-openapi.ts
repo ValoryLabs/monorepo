@@ -10,263 +10,164 @@
  * ---------------------------------------------------------------
  */
 
-/**
- * SortOrder
- * Enum for sort direction.
- */
-export enum SortOrder {
-  Asc = "asc",
-  Desc = "desc",
+export interface DetailError {
+  detail?: any;
 }
 
-/**
- * SortBy
- * Enum for sorting options.
- */
-export enum SortBy {
+export interface HdevApiKeyRequest {
+  hdev_api_key: string;
+}
+
+export interface MessageResponse {
+  message: string;
+}
+
+export interface OverlayResponse {
+  background_color: string;
+  disabled_background: boolean;
+  disabled_background_gradient: boolean;
+  disabled_border: boolean;
+  disabled_glow_effect: boolean;
+  disabled_last_match_points: boolean;
+  disabled_leaderboard_place: boolean;
+  disabled_peak_rank_icon: boolean;
+  disabled_peak_rr: boolean;
+  disabled_progress: boolean;
+  disabled_win_lose: boolean;
+  hdev_api_key: string | null;
+  id: string;
+  lose_color: string;
+  overlay_font: string;
+  overlay_style: string;
+  primary_color: string;
+  progress_bg_color: string;
+  progress_color: string;
+  riot_id: string | null;
+  text_color: string;
+  win_color: string;
+}
+
+export interface OverlaySettingsRequest {
+  backgroundColor?: string;
+  disabledBackground?: boolean;
+  disabledBackgroundGradient?: boolean;
+  disabledBorder?: boolean;
+  disabledGlowEffect?: boolean;
+  disabledLastMatchPoints?: boolean;
+  disabledLeaderboardPlace?: boolean;
+  disabledPeakRR?: boolean;
+  disabledPeakRankIcon?: boolean;
+  disabledProgress?: boolean;
+  disabledWinLose?: boolean;
+  loseColor?: string;
+  overlayFont?: string;
+  overlayStyle?: string;
+  primaryTextColor?: string;
+  progressBgColor?: string;
+  progressColor?: string;
+  textColor?: string;
+  winColor?: string;
+}
+
+export interface OverlaySettingsResponse {
+  message: string;
+  settings: Record<string, any>;
+}
+
+export interface PingOutput {
+  ping: string;
+  redis_connected: boolean;
+  scheduler_running: boolean;
+  status: string;
+  timestamp: string;
+  /** @format double */
+  uptime: number;
+}
+
+export interface RiotIDRequest {
+  riot_id: string;
+}
+
+export interface StreamerItem {
+  followers: string;
+  img: string;
+  live: boolean;
+  username: string;
+  verified: boolean;
+  /** @format int64 */
+  viewers: number | null;
+}
+
+export interface StreamersStats {
+  cache_refreshed: boolean;
+  last_updated: string;
+  /** @format int64 */
+  offline_streamers: number;
+  /** @format double */
+  online_percentage: number;
+  /** @format int64 */
+  online_streamers: number;
+  /** @format int64 */
+  total_followers: number;
+  /** @format int64 */
+  total_streamers: number;
+  /** @format int64 */
+  total_viewers: number;
+  /** @format int64 */
+  verified_online: number;
+  /** @format double */
+  verified_percentage: number;
+  /** @format int64 */
+  verified_streamers: number;
+}
+
+export interface UserProfile {
+  avatar_url: string | null;
+  broadcaster_type: string | null;
+  /** @format int64 */
+  id: number;
+  overlay_id: string;
+  twitch_display_name: string | null;
+  twitch_id: string | null;
+  username: string;
+}
+
+export enum GetMixedSortedStreamersParamsPrimarySortEnum {
   Followers = "followers",
   Viewers = "viewers",
   Username = "username",
   LiveStatus = "live_status",
 }
 
-/** HTTPValidationError */
-export interface HTTPValidationError {
-  /** Detail */
-  detail?: ValidationError[];
+export enum GetMixedSortedStreamersParamsSecondarySortEnum {
+  Followers = "followers",
+  Viewers = "viewers",
+  Username = "username",
+  LiveStatus = "live_status",
 }
 
-/** HdevApiKeyRequest */
-export interface HdevApiKeyRequest {
-  /** Hdev Api Key */
-  hdev_api_key: string;
+export enum GetMixedSortedStreamersParamsSortOrderEnum {
+  Asc = "asc",
+  Desc = "desc",
 }
 
-/** OverlaySettingsRequest */
-export interface OverlaySettingsRequest {
-  /** Overlaystyle */
-  overlayStyle?: string | null;
-  /** Backgroundcolor */
-  backgroundColor?: string | null;
-  /** Disabledbackground */
-  disabledBackground?: boolean | null;
-  /** Disabledborder */
-  disabledBorder?: boolean | null;
-  /** Disabledbackgroundgradient */
-  disabledBackgroundGradient?: boolean | null;
-  /** Disabledgloweffect */
-  disabledGlowEffect?: boolean | null;
-  /** Disabledpeakrankicon */
-  disabledPeakRankIcon?: boolean | null;
-  /** Disabledleaderboardplace */
-  disabledLeaderboardPlace?: boolean | null;
-  /** Disabledpeakrr */
-  disabledPeakRR?: boolean | null;
-  /** Textcolor */
-  textColor?: string | null;
-  /** Primarytextcolor */
-  primaryTextColor?: string | null;
-  /** Overlayfont */
-  overlayFont?: string | null;
-  /** Wincolor */
-  winColor?: string | null;
-  /** Losecolor */
-  loseColor?: string | null;
-  /** Disabledwinlose */
-  disabledWinLose?: boolean | null;
-  /** Disabledlastmatchpoints */
-  disabledLastMatchPoints?: boolean | null;
-  /** Disabledprogress */
-  disabledProgress?: boolean | null;
-  /** Progresscolor */
-  progressColor?: string | null;
-  /** Progressbgcolor */
-  progressBgColor?: string | null;
+export enum GetSortedStreamersParamsSortByEnum {
+  Followers = "followers",
+  Viewers = "viewers",
+  Username = "username",
+  LiveStatus = "live_status",
 }
 
-/** RiotIDRequest */
-export interface RiotIDRequest {
-  /** Riot Id */
-  riot_id: string;
+export enum GetSortedStreamersParamsSortOrderEnum {
+  Asc = "asc",
+  Desc = "desc",
 }
 
-/**
- * SOverlayResponse
- * Schema for API responses
- * @example {"background_color":"#07090E","disabled_background":false,"lose_color":"#FF7986","overlay_font":"Inter","overlay_style":"old","primary_color":"#f2f2f2","text_color":"#f2f2f2","win_color":"#00FFE3"}
- */
-export interface SOverlayResponse {
-  /**
-   * Overlay Style
-   * Overlay style variant
-   * @default "old"
-   */
-  overlay_style?: SOverlayResponseOverlayStyleEnum;
-  /**
-   * Background Color
-   * @default "#07090E"
-   */
-  background_color?: string;
-  /**
-   * Disabled Background
-   * @default false
-   */
-  disabled_background?: boolean;
-  /**
-   * Disabled Border
-   * @default false
-   */
-  disabled_border?: boolean;
-  /**
-   * Disabled Background Gradient
-   * @default false
-   */
-  disabled_background_gradient?: boolean;
-  /**
-   * Disabled Glow Effect
-   * @default false
-   */
-  disabled_glow_effect?: boolean;
-  /**
-   * Disabled Peak Rank Icon
-   * @default false
-   */
-  disabled_peak_rank_icon?: boolean;
-  /**
-   * Disabled Leaderboard Place
-   * @default false
-   */
-  disabled_leaderboard_place?: boolean;
-  /**
-   * Disabled Peak Rr
-   * @default false
-   */
-  disabled_peak_rr?: boolean;
-  /**
-   * Text Color
-   * @default "#f2f2f2"
-   */
-  text_color?: string;
-  /**
-   * Primary Color
-   * @default "#f2f2f2"
-   */
-  primary_color?: string;
-  /**
-   * Overlay Font
-   * @default "Inter"
-   */
-  overlay_font?: string;
-  /**
-   * Win Color
-   * @default "#00FFE3"
-   */
-  win_color?: string;
-  /**
-   * Lose Color
-   * @default "#FF7986"
-   */
-  lose_color?: string;
-  /**
-   * Disabled Win Lose
-   * @default false
-   */
-  disabled_win_lose?: boolean;
-  /**
-   * Disabled Last Match Points
-   * @default false
-   */
-  disabled_last_match_points?: boolean;
-  /**
-   * Disabled Progress
-   * @default false
-   */
-  disabled_progress?: boolean;
-  /**
-   * Progress Color
-   * @default "#00FFE3"
-   */
-  progress_color?: string;
-  /**
-   * Progress Bg Color
-   * @default "#f2f2f2"
-   */
-  progress_bg_color?: string;
-  /**
-   * Id
-   * Overlay UUID
-   * @format uuid
-   */
-  id: string;
-  /**
-   * Riot Id
-   * User Riot ID
-   */
-  riot_id?: string | null;
-  /**
-   * Hdev Api Key
-   * Henrik Dev API key
-   */
-  hdev_api_key?: string | null;
-}
-
-/** StreamerResponse */
-export interface StreamerResponse {
-  /** Username */
-  username: string;
-  /** Followers */
-  followers: string;
-  /** Img */
-  img: string;
-  /** Live */
-  live: boolean;
-  /** Verified */
-  verified: boolean;
-  /** Viewers */
-  viewers?: number | null;
-}
-
-/** UserProfile */
-export interface UserProfile {
-  /** Id */
-  id: number;
-  /** Twitch Id */
-  twitch_id: string | null;
-  /** Broadcaster Type */
-  broadcaster_type: string | null;
-  /** Twitch Display Name */
-  twitch_display_name: string | null;
-  /** Username */
-  username: string;
-  /** Avatar Url */
-  avatar_url: string | null;
-  /**
-   * Overlay Id
-   * @format uuid
-   */
-  overlay_id: string;
-}
-
-/** ValidationError */
-export interface ValidationError {
-  /** Location */
-  loc: (string | number)[];
-  /** Message */
-  msg: string;
-  /** Error Type */
-  type: string;
-}
-
-/**
- * Overlay Style
- * Overlay style variant
- * @default "old"
- */
-export enum SOverlayResponseOverlayStyleEnum {
-  Old = "old",
-  New = "new",
-  Minimal = "minimal",
-  NewV2 = "new_v2",
+export enum GetTopStreamersParamsByEnum {
+  Followers = "followers",
+  Viewers = "viewers",
+  Username = "username",
+  LiveStatus = "live_status",
 }
 
 export type QueryParamsType = Record<string | number, any>;
@@ -497,10 +398,9 @@ export class HttpClient<SecurityDataType = unknown> {
       r.data = null as unknown as T;
       r.error = null as unknown as E;
 
-      const responseToParse = responseFormat ? response.clone() : response;
       const data = !responseFormat
         ? r
-        : await responseToParse[responseFormat]()
+        : await response[responseFormat]()
             .then((data) => {
               if (r.ok) {
                 r.data = data;
@@ -539,34 +439,60 @@ export class Api<SecurityDataType extends unknown> {
 
   api = {
     /**
-     * @description Redirect user to Twitch authorization page with enhanced security. Generates and caches a secure state parameter to prevent CSRF attacks.
+     * No description
      *
-     * @tags Auth & Tokens
-     * @name TwitchLoginApiAuthLoginTwitchGet
-     * @summary Initiate Twitch OAuth login
-     * @request GET:/api/auth/login/twitch
-     * @response `200` `any` Successful Response
+     * @tags Auth
+     * @name TwitchCallback
+     * @summary Handle Twitch OAuth callback
+     * @request GET:/api/auth/callback
+     * @response `204` `void` No Content
+     * @response `default` `DetailError` Error
      */
-    twitchLoginApiAuthLoginTwitchGet: (params: RequestParams = {}) =>
-      this.http.request<any, any>({
-        path: `/api/auth/login/twitch`,
+    twitchCallback: (
+      query?: {
+        code?: string;
+        state?: string;
+        error?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<void, any>({
+        path: `/api/auth/callback`,
         method: "GET",
-        format: "json",
+        query: query,
         ...params,
       }),
 
     /**
-     * @description Handle Twitch OAuth callback with enhanced security and Redis caching.
+     * No description
      *
-     * @tags Auth & Tokens
-     * @name CallbackApiAuthCallbackGet
-     * @summary Handle Twitch OAuth callback
-     * @request GET:/api/auth/callback
-     * @response `200` `any` Successful Response
+     * @tags Auth
+     * @name TwitchLogin
+     * @summary Initiate Twitch OAuth login
+     * @request GET:/api/auth/login/twitch
+     * @response `204` `void` No Content
+     * @response `default` `DetailError` Error
      */
-    callbackApiAuthCallbackGet: (params: RequestParams = {}) =>
-      this.http.request<any, any>({
-        path: `/api/auth/callback`,
+    twitchLogin: (params: RequestParams = {}) =>
+      this.http.request<void, any>({
+        path: `/api/auth/login/twitch`,
+        method: "GET",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Overlay
+     * @name GetOverlay
+     * @summary Retrieves a specific overlay by its ID
+     * @request GET:/api/overlay/{overlay_id}
+     * @response `200` `OverlayResponse` OK
+     * @response `default` `DetailError` Error
+     */
+    getOverlay: (overlayId: string, params: RequestParams = {}) =>
+      this.http.request<OverlayResponse, any>({
+        path: `/api/overlay/${overlayId}`,
         method: "GET",
         format: "json",
         ...params,
@@ -575,15 +501,198 @@ export class Api<SecurityDataType extends unknown> {
     /**
      * No description
      *
+     * @tags Streamers
+     * @name GetAllStreamers
+     * @summary Get all streamers
+     * @request GET:/api/streamers/
+     * @response `200` `(any)[] | null` OK
+     * @response `default` `DetailError` Error
+     */
+    getAllStreamers: (
+      query?: {
+        live_only?: boolean;
+        verified_only?: boolean;
+        /**
+         * @format int64
+         * @default 0
+         */
+        limit?: number;
+        refresh_cache?: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<any[] | null, any>({
+        path: `/api/streamers/`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Streamers
+     * @name GetMixedSortedStreamers
+     * @summary Get streamers with mixed sorting
+     * @request GET:/api/streamers/mixed-sort
+     * @response `200` `(any)[] | null` OK
+     * @response `default` `DetailError` Error
+     */
+    getMixedSortedStreamers: (
+      query?: {
+        primary_sort?: GetMixedSortedStreamersParamsPrimarySortEnum;
+        secondary_sort?: GetMixedSortedStreamersParamsSecondarySortEnum;
+        sort_order?: GetMixedSortedStreamersParamsSortOrderEnum;
+        verified_only?: boolean;
+        /**
+         * @format int64
+         * @default 0
+         */
+        limit?: number;
+        refresh_cache?: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<any[] | null, any>({
+        path: `/api/streamers/mixed-sort`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Streamers
+     * @name GetOnlineStreamers
+     * @summary Get online streamers
+     * @request GET:/api/streamers/online
+     * @response `200` `(any)[] | null` OK
+     * @response `default` `DetailError` Error
+     */
+    getOnlineStreamers: (
+      query?: {
+        /**
+         * @format int64
+         * @default 0
+         */
+        limit?: number;
+        verified_only?: boolean;
+        refresh_cache?: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<any[] | null, any>({
+        path: `/api/streamers/online`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Streamers
+     * @name GetSortedStreamers
+     * @summary Get sorted streamers
+     * @request GET:/api/streamers/sorted
+     * @response `200` `(any)[] | null` OK
+     * @response `default` `DetailError` Error
+     */
+    getSortedStreamers: (
+      query?: {
+        sort_by?: GetSortedStreamersParamsSortByEnum;
+        sort_order?: GetSortedStreamersParamsSortOrderEnum;
+        live_only?: boolean;
+        verified_only?: boolean;
+        /**
+         * @format int64
+         * @default 0
+         */
+        limit?: number;
+        refresh_cache?: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<any[] | null, any>({
+        path: `/api/streamers/sorted`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Streamers
+     * @name GetStreamersStats
+     * @summary Get streamers statistics
+     * @request GET:/api/streamers/stats
+     * @response `200` `StreamersStats` OK
+     * @response `default` `DetailError` Error
+     */
+    getStreamersStats: (
+      query?: {
+        refresh_cache?: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<StreamersStats, any>({
+        path: `/api/streamers/stats`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Streamers
+     * @name GetTopStreamers
+     * @summary Get top streamers
+     * @request GET:/api/streamers/top
+     * @response `200` `(any)[] | null` OK
+     * @response `default` `DetailError` Error
+     */
+    getTopStreamers: (
+      query?: {
+        by?: GetTopStreamersParamsByEnum;
+        /**
+         * @format int64
+         * @default 10
+         */
+        limit?: number;
+        live_only?: boolean;
+        verified_only?: boolean;
+        refresh_cache?: boolean;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<any[] | null, any>({
+        path: `/api/streamers/top`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @tags Users
-     * @name ReadUsersMeApiUsersMeGet
+     * @name ReadUsersMe
      * @summary Получить информацию о текущем пользователе
      * @request GET:/api/users/me
-     * @response `200` `UserProfile` Successful Response
-     * @response `422` `HTTPValidationError` Validation Error
+     * @response `200` `UserProfile` OK
+     * @response `default` `DetailError` Error
      */
-    readUsersMeApiUsersMeGet: (params: RequestParams = {}) =>
-      this.http.request<UserProfile, HTTPValidationError>({
+    readUsersMe: (params: RequestParams = {}) =>
+      this.http.request<UserProfile, any>({
         path: `/api/users/me`,
         method: "GET",
         format: "json",
@@ -594,40 +703,14 @@ export class Api<SecurityDataType extends unknown> {
      * No description
      *
      * @tags Users
-     * @name SetRiotIdApiUsersMeRiotidPost
-     * @summary Установить Riot ID
-     * @request POST:/api/users/me/riotid
-     * @response `200` `any` Successful Response
-     * @response `422` `HTTPValidationError` Validation Error
-     */
-    setRiotIdApiUsersMeRiotidPost: (
-      data: RiotIDRequest,
-      params: RequestParams = {},
-    ) =>
-      this.http.request<any, HTTPValidationError>({
-        path: `/api/users/me/riotid`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Users
-     * @name SetHdevApiKeyApiUsersMeHdevApiKeyPost
+     * @name SetHdevApiKey
      * @summary Установить HDEV API key
      * @request POST:/api/users/me/hdev_api_key
-     * @response `200` `any` Successful Response
-     * @response `422` `HTTPValidationError` Validation Error
+     * @response `200` `MessageResponse` OK
+     * @response `default` `DetailError` Error
      */
-    setHdevApiKeyApiUsersMeHdevApiKeyPost: (
-      data: HdevApiKeyRequest,
-      params: RequestParams = {},
-    ) =>
-      this.http.request<any, HTTPValidationError>({
+    setHdevApiKey: (data: HdevApiKeyRequest, params: RequestParams = {}) =>
+      this.http.request<MessageResponse, any>({
         path: `/api/users/me/hdev_api_key`,
         method: "POST",
         body: data,
@@ -640,17 +723,17 @@ export class Api<SecurityDataType extends unknown> {
      * No description
      *
      * @tags Users
-     * @name SaveOverlaySettingsApiUsersMeOverlayPost
+     * @name SaveOverlaySettings
      * @summary Сохранить настройки оверлея
      * @request POST:/api/users/me/overlay
-     * @response `200` `any` Successful Response
-     * @response `422` `HTTPValidationError` Validation Error
+     * @response `200` `OverlaySettingsResponse` OK
+     * @response `default` `DetailError` Error
      */
-    saveOverlaySettingsApiUsersMeOverlayPost: (
+    saveOverlaySettings: (
       data: OverlaySettingsRequest,
       params: RequestParams = {},
     ) =>
-      this.http.request<any, HTTPValidationError>({
+      this.http.request<OverlaySettingsResponse, any>({
         path: `/api/users/me/overlay`,
         method: "POST",
         body: data,
@@ -660,22 +743,21 @@ export class Api<SecurityDataType extends unknown> {
       }),
 
     /**
-     * @description Retrieves a specific overlay by its ID.
+     * No description
      *
-     * @tags Overlay
-     * @name GetOverlayApiOverlayOverlayIdGet
-     * @summary Get Overlay
-     * @request GET:/api/overlay/{overlay_id}
-     * @response `200` `SOverlayResponse` Successful Response
-     * @response `422` `HTTPValidationError` Validation Error
+     * @tags Users
+     * @name SetRiotId
+     * @summary Установить Riot ID
+     * @request POST:/api/users/me/riotid
+     * @response `200` `MessageResponse` OK
+     * @response `default` `DetailError` Error
      */
-    getOverlayApiOverlayOverlayIdGet: (
-      overlayId: string,
-      params: RequestParams = {},
-    ) =>
-      this.http.request<SOverlayResponse, HTTPValidationError>({
-        path: `/api/overlay/${overlayId}`,
-        method: "GET",
+    setRiotId: (data: RiotIDRequest, params: RequestParams = {}) =>
+      this.http.request<MessageResponse, any>({
+        path: `/api/users/me/riotid`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),
@@ -684,295 +766,16 @@ export class Api<SecurityDataType extends unknown> {
      * No description
      *
      * @tags Utilities
-     * @name PingApiUtilsPingGet
-     * @summary Ping
+     * @name Ping
+     * @summary Проверить работоспособность сервиса
      * @request GET:/api/utils/ping
-     * @response `200` `any` Successful Response
+     * @response `200` `PingOutput` OK
+     * @response `default` `DetailError` Error
      */
-    pingApiUtilsPingGet: (params: RequestParams = {}) =>
-      this.http.request<any, any>({
+    ping: (params: RequestParams = {}) =>
+      this.http.request<PingOutput, any>({
         path: `/api/utils/ping`,
         method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description Get list of streamers who are currently live streaming. Data is fetched in real-time from Twitch API. Args: limit: Maximum number of streamers to return verified_only: Return only verified streamers refresh_cache: Force refresh cache from Twitch API cache: Redis cache instance
-     *
-     * @tags Streamers
-     * @name GetOnlineStreamersApiStreamersOnlineGet
-     * @summary Get online streamers
-     * @request GET:/api/streamers/online
-     * @response `200` `(StreamerResponse)[]` Successful Response
-     * @response `422` `HTTPValidationError` Validation Error
-     */
-    getOnlineStreamersApiStreamersOnlineGet: (
-      query?: {
-        /**
-         * Limit
-         * Limit number of streamers returned
-         */
-        limit?: number | null;
-        /**
-         * Verified Only
-         * Return only verified streamers
-         * @default false
-         */
-        verified_only?: boolean;
-        /**
-         * Refresh Cache
-         * Force refresh cache from Twitch API
-         * @default false
-         */
-        refresh_cache?: boolean;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<StreamerResponse[], HTTPValidationError>({
-        path: `/api/streamers/online`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description Get list of all streamers with real-time data from Twitch API. Args: live_only: Return only live streamers verified_only: Return only verified streamers limit: Maximum number of streamers to return refresh_cache: Force refresh cache from Twitch API cache: Redis cache instance
-     *
-     * @tags Streamers
-     * @name GetAllStreamersApiStreamersGet
-     * @summary Get all streamers
-     * @request GET:/api/streamers/
-     * @response `200` `(StreamerResponse)[]` Successful Response
-     * @response `422` `HTTPValidationError` Validation Error
-     */
-    getAllStreamersApiStreamersGet: (
-      query?: {
-        /**
-         * Live Only
-         * Return only live streamers
-         * @default false
-         */
-        live_only?: boolean;
-        /**
-         * Verified Only
-         * Return only verified streamers
-         * @default false
-         */
-        verified_only?: boolean;
-        /**
-         * Limit
-         * Limit number of streamers returned
-         */
-        limit?: number | null;
-        /**
-         * Refresh Cache
-         * Force refresh cache from Twitch API
-         * @default false
-         */
-        refresh_cache?: boolean;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<StreamerResponse[], HTTPValidationError>({
-        path: `/api/streamers/`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description Get real-time statistics about streamers. Args: refresh_cache: Force refresh cache from Twitch API cache: Redis cache instance
-     *
-     * @tags Streamers
-     * @name GetStreamersStatsApiStreamersStatsGet
-     * @summary Get streamers statistics
-     * @request GET:/api/streamers/stats
-     * @response `200` `Record<string,any>` Successful Response
-     * @response `422` `HTTPValidationError` Validation Error
-     */
-    getStreamersStatsApiStreamersStatsGet: (
-      query?: {
-        /**
-         * Refresh Cache
-         * Force refresh cache from Twitch API
-         * @default false
-         */
-        refresh_cache?: boolean;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<Record<string, any>, HTTPValidationError>({
-        path: `/api/streamers/stats`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description Get list of streamers sorted by specified criteria. Args: sort_by: Field to sort by (followers, viewers, username, live_status) sort_order: Sort direction (asc, desc) live_only: Return only live streamers verified_only: Return only verified streamers limit: Maximum number of streamers to return refresh_cache: Force refresh cache from Twitch API cache: Redis cache instance
-     *
-     * @tags Streamers
-     * @name GetSortedStreamersApiStreamersSortedGet
-     * @summary Get sorted streamers
-     * @request GET:/api/streamers/sorted
-     * @response `200` `(StreamerResponse)[]` Successful Response
-     * @response `422` `HTTPValidationError` Validation Error
-     */
-    getSortedStreamersApiStreamersSortedGet: (
-      query?: {
-        /**
-         * Sort streamers by field
-         * @default "followers"
-         */
-        sort_by?: SortBy;
-        /**
-         * Sort direction
-         * @default "desc"
-         */
-        sort_order?: SortOrder;
-        /**
-         * Live Only
-         * Return only live streamers
-         * @default false
-         */
-        live_only?: boolean;
-        /**
-         * Verified Only
-         * Return only verified streamers
-         * @default false
-         */
-        verified_only?: boolean;
-        /**
-         * Limit
-         * Limit number of streamers returned
-         */
-        limit?: number | null;
-        /**
-         * Refresh Cache
-         * Force refresh cache from Twitch API
-         * @default false
-         */
-        refresh_cache?: boolean;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<StreamerResponse[], HTTPValidationError>({
-        path: `/api/streamers/sorted`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description Get top streamers by specified criteria. Args: by: Criteria for ranking (followers, viewers, etc.) limit: Number of top streamers to return live_only: Consider only live streamers verified_only: Consider only verified streamers refresh_cache: Force refresh cache from Twitch API cache: Redis cache instance
-     *
-     * @tags Streamers
-     * @name GetTopStreamersApiStreamersTopGet
-     * @summary Get top streamers
-     * @request GET:/api/streamers/top
-     * @response `200` `(StreamerResponse)[]` Successful Response
-     * @response `422` `HTTPValidationError` Validation Error
-     */
-    getTopStreamersApiStreamersTopGet: (
-      query?: {
-        /**
-         * Criteria for top streamers
-         * @default "followers"
-         */
-        by?: SortBy;
-        /**
-         * Limit
-         * Number of top streamers to return
-         * @min 1
-         * @max 50
-         * @default 10
-         */
-        limit?: number;
-        /**
-         * Live Only
-         * Consider only live streamers
-         * @default false
-         */
-        live_only?: boolean;
-        /**
-         * Verified Only
-         * Consider only verified streamers
-         * @default false
-         */
-        verified_only?: boolean;
-        /**
-         * Refresh Cache
-         * Force refresh cache from Twitch API
-         * @default false
-         */
-        refresh_cache?: boolean;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<StreamerResponse[], HTTPValidationError>({
-        path: `/api/streamers/top`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * @description Get streamers with mixed sorting (e.g., live status first, then by followers). Args: primary_sort: Primary sort criteria secondary_sort: Secondary sort criteria sort_order: Sort direction verified_only: Return only verified streamers limit: Maximum number of streamers to return refresh_cache: Force refresh cache from Twitch API cache: Redis cache instance
-     *
-     * @tags Streamers
-     * @name GetMixedSortedStreamersApiStreamersMixedSortGet
-     * @summary Get streamers with mixed sorting
-     * @request GET:/api/streamers/mixed-sort
-     * @response `200` `(StreamerResponse)[]` Successful Response
-     * @response `422` `HTTPValidationError` Validation Error
-     */
-    getMixedSortedStreamersApiStreamersMixedSortGet: (
-      query?: {
-        /**
-         * Primary sort criteria
-         * @default "live_status"
-         */
-        primary_sort?: SortBy;
-        /**
-         * Secondary sort criteria
-         * @default "followers"
-         */
-        secondary_sort?: SortBy;
-        /**
-         * Sort direction
-         * @default "desc"
-         */
-        sort_order?: SortOrder;
-        /**
-         * Verified Only
-         * Return only verified streamers
-         * @default false
-         */
-        verified_only?: boolean;
-        /**
-         * Limit
-         * Limit number of streamers returned
-         */
-        limit?: number | null;
-        /**
-         * Refresh Cache
-         * Force refresh cache from Twitch API
-         * @default false
-         */
-        refresh_cache?: boolean;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<StreamerResponse[], HTTPValidationError>({
-        path: `/api/streamers/mixed-sort`,
-        method: "GET",
-        query: query,
         format: "json",
         ...params,
       }),

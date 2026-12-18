@@ -1,3 +1,4 @@
+import type { UserProfile } from '@/api/backend-openapi'
 import axios from 'axios'
 import { defineStore } from 'pinia'
 import { type Ref, ref } from 'vue'
@@ -5,7 +6,7 @@ import { type Ref, ref } from 'vue'
 export const useUserStore = defineStore(
   'userStore',
   () => {
-    const user: Ref<string | null> = ref(null)
+    const user: Ref<UserProfile | null> = ref(null)
     const loading: Ref<boolean> = ref(false)
     const error: Ref<boolean> = ref(false)
 
@@ -27,7 +28,7 @@ export const useUserStore = defineStore(
       error.value = false
 
       try {
-        const response = await axios.get(`https://${import.meta.env.APP_BACKEND}/api/users/me`, {
+        const response = await axios.get(`${import.meta.env.APP_BACKEND}/api/users/me`, {
           withCredentials: true,
         })
         user.value = await response.data
@@ -64,7 +65,7 @@ export const useUserStore = defineStore(
   },
   {
     persist: {
-      paths: ['user', 'lastFetchTime'],
+      pick: ['user', 'lastFetchTime'],
     },
   },
 )

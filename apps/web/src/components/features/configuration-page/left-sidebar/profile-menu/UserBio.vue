@@ -3,8 +3,8 @@ import { TwitchVerify } from '@/components/shared/icons'
 import { UserAvatar } from '.'
 
 const props = defineProps<{
-  avatar_url: string
-  twitch_display_name: string
+  avatar_url: string | null
+  twitch_display_name: string | null
   username: string
   partner?: boolean
 }>()

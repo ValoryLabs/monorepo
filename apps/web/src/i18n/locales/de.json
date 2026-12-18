@@ -1,0 +1,442 @@
+{
+  "components": {
+    "preview": "Vorschau",
+    "404": {
+      "notfound": "Seite nicht gefunden",
+      "description": "Diese Seite existiert möglicherweise nicht.\nPrüfe, ob der Link stimmt.",
+      "home": "Zurück zur Startseite"
+    },
+    "not-supported": {
+      "title": "Gerät nicht unterstützt",
+      "description": "Unsere App funktioniert derzeit nur auf dem Computer.\nDie Unterstützung für Mobilgeräte folgt später.\nBitte entschuldige die Umstände."
+    },
+    "languageSwitcher": "Sprache",
+    "login": {
+      "agree": {
+        "and": "und",
+        "privacy": "Datenschutzerklärung",
+        "terms": "Nutzungsbedingungen",
+        "text": "Mit der Anmeldung akzeptierst du unsere"
+      },
+      "description": "Wähle einen Anbieter für die Anmeldung",
+      "trouble": "Probleme bei der Anmeldung?",
+      "logging": "Anmeldung bei Twitch läuft"
+    },
+    "selectFont": "Schriftart wählen",
+    "selectShowShortcuts": "Tastenkürzel anzeigen",
+    "selectLayout": {
+      "minimal": "Minimal",
+      "new": "Modern",
+      "new_v2": "Modern v2",
+      "old": "Klassisch",
+      "title": "Stil wählen"
+    },
+    "settings": {
+      "showKey": "API-Schlüssel anzeigen",
+      "hideKey": "API-Schlüssel ausblenden",
+      "close": "Einstellungen schließen",
+      "tabs": {
+        "personal": {
+          "title": "Persönliches"
+        },
+        "valorant": {
+          "title": "Valorant",
+          "description": "Sieh dir dein Overlay an, bevor du die URL erstellst.",
+          "sections": {
+            "profile": {
+              "title": "Profil",
+              "description": "Gib deine Riot ID und deinen API-Schlüssel von HenrikDev ein, um dein Profil zu finden."
+            },
+            "preview": {
+              "title": "Vorschauhintergrund",
+              "description": "Wähle eine Karte aus, um dein Overlay im Spiel zu sehen.",
+              "none": "Ohne Hintergrund"
+            }
+          }
+        },
+        "spotify": {
+          "title": "Spotify"
+        },
+        "misc": {
+          "title": "Sonstiges"
+        }
+      },
+      "title": "Einstellungen"
+    },
+    "shortcuts": {
+      "items": {
+        "fullscreen": "Vollbild",
+        "reset": "Zurücksetzen"
+      },
+      "title": "Tastenkürzel"
+    },
+    "switchToggle": {
+      "off": "Aus",
+      "on": "An"
+    },
+    "tooltips": {
+      "apiKey": "Wie bekomme ich einen API-Schlüssel?",
+      "fullscreen": "Vollbild",
+      "randomRiotId": "Zufällige Riot ID",
+      "reset": "Zurücksetzen",
+      "shortcuts": "Tastenkürzel",
+      "goToLogin": "Bei VALORY anmelden",
+      "goToConfigurator": "Zum Konfigurator"
+    },
+    "featuresCardBadge": {
+      "disabled": "Deaktiviert",
+      "process": "In Arbeit",
+      "planned": "Geplant"
+    }
+  },
+  "features": {
+    "category": "Funktionen",
+    "subtitle": "Mit unseren Werkzeugen kannst du deine Valorant-Statistiken\neinfach einblenden und anpassen. Richte dein Overlay ein und\nstimme es auf deinen Stream ab.",
+    "title": "Alles für deinen Stream"
+  },
+  "getStarted": {
+    "title": "Starte heute mit VALORY",
+    "subtitle": "Schließe dich Tausenden von Creatorn an, die mit unseren Tools die Qualität ihrer Streams verbessert haben.",
+    "button": "Loslegen"
+  },
+  "footer": {
+    "copyright": "Alle Rechte vorbehalten.",
+    "left": {
+      "description": "Deine Spielstatistiken, dein Stream"
+    },
+    "love": "Mit ❤️ auf der 🌎 Erde gemacht",
+    "right": {
+      "sections": {
+        "first": {
+          "items": {
+            "about": "Über uns",
+            "contact": "Kontakt",
+            "privacy": "Datenschutzerklärung",
+            "terms": "Nutzungsbedingungen",
+            "status": "Status"
+          },
+          "title": "Produkt"
+        },
+        "second": {
+          "items": {
+            "better": "Verbessere deinen Stream!",
+            "how": "Wie funktioniert das?"
+          },
+          "title": "Möglichkeiten"
+        }
+      }
+    }
+  },
+  "nav": {
+    "features": "Funktionen",
+    "language": "Sprache",
+    "login": "Kostenlos ausprobieren",
+    "source": "Open Source",
+    "streamers": "Streamer"
+  },
+  "pages": {
+    "configurator": {
+      "home": "Konfigurator",
+      "valorant": "Konfigurator für Valorant-Overlays",
+      "spotify": "Konfigurator für Spotify-Overlays"
+    },
+    "settings": "Einstellungen",
+    "home": "Stream-Overlay für Valorant",
+    "callback": "Anmeldung",
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutzerklärung",
+    "not-supported": "Nicht unterstützt",
+    "content": {
+      "configurator-home": {
+        "welcome": "Hallo",
+        "title": "Wähle die passenden Tools für deinen Stream."
+      }
+    }
+  },
+  "preview": {
+    "drag": {
+      "continue": "Weiter",
+      "description": "Halte die Maustaste gedrückt und ziehe das Overlay\nan die gewünschte Stelle.",
+      "title": "Platziere das Overlay dort,\nwo es am besten in deinen Stream passt."
+    },
+    "imageBy": "Bild von",
+    "main": "Hier erscheint deine Vorschau.\nGib dazu deine Profildaten ein."
+  },
+  "profile_menu": {
+    "error": "Fehler",
+    "logout": "Abmelden",
+    "privacy": "Datenschutzerklärung",
+    "settings": "Einstellungen",
+    "support": "Support",
+    "terms": "Nutzungsbedingungen"
+  },
+  "sidebar": {
+    "buttons": {
+      "auth": "Jetzt erstellen",
+      "back": "Zurück zum Konfigurator",
+      "generate": "Erstellen",
+      "learn": "Mehr erfahren",
+      "reset": "Zurücksetzen",
+      "search": "Suchen",
+      "show": "Anzeigen",
+      "unauth": "Zum Stream hinzufügen"
+    },
+    "configuration": {
+      "profile": {
+        "title": "Profil",
+        "description": "Richte zuerst dein Profil ein, damit die App funktioniert.",
+        "button": "Profil einrichten"
+      },
+      "description": "Passe die gewählte Variante an deinen Kanal an.",
+      "settings": {
+        "backgroundColor": "Farbe",
+        "disableBackground": "Hintergrund",
+        "disableBackgroundGradient": "Farbverlauf",
+        "avgCoverColor": "Mittlere Coverfarbe",
+        "disableBorder": "Rahmen",
+        "disableLastMatchPoints": "Punkte im letzten Match",
+        "disableProgress": "Fortschrittsbalken",
+        "disableWinLose": "Siege und Niederlagen",
+        "hide": "Ausblenden",
+        "rounded": "Abgerundet",
+        "font": "Schriftart",
+        "glowEffect": "Leuchteffekt",
+        "widthLimit": "Maximale Breite",
+        "trimArtist": "Künstlernamen kürzen",
+        "label": {
+          "background": "Hintergrund",
+          "progressbar": "Fortschrittsbalken",
+          "rank": "Rang",
+          "text": "Text",
+          "winLose": "Siege und Niederlagen",
+          "border": "Rahmen",
+          "misc": "Sonstiges"
+        },
+        "leaderboardPlace": "Ranglistenplatz",
+        "loseColor": "Niederlage",
+        "peakRR": "Höchste RR",
+        "peakRankIcon": "Symbol des höchsten Rangs",
+        "primary": "Haupttext",
+        "progress": "Balkenfarbe",
+        "progressBackground": "Balkenhintergrund",
+        "styles": "Overlay-Stil",
+        "text": "Text",
+        "winColor": "Sieg"
+      },
+      "title": "Konfiguration"
+    },
+    "features": {
+      "first": "Passe dein Overlay\nan deinen Stream an.",
+      "second": "Funktioniert mit OBS und vielen anderen\nbeliebten Streaming-Programmen.",
+      "third": "Einmal einrichten und\nbei jedem Stream nutzen."
+    },
+    "footer": {
+      "made": "Valory © 2023-2025 · Alle Rechte vorbehalten",
+      "powered": "Unterstützt von"
+    },
+    "generate": {
+      "description": "Kopiere die URL und füge sie in deine Streaming-App ein. Wähle in OBS Studio „Quellen → Browser“.",
+      "dimensions": "Abmessungen",
+      "title": "Overlay-URL",
+      "tooltip": "URL kopieren"
+    },
+    "header": {
+      "badge": "STREAM-OVERLAY",
+      "description": "Zeig deinem Publikum deine\nValorant-Statistiken in Echtzeit!"
+    },
+    "navigation": {
+      "title": {
+        "start": "Start",
+        "overlays": "Overlays",
+        "bots": "Bots",
+        "others": "Sonstiges"
+      },
+      "description": {
+        "valorant": "Anpassbares Valorant-Overlay mit Rang, Statistiken und Fortschritt",
+        "spotify": "Zeige den aktuellen Spotify-Titel im Stream an",
+        "counter_strike": "Counter-Strike-Overlay mit Rängen, Live-Statistiken und Match-Ergebnissen",
+        "fortnite": "Anpassbares Fortnite-Overlay mit Live-Statistiken, Matchverlauf und Siegen",
+        "crosshairs": "Entdecke Fadenkreuze der Community und erstelle dein eigenes für das Spiel",
+        "settings": "Verwalte deine persönlichen Einstellungen, deine PC-Konfiguration und dein Gaming-Zubehör",
+        "chat": "Chatbot für den Austausch mit deinem Publikum",
+        "notification": "Automatische Benachrichtigungen zum Streamstart und bei wichtigen Ereignissen"
+      },
+      "links": {
+        "home": "Startseite",
+        "valorant": "Valorant",
+        "spotify": "Spotify",
+        "counter_strike": "Counter-Strike",
+        "fortnite": "Fortnite",
+        "crosshairs": "Fadenkreuze",
+        "settings": "Einstellungen",
+        "chat": "Chat",
+        "notification": "Benachrichtigungen"
+      }
+    }
+  },
+  "source": {
+    "category": "Gemeinsam mit der Community entwickelt",
+    "contribute": "Auf GitHub mitwirken",
+    "star": "Auf GitHub einen Stern geben",
+    "subtitle": "Der gesamte Quellcode unserer App ist auf GitHub verfügbar.\nSchau ihn dir an, nutze ihn und hilf uns bei der Weiterentwicklung.",
+    "title": "Open Source"
+  },
+  "streamers": {
+    "card": {
+      "followers": "Follower"
+    },
+    "category": "LEGENDEN",
+    "subtitle": "Erfolgreiche Valorant-Streamer zeigen ihre Statistiken bereits mit unserer App.\nDu möchtest auch hier stehen? Melde dich an. Vielleicht stellen wir dich als Nächstes vor!",
+    "title": "Streamer im Rampenlicht"
+  },
+  "toasts": {
+    "dataVerifying": {
+      "error": "Fehler beim Prüfen der Eingaben.",
+      "invalidApiKey": "Ungültiger API-Schlüssel für HenrikDev.",
+      "loading": "Daten werden geprüft …",
+      "networkError": "Netzwerkfehler. Prüfe bitte deine Internetverbindung.",
+      "rateLimit": "Zu viele Anfragen. Bitte warte einen Moment.",
+      "success": "Erfolgreich!",
+      "userNotFound": "Benutzer nicht gefunden.",
+      "validateApiKey": {
+        "pattern": "Gib einen gültigen API-Schlüssel von HenrikDev ein.",
+        "valid": "Der API-Schlüssel ist gültig.",
+        "value": "Gib deinen API-Schlüssel von HenrikDev ein."
+      },
+      "validateRiotId": {
+        "pattern": "Gib eine gültige Riot ID ein.",
+        "valid": "Die Riot ID ist gültig.",
+        "value": "Gib deine Riot ID ein."
+      },
+      "validationSuccess": "Daten erfolgreich geprüft!"
+    }
+  },
+  "main": {
+    "discord": "Komm auf unseren Discord-Server!",
+    "title": "Das Tool für\ndeinen STREAM.",
+    "subtitle": "Zeige deine Valorant-Statistiken im Stream.\nHalte dein Publikum auf dem Laufenden und konzentriere dich aufs Spiel.",
+    "buttons": {
+      "first": "Loslegen",
+      "second": "Wie funktioniert das?"
+    }
+  },
+  "previews": {
+    "dashboard": "Übersicht",
+    "valorant": "Valorant",
+    "spotify": "Spotify"
+  },
+  "beta": {
+    "title": "Willkommen bei VALORY",
+    "subtitle": "Viel Spaß!",
+    "description": [
+      "VALORY befindet sich in der Betaphase.",
+      "Wenn du die Plattform weiter nutzt, akzeptierst du, dass Fehler auftreten und einzelne Funktionen instabil sein können. Wir arbeiten laufend an Verbesserungen und danken dir für deine Geduld.",
+      "Du kannst das Projekt unterstützen, indem du deine Ideen und Vorschläge auf unserem Discord-Server teilst oder ein Issue auf GitHub erstellst.",
+      "Dein Feedback hilft uns, das Projekt zu verbessern!"
+    ],
+    "continue": "Weiter"
+  },
+  "landing": {
+    "meta": {
+      "title": "Valorant-Rang-Overlay für Streamer",
+      "description": "Zeige deinen Valorant-Rang und deine Ergebnisse in OBS. Passe dein Overlay an und füge es per Link in deinen Stream ein."
+    },
+    "nav": {
+      "label": "Hauptnavigation",
+      "preview": "Overlay",
+      "setup": "Einrichtung",
+      "signIn": "Anmelden"
+    },
+    "hero": {
+      "eyebrow": "Für Valorant-Streamer",
+      "title": "Dein Valorant-Rang",
+      "subtitle": "live im Stream",
+      "description": "Zeig deinen Rang, deine Rangpunkte und deine Ergebnisse mit nur einer Browserquelle in OBS.",
+      "action": "Overlay erstellen"
+    },
+    "preview": {
+      "settings": "Overlay-Einstellungen",
+      "layout": "Layout",
+      "classic": "Klassisch",
+      "mini": "Minimal",
+      "accent": "Akzentfarbe",
+      "progress": "Fortschrittsbalken",
+      "results": "Siege und Niederlagen",
+      "title": "Vorschau",
+      "score": "5 Siege · 2 Niederlagen",
+      "rank": "Unsterblich 2",
+      "colors": {
+        "red": "Rot",
+        "mint": "Mintgrün",
+        "blue": "Blau",
+        "lilac": "Flieder",
+        "white": "Weiß"
+      }
+    },
+    "closing": {
+      "title": "Zeig deinen Rang im Stream",
+      "description": "Passe dein Overlay am PC an und füge es in OBS als Browserquelle hinzu. Deine Rangpunkte aktualisieren sich nach jedem Match.",
+      "action": "Overlay erstellen",
+      "alt": "Einstellungen für das Valorant-Overlay in Valory"
+    },
+    "footer": {
+      "explore": "Entdecken",
+      "preview": "Overlay-Vorschau",
+      "guide": "Einrichtung",
+      "source": "Quellcode",
+      "product": "Produkt",
+      "configurator": "Konfigurator",
+      "signIn": "Anmelden",
+      "status": "Systemstatus",
+      "support": "Hilfe",
+      "contact": "Kontakt",
+      "bug": "Fehler melden",
+      "terms": "Nutzungsbedingungen",
+      "community": "Community",
+      "discord": "Zum Discord",
+      "legal": "Valory ist ein unabhängiges Projekt und steht in keiner Verbindung zu Riot Games. VALORANT ist eine Marke von Riot Games, Inc."
+    },
+    "setup": {
+      "title": "Valory in OBS einrichten",
+      "account": {
+        "title": "Mit Twitch anmelden",
+        "description": "Öffne Valory am PC und gib deine Riot ID und deinen Henrik-API-Schlüssel in den Einstellungen ein."
+      },
+      "copy": {
+        "title": "Overlay-Link kopieren",
+        "description": "Wähle einen Stil im Valorant-Konfigurator und kopiere den Link zu deinem Overlay."
+      },
+      "source": {
+        "title": "Browserquelle hinzufügen",
+        "description": "Klicke in OBS unter Quellen auf +, wähle Browser und füge den Link ein. Übernimm die Maße aus Valory."
+      },
+      "demo": {
+        "title": "Beispiel-Overlay für OBS",
+        "description": "Füge den Link als Browserquelle hinzu und stelle die Größe auf {width} × {height} px ein. Das Beispiel verwendet Demodaten.",
+        "open": "Beispiel öffnen",
+        "copy": "Link kopieren",
+        "copied": "Link kopiert.",
+        "copyFallback": "Öffne das Beispiel und kopiere die URL aus der Adressleiste."
+      }
+    },
+    "faq": {
+      "title": "Häufige Fragen",
+      "account": {
+        "question": "Brauche ich ein Twitch-Konto?",
+        "answer": "Melde dich mit Twitch an, um dein eigenes Overlay zu erstellen. Das Beispiel funktioniert ohne Konto."
+      },
+      "riot": {
+        "question": "Wofür brauche ich die Riot ID und den Henrik-API-Schlüssel?",
+        "answer": "Valory findet dein Valorant-Profil anhand deiner Riot ID. Der API-Schlüssel ermöglicht den Abruf von Rang, Rangpunkten und Matchverlauf."
+      },
+      "updates": {
+        "question": "Wann aktualisieren sich meine Rangpunkte?",
+        "answer": "Valory fragt deine Rangpunkte ungefähr alle 30 Sekunden ab. Das Overlay zeigt das neue Ergebnis, sobald die API es meldet."
+      },
+      "mobile": {
+        "question": "Kann ich ein Overlay am Handy einrichten?",
+        "answer": "Der Konfigurator läuft am PC. Auf dem Handy kannst du das Beispiel öffnen und dir das Overlay ansehen."
+      }
+    }
+  }
+}

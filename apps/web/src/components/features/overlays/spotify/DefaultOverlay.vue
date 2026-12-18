@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<DefaultOverlay>(), {
   avgCoverColor: false,
   hideBorder: true,
   borderColor: '#000000',
-  borderRadius: [0],
+  borderRadius: () => [0],
   textFont: 'Geist',
   trimArtist: true,
 })

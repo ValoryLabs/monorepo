@@ -13,7 +13,7 @@ const { t } = useI18n()
 
 const { width } = useWindowSize()
 
-const streamers: Ref<any[]> = ref([])
+const streamers: Ref<any> = ref([])
 
 const loading = ref(false)
 const error = ref<string | null>(null)
@@ -23,7 +23,7 @@ const getStreamersStats = async () => {
     loading.value = true
     error.value = null
 
-    const response = await axios.get(`https://${import.meta.env.APP_BACKEND}/api/streamers/stats`)
+    const response = await axios.get(`${import.meta.env.APP_BACKEND}/api/streamers/stats`)
     return response.data
   } catch (err: any) {
     error.value = err.response?.data?.detail || err.message || 'Failed to fetch streamers stats'

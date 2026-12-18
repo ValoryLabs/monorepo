@@ -5,12 +5,12 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
-    <span class="title text-xl">
+  <div class="flex flex-col gap-1">
+    <h3 class="text-base font-semibold">
       {{ t('components.settings.tabs.valorant.sections.profile.title') }}
-    </span>
-    <span class="text-second text-sm whitespace-pre-line">
+    </h3>
+    <p class="text-sm text-zinc-400">
       {{ t('components.settings.tabs.valorant.sections.profile.description') }}
-    </span>
+    </p>
   </div>
 </template>

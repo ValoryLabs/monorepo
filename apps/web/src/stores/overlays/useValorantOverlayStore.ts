@@ -1,31 +1,32 @@
+import { valorantOverlayDefaults } from '@/data/valorantOverlayDefaults'
 import axios from 'axios'
 import { defineStore } from 'pinia'
-import { type Ref, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
 
 export const useValorantOverlayStore = defineStore(
   'valorantOverlayStore',
   () => {
-    const overlayStyle: Ref<string> = ref('old')
+    const overlayStyle = ref(valorantOverlayDefaults.overlayStyle)
 
-    const backgroundColor: Ref<string> = ref('#07090E')
-    const disabledBackground: Ref<boolean> = ref(false)
-    const disabledBorder: Ref<boolean> = ref(false)
-    const disabledBackgroundGradient: Ref<boolean> = ref(false)
-    const disabledGlowEffect: Ref<boolean> = ref(false)
-    const disabledPeakRankIcon: Ref<boolean> = ref(false)
-    const disabledLeaderboardPlace: Ref<boolean> = ref(false)
-    const disabledPeakRR: Ref<boolean> = ref(false)
-    const textColor: Ref<string> = ref('#f2f2f2')
-    const primaryTextColor: Ref<string> = ref('#f2f2f2')
-    const overlayFont: Ref<string> = ref('Inter')
-    const winColor: Ref<string> = ref('#00FFE3')
-    const loseColor: Ref<string> = ref('#FF7986')
-    const disabledWinLose: Ref<boolean> = ref(false)
-    const disabledLastMatchPoints: Ref<boolean> = ref(false)
-    const disabledProgress: Ref<boolean> = ref(false)
-    const progressColor: Ref<string> = ref('#00FFE3')
-    const progressBgColor: Ref<string> = ref('#f2f2f2')
+    const backgroundColor = ref(valorantOverlayDefaults.backgroundColor)
+    const disabledBackground = ref(valorantOverlayDefaults.disabledBackground)
+    const disabledBorder = ref(valorantOverlayDefaults.disabledBorder)
+    const disabledBackgroundGradient = ref(valorantOverlayDefaults.disabledBackgroundGradient)
+    const disabledGlowEffect = ref(valorantOverlayDefaults.disabledGlowEffect)
+    const disabledPeakRankIcon = ref(valorantOverlayDefaults.disabledPeakRankIcon)
+    const disabledLeaderboardPlace = ref(valorantOverlayDefaults.disabledLeaderboardPlace)
+    const disabledPeakRR = ref(valorantOverlayDefaults.disabledPeakRR)
+    const textColor = ref(valorantOverlayDefaults.textColor)
+    const primaryTextColor = ref(valorantOverlayDefaults.primaryTextColor)
+    const overlayFont = ref(valorantOverlayDefaults.overlayFont)
+    const winColor = ref(valorantOverlayDefaults.winColor)
+    const loseColor = ref(valorantOverlayDefaults.loseColor)
+    const disabledWinLose = ref(valorantOverlayDefaults.disabledWinLose)
+    const disabledLastMatchPoints = ref(valorantOverlayDefaults.disabledLastMatchPoints)
+    const disabledProgress = ref(valorantOverlayDefaults.disabledProgress)
+    const progressColor = ref(valorantOverlayDefaults.progressColor)
+    const progressBgColor = ref(valorantOverlayDefaults.progressBgColor)
 
     const isInitialized = ref(false)
     let saveTimeout: NodeJS.Timeout | null = null
@@ -57,7 +58,7 @@ export const useValorantOverlayStore = defineStore(
           progressBgColor: progressBgColor.value,
         }
 
-        await axios.post(`https://${import.meta.env.APP_BACKEND}/api/users/me/overlay`, settings, {
+        await axios.post(`${import.meta.env.APP_BACKEND}/api/users/me/overlay`, settings, {
           withCredentials: true,
         })
 
@@ -241,7 +242,10 @@ export const useValorantOverlayStore = defineStore(
       return queryString
     }
 
-    const updateFromQuery = (params: Record<string, string>): void => {
+    const updateFromQuery = function (
+      this: { [key: string]: unknown },
+      params: Record<string, string>,
+    ): void {
       isInitialized.value = false
 
       if (saveTimeout) {

@@ -53,7 +53,7 @@ export const useSettingsStore = defineStore(
   },
   {
     persist: {
-      paths: [
+      pick: [
         'settingsActive',
         'profileActive',
         'configuratorActive',

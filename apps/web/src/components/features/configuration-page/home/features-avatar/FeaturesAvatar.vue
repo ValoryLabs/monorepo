@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { cn } from '@/lib/utils.ts'
-import router from '@/router'
+import { useRouter } from '#imports'
+import type { RouteNamedMap } from 'vue-router/auto-routes'
 
+const router = useRouter()
 const props = defineProps<{
   icon: any
   color?: string
-  link?: string
+  link?: keyof RouteNamedMap
   disabled?: boolean
 }>()
 </script>

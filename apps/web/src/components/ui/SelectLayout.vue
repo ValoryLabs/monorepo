@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import TiltCard from '@/components/ui/TiltCard.vue'
-import { useValorantOverlayStore } from '@/stores'
 import { Check } from 'lucide-vue-next'
-import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 
-const valorantOverlayStore = useValorantOverlayStore()
-const { overlayStyle } = storeToRefs(valorantOverlayStore)
+const overlayStyle = defineModel<string>({ required: true })
 
 const images = [
   {
@@ -31,10 +28,12 @@ const images = [
 </script>
 
 <template>
-  <div class="flex w-full flex-wrap justify-between gap-4 px-2">
+  <div class="grid w-full grid-cols-2 gap-4 px-2">
     <button
-      class="group flex cursor-pointer flex-col items-start gap-3 text-sm"
+      class="group flex min-w-0 cursor-pointer flex-col items-start gap-3 text-sm"
       v-for="image in images"
+      type="button"
+      :aria-pressed="overlayStyle === image.codeName"
       @click="overlayStyle = image.codeName"
       :key="image.codeName"
     >
@@ -42,7 +41,7 @@ const images = [
         class="outline-second rounded outline-2 outline-offset-3 transition-all group-hover:scale-102 group-hover:outline-white"
         :class="[overlayStyle === image.codeName ? 'outline-white' : '']"
       >
-        <img class="pointer-events-none w-30" :src="image.src" :alt="image.codeName" />
+        <img class="pointer-events-none w-30" :src="image.src" alt="" />
       </TiltCard>
 
       <div

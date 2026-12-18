@@ -627,7 +627,7 @@ const runStates = async () => {
   let index = 0
 
   while (true) {
-    currentState.value = stateKeys[index]
+    currentState.value = stateKeys[index]!
     await sleep(3000)
     index = (index + 1) % stateKeys.length
   }

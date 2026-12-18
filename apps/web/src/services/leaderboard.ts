@@ -38,7 +38,7 @@ export const getRandomPlayerName = async (defaultName: string = 'MAGICX#1337'): 
     }
 
     const randomIndex = Math.floor(Math.random() * players.length)
-    return players[randomIndex]
+    return players[randomIndex]!
   } catch (error) {
     console.error('Error getting random player name:', error)
     return defaultName

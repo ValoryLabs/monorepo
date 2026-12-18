@@ -6,3 +6,6 @@ package-lock.json
 pnpm-lock.yaml
 *.tsbuildinfo
 auto-imports.d.ts
+
+.nuxt/
+.output/

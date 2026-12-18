@@ -5,6 +5,7 @@ import type { HTMLAttributes } from 'vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import type { RouteNamedMap } from 'vue-router/auto-routes'
 
 const { t } = useI18n()
 
@@ -59,7 +60,7 @@ const handleCardClick = () => {
     if (props.link.startsWith('/')) {
       router.push(props.link)
     } else {
-      router.push({ name: props.link })
+      router.push({ name: props.link as keyof RouteNamedMap })
     }
   } else {
     openLink(twitchUrl.value)
@@ -108,7 +109,7 @@ const handleAvatarClick = (event: Event) => {
           loading="lazy"
           decoding="async"
           @click="handleAvatarClick"
-          @error="$event.target.src = '/twitch_avatar.webp'"
+          @error="($event.target as HTMLImageElement).src = '/twitch_avatar.webp'"
         />
         <span
           v-if="props.live"

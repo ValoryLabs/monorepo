@@ -1,20 +1,22 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils.ts'
-import router from '@/router'
+import { useRouter } from '#imports'
 import { useSettingsStore } from '@/stores'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import type { RouteNamedMap } from 'vue-router/auto-routes'
 
+const router = useRouter()
 const settingsStore = useSettingsStore()
 const { showLeftSidebar } = storeToRefs(settingsStore)
 
 const props = defineProps<{
   label: string
   icon: any
-  routerLink?: string
+  routerLink?: keyof RouteNamedMap
   color?: string
   disabled?: boolean
 }>()

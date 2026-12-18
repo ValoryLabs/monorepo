@@ -19,7 +19,7 @@ const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
 
 const url = computed(() => `${window.location.origin}/overlay/${user?.value?.overlay_id}` || '')
-const { copy } = useClipboard({ url })
+const { copy } = useClipboard({ source: url })
 
 const copyUrl = () => {
   copy(url.value)

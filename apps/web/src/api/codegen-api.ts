@@ -7,7 +7,7 @@ async function generateBackendSwagger() {
     try {
       await generateApi({
         fileName: 'backend-openapi.ts',
-        url: 'https://api.valory.localhost/openapi.json',
+        url: `${process.env.APP_BACKEND || 'http://localhost:8000'}/openapi.json`,
         output: fileURLToPath(new URL(`./`, import.meta.url)),
         generateClient: true,
         httpClientType: 'fetch',

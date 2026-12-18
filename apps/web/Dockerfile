@@ -1,26 +1,16 @@
-FROM oven/bun:1-alpine AS base
+FROM node:24-alpine AS builder
 WORKDIR /app
-
-
-FROM base AS installer
-COPY package.json tsconfig.json tsconfig.app.json tsconfig.node.json ./
-RUN bun install 
-
-FROM base AS builder
-COPY --from=installer /app/node_modules node_modules
-COPY tsconfig.json tsconfig.app.json tsconfig.node.json ./
+COPY --from=oven/bun:1-alpine /usr/local/bin/bun /usr/local/bin/bun
+COPY package.json ./
+RUN bun install
 COPY . .
-
 ARG APP_BACKEND
-ENV APP_BACKEND_=$APP_BACKEND
-ENV NODE_ENV=production
+ENV NODE_ENV=production APP_BACKEND=$APP_BACKEND
+RUN bun run build
 
-ENV NODE_OPTIONS="--max-old-space-size=1536 --max-semi-space-size=64"
-ENV BUN_RUNTIME_TRANSPILER_CACHE_PATH=0
-
-RUN bunx --bun vite build --mode production
-
-FROM devforth/spa-to-http:latest
-COPY --from=builder /app/dist/ .
-
-CMD ["--port", "8080"]
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production PORT=8080 HOST=0.0.0.0
+COPY --from=builder /app/.output ./.output
+USER node
+CMD ["node", ".output/server/index.mjs"]

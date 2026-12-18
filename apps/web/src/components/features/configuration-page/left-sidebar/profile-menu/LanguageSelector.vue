@@ -7,26 +7,19 @@ import {
   DropdownMenuSubTrigger,
 } from '@/components/ui/dropdown-menu'
 import { AVAILABLE_LOCALES } from '@/i18n'
-import { useLocalStorage } from '@vueuse/core'
 import { Check, Globe } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const { t, locale } = useI18n()
-const currentLocale = useLocalStorage('lang', 'en')
 
 const currentLanguage = computed(() => {
-  return AVAILABLE_LOCALES.find((lang) => lang.code === currentLocale.value)
+  return AVAILABLE_LOCALES.find((lang) => lang.code === locale.value)
 })
 
 const currentLanguageName = computed(() => {
   return currentLanguage.value?.name || 'English'
 })
-
-const handleLanguageChange = (langCode: string) => {
-  locale.value = langCode
-  currentLocale.value = langCode
-}
 </script>
 
 <template>
@@ -43,11 +36,11 @@ const handleLanguageChange = (langCode: string) => {
         <DropdownMenuItem
           v-for="lang in AVAILABLE_LOCALES"
           :key="lang.code"
-          @click="handleLanguageChange(lang.code)"
+          @select="locale = lang.code"
           class="cursor-pointer"
         >
-          <Check v-if="currentLocale === lang.code" class="mr-2 h-4 w-4" />
-          <span :class="currentLocale !== lang.code ? 'ml-8' : ''">
+          <Check v-if="locale === lang.code" class="mr-2 h-4 w-4" />
+          <span :class="locale !== lang.code ? 'ml-8' : ''">
             {{ lang.name }}
           </span>
         </DropdownMenuItem>

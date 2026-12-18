@@ -1,86 +1,52 @@
 <script setup lang="ts">
-import { Modal } from '@/components/ui/modal'
-
+import { Valorant } from '@/components/shared/icons'
 import { useSettingsStore } from '@/stores'
-import { storeToRefs } from 'pinia'
-
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { X } from 'lucide-vue-next'
+import {
+  DialogClose,
+  DialogContent,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+} from 'reka-ui'
 import { useI18n } from 'vue-i18n'
-import { ValorantTab } from '.'
+import { ValorantTab } from './ValorantTab'
 
-const settingsStore = useSettingsStore()
-const { settingsActive } = storeToRefs(settingsStore)
-
+const settings = useSettingsStore()
 const { t } = useI18n()
-
-interface ITabs {
-  value: string
-  title: string
-  component: any
-}
-
-const tabs: ITabs[] = [
-  {
-    value: 'valorant',
-    title: t('components.settings.tabs.valorant.title'),
-    component: ValorantTab,
-  },
-]
-
-// const tabs: ITabs[] = [
-//   {
-//     value: 'personal',
-//     title: t('components.settings.tabs.personal.title'),
-//     component: PersonalTab,
-//   },
-//   {
-//     value: 'valorant',
-//     title: t('components.settings.tabs.valorant.title'),
-//     component: ValorantTab,
-//   },
-//   {
-//     value: 'spotify',
-//     title: t('components.settings.tabs.spotify.title'),
-//     component: SpotifyTab,
-//   },
-//   {
-//     value: 'misc',
-//     title: t('components.settings.tabs.misc.title'),
-//     component: MiscTab,
-//   },
-// ]
 </script>
 
 <template>
-  <Modal v-model="settingsActive" class="h-4/5">
-    <div class="w-4xl h-full relative flex flex-col gap-3">
-      <div class="flex flex-col items-start h-full">
-        <Tabs default-value="valorant" class="flex w-full flex-row h-full" orientation="vertical">
-          <div class="w-56 flex flex-col gap-3">
-            <div class="title text-xl">{{ t('components.settings.title') }}</div>
-            <TabsList
-              class="grid w-full gap-1 max-w-[208px] grid-cols-1 p-0 pr-1 border-transparent hover:border-transparent"
-            >
-              <TabsTrigger
-                v-for="tab in tabs"
-                :key="tab.value"
-                variant="vertical"
-                :value="tab.value"
-              >
-                {{ tab.title }}
-              </TabsTrigger>
-            </TabsList>
-          </div>
-          <TabsContent
-            v-for="tab in tabs"
-            :key="tab.value"
-            :value="tab.value"
-            class="overflow-y-scroll overflow-x-hidden w-full pr-24"
+  <DialogRoot v-model:open="settings.settingsActive">
+    <DialogPortal>
+      <DialogOverlay
+        class="fixed inset-0 z-50 bg-black/60 backdrop-blur-md duration-150 motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0"
+      />
+      <DialogContent
+        :aria-describedby="undefined"
+        class="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(760px,calc(100%-1.5rem))] -translate-1/2 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111113] text-white shadow-2xl duration-150 ease-out motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-98 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:zoom-out-98"
+      >
+        <header
+          class="flex shrink-0 items-center justify-between border-b border-white/8 py-3 pr-3 pl-4 sm:py-4 sm:pr-4 sm:pl-6"
+        >
+          <DialogTitle
+            class="flex items-center gap-2 text-lg font-semibold tracking-tight sm:gap-3"
           >
-            <component :is="tab.component" />
-          </TabsContent>
-        </Tabs>
-      </div>
-    </div>
-  </Modal>
+            <Valorant :size="21" color="#ff4655" aria-hidden="true" />
+            {{ t('components.settings.tabs.valorant.title') }}
+            <span aria-hidden="true" class="font-normal text-zinc-600">/</span>
+            <span class="font-medium text-zinc-300">{{ t('components.settings.title') }}</span>
+          </DialogTitle>
+          <DialogClose
+            :aria-label="t('components.settings.close')"
+            class="grid size-9 cursor-pointer place-items-center rounded-lg text-zinc-400 transition-colors hover:bg-white/8 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+          >
+            <X class="size-5" />
+          </DialogClose>
+        </header>
+        <ValorantTab />
+      </DialogContent>
+    </DialogPortal>
+  </DialogRoot>
 </template>

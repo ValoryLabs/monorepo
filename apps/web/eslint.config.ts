@@ -9,7 +9,7 @@ export default defineConfigWithVueTs(
   },
   {
     name: 'app/files-to-ignore',
-    ignores: ['**/dist/**', '**/dist-ssr/**', '**/coverage/**'],
+    ignores: ['**/.nuxt/**', '**/.output/**', '**/dist/**', '**/dist-ssr/**', '**/coverage/**'],
   },
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,

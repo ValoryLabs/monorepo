@@ -5,11 +5,12 @@ import { LanguageSwitcher, LinkPreview } from '@/components/ui'
 import { Button } from '@/components/ui/button'
 import { NAV_DATA } from '@/data'
 import { hidden, moveTo } from '@/lib/utils.ts'
-import router from '@/router'
+import { useRouter } from '#imports'
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
+const router = useRouter()
 const { t } = useI18n()
 const route = useRoute()
 

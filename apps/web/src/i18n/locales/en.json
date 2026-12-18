@@ -32,6 +32,9 @@
       "title": "Select styles"
     },
     "settings": {
+      "showKey": "Show API key",
+      "hideKey": "Hide API key",
+      "close": "Close settings",
       "tabs": {
         "personal": {
           "title": "Personal"
@@ -42,11 +45,12 @@
           "sections": {
             "profile": {
               "title": "Profile",
-              "description": "Enter your Riot ID and Henrik's API KEY to search for your profile"
+              "description": "Enter your Riot ID and Henrik API key to find your profile."
             },
             "preview": {
-              "title": "Preview",
-              "description": "Change the preview image for any maps from Valorant"
+              "title": "Preview background",
+              "description": "Choose a map to see how your overlay looks in game.",
+              "none": "No background"
             }
           }
         },
@@ -331,5 +335,108 @@
       "Your feedback will help make project better!"
     ],
     "continue": "Continue"
+  },
+  "landing": {
+    "meta": {
+      "title": "Valorant rank overlay for streamers",
+      "description": "Show your Valorant rank, RR and match results in OBS. Customize your overlay and add it to your stream with one URL."
+    },
+    "nav": {
+      "label": "Main navigation",
+      "preview": "Overlay",
+      "setup": "Setup",
+      "signIn": "Sign in"
+    },
+    "hero": {
+      "eyebrow": "Built for Valorant streamers",
+      "title": "Your Valorant rank,",
+      "subtitle": "live on stream.",
+      "description": "Show your rank, RR and match results on stream with a single browser source in OBS.",
+      "action": "Create overlay"
+    },
+    "preview": {
+      "settings": "Overlay settings",
+      "layout": "Layout",
+      "classic": "Classic",
+      "mini": "Minimal",
+      "accent": "Accent color",
+      "progress": "Progress bar",
+      "results": "Wins and losses",
+      "title": "Preview",
+      "score": "5 wins · 2 losses",
+      "rank": "Immortal 2",
+      "colors": {
+        "red": "Red",
+        "mint": "Mint",
+        "blue": "Blue",
+        "lilac": "Lilac",
+        "white": "White"
+      }
+    },
+    "closing": {
+      "title": "Ready to show your rank on stream?",
+      "description": "Customize your overlay on desktop and add it to OBS as a browser source. Your rating updates after each match.",
+      "action": "Create my overlay",
+      "alt": "Valorant overlay settings in Valory"
+    },
+    "footer": {
+      "explore": "Explore",
+      "preview": "Overlay preview",
+      "guide": "Setup guide",
+      "source": "Source code",
+      "product": "Product",
+      "configurator": "Configurator",
+      "signIn": "Sign in",
+      "status": "Service status",
+      "support": "Support",
+      "contact": "Contact us",
+      "bug": "Report a bug",
+      "terms": "Terms of use",
+      "community": "Community",
+      "discord": "Join our Discord",
+      "legal": "Valory is an independent project and is not affiliated with Riot Games. VALORANT is a trademark of Riot Games, Inc."
+    },
+    "setup": {
+      "title": "Set up Valory in OBS",
+      "account": {
+        "title": "Sign in with Twitch",
+        "description": "Open Valory on desktop and enter your Riot ID and Henrik API key in settings."
+      },
+      "copy": {
+        "title": "Copy your overlay URL",
+        "description": "Choose a style in the Valorant configurator and copy the link to your overlay."
+      },
+      "source": {
+        "title": "Add a browser source",
+        "description": "In OBS, click + under Sources, select Browser and paste the URL. Use the dimensions shown in Valory."
+      },
+      "demo": {
+        "title": "Sample overlay for OBS",
+        "description": "Add the link as a Browser source and set the size to {width} × {height} px. The sample uses demo data.",
+        "open": "Open sample",
+        "copy": "Copy link",
+        "copied": "Link copied.",
+        "copyFallback": "Open the sample and copy the URL from the address bar."
+      }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "account": {
+        "question": "Do I need a Twitch account?",
+        "answer": "Sign in with Twitch to create your own overlay. The sample works without an account."
+      },
+      "riot": {
+        "question": "Why do I need a Riot ID and a Henrik API key?",
+        "answer": "Valory uses your Riot ID to find your Valorant profile. The Henrik API key lets it fetch your rank, RR and match history."
+      },
+      "updates": {
+        "question": "When does my rating update?",
+        "answer": "Valory checks your rating about every 30 seconds. The overlay updates once the API reports your new result."
+      },
+      "mobile": {
+        "question": "Can I set up an overlay on my phone?",
+        "answer": "The configurator runs on desktop. You can open the sample on your phone to see how the overlay looks."
+      }
+    }
   }
 }

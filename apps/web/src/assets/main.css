@@ -3,6 +3,19 @@
 
 @theme {
   --font-*: initial;
+  --font-landing: 'Geist Landing', Arial, sans-serif;
+  --animate-landing-reveal: landing-reveal 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes landing-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   --font-sans: Geist, sans-serif;
   --font-mono: Geist Mono, monospace;
 
@@ -226,5 +239,33 @@ body {
     to {
       height: 0;
     }
+  }
+}
+
+@font-face {
+  font-family: 'Geist Landing';
+  src: url('/fonts/geist.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Landing';
+  src: url('/fonts/geist-cyrillic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@layer components {
+  .landing-wrap {
+    @apply mx-auto w-[min(1120px,88%)];
+  }
+
+  .landing-section-title {
+    @apply text-[clamp(32px,3.6vw,52px)] leading-[1.12] font-medium tracking-[-0.045em] text-balance;
+  }
+
+  .landing-action {
+    @apply inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-[#fafafa] px-[30px] py-3 text-[15px] font-medium text-[#131315] transition-[background-color,scale] duration-160 ease-out hover:bg-[#e2e2e5] motion-safe:active:scale-[0.975];
   }
 }

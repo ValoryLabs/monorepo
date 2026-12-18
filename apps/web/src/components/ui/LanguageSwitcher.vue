@@ -11,24 +11,22 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { AVAILABLE_LOCALES } from '@/i18n'
 import { cn } from '@/lib/utils'
-import { useLocalStorage } from '@vueuse/core'
-import { ChevronsUpDown, Globe } from 'lucide-vue-next'
+import { ChevronDown, ChevronsUpDown, Globe } from 'lucide-vue-next'
 import type { HTMLAttributes } from 'vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = withDefaults(
-  defineProps<{ variant?: 'default' | 'rounded'; class?: HTMLAttributes['class'] }>(),
+  defineProps<{ variant?: 'default' | 'rounded' | 'compact'; class?: HTMLAttributes['class'] }>(),
   {
     variant: 'default',
   },
 )
 
-const { t, locale } = useI18n<{ locale: string; availableLocales: string[] }>()
-const currentLocale = useLocalStorage<string>('lang', 'en')
+const { t, locale } = useI18n()
 
 const currentLanguage = computed(() => {
-  return AVAILABLE_LOCALES.find((lang) => lang.code === currentLocale.value)
+  return AVAILABLE_LOCALES.find((lang) => lang.code === locale.value)
 })
 
 const currentLanguageName = computed(() => {
@@ -39,12 +37,26 @@ const isRounded = computed(() => props.variant === 'rounded')
 </script>
 
 <template>
-  <DropdownMenu>
+  <DropdownMenu :modal="false">
     <DropdownMenuTrigger as-child>
+      <button
+        v-if="variant === 'compact'"
+        class="group/language inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 px-2 text-[13px] text-[#ffffffce] transition-colors duration-160 ease-[ease] pointer-fine:hover:text-white data-[state=open]:text-white max-[381px]:px-1"
+        type="button"
+        :aria-label="t('components.languageSwitcher') + ', ' + currentLanguageName"
+      >
+        <Globe :size="16" />
+        {{ locale.toUpperCase() }}
+        <ChevronDown
+          :size="14"
+          class="max-[381px]:hidden motion-safe:transition-transform motion-safe:duration-160 motion-safe:ease-out motion-safe:group-data-[state=open]/language:rotate-180"
+        />
+      </button>
       <Button
+        v-else
         :variant="!isRounded ? 'ghost' : 'default'"
         :size="!isRounded ? 'sm' : 'default'"
-        aria-label="Language Switcher"
+        :aria-label="t('components.languageSwitcher')"
         :class="
           cn(
             !isRounded
@@ -64,17 +76,13 @@ const isRounded = computed(() => props.variant === 'rounded')
         {{ t('components.languageSwitcher') }}
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
-      <DropdownMenuRadioGroup v-model="currentLocale">
+      <DropdownMenuRadioGroup v-model="locale">
         <DropdownMenuRadioItem
           v-for="lang of AVAILABLE_LOCALES"
           :key="lang.code"
           :value="lang.code"
-          @select="
-            () => {
-              locale = lang.code
-              currentLocale = lang.code
-            }
-          "
+          :lang="lang.code"
+          class="min-h-10 cursor-pointer"
         >
           {{ lang.name }}
         </DropdownMenuRadioItem>

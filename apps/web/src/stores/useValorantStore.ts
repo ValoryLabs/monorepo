@@ -1,6 +1,38 @@
-import type { AccountV2Data, MMRV3Response } from '@/api/henrikdev-openapi'
+import type { AccountV2Data, MMRV3Seasonal, SeasonIdShortCombo } from '@/api/henrikdev-openapi'
 import { defineStore } from 'pinia'
 import { type Ref, ref } from 'vue'
+
+export type AccountInformation = AccountV2Data
+
+export interface MMRInformation {
+  account: {
+    name: string
+    puuid: string
+    tag: string
+  }
+  peak: {
+    tier: {
+      id: number
+      name: string
+    }
+    rr: number
+    season?: SeasonIdShortCombo
+    ranking_schema?: string
+  } | null
+  current: {
+    tier: {
+      id: number
+      name: string
+    }
+    rr: number
+    last_change: number
+    elo: number
+    games_needed_for_rating?: number
+    rank_protection_shields?: number
+  }
+  leaderboard_placement: number | null
+  seasonal?: MMRV3Seasonal[]
+}
 
 export const useValorantStore = defineStore(
   'valorantStore',
@@ -22,7 +54,7 @@ export const useValorantStore = defineStore(
       updated_at: '',
     })
 
-    const MMRInformation: Ref<MMRV3Response> = ref({
+    const MMRInformation: Ref<MMRInformation> = ref({
       account: {
         name: '',
         puuid: '',
@@ -70,7 +102,7 @@ export const useValorantStore = defineStore(
   },
   {
     persist: {
-      paths: ['riotID', 'apiKey', 'puuid', 'region'],
+      pick: ['riotID', 'apiKey', 'puuid', 'region'],
     },
   },
 )

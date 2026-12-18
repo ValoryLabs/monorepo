@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn, openLink } from '@/lib/utils.ts'
-import router from '@/router'
+import { useRouter } from '#imports'
 import { useAuthStore, useSettingsStore, useUserStore } from '@/stores'
 import { ChevronsUpDown, LifeBuoy, LogOut, NotebookText, SettingsIcon } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
@@ -19,6 +19,7 @@ import { onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { LanguageSelector, UserAvatar, UserBio } from '.'
 
+const router = useRouter()
 const { t } = useI18n()
 
 const authStore = useAuthStore()

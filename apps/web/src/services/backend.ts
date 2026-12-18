@@ -1,3 +1,4 @@
+import type { OverlayResponse } from '@/api/backend-openapi'
 import { useValorantStore } from '@/stores'
 import axios, { type AxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 
@@ -21,14 +22,6 @@ interface UpdateUserDataResponse {
   }
   error?: string
   statusCode?: number
-}
-
-interface OverlayData {
-  id: string
-  user_id: number
-  overlay_style: string
-  background_color: string
-  text_color: string
 }
 
 const API_TIMEOUT = 10000
@@ -159,7 +152,7 @@ export async function updateUserData(): Promise<UpdateUserDataResponse> {
   }
 }
 
-export async function getOverlayData(id: string): Promise<OverlayData | null> {
+export async function getOverlayData(id: string): Promise<OverlayResponse | null> {
   try {
     if (!id || false) {
       throw new Error('Overlay ID is required and must be a string')
@@ -176,9 +169,9 @@ export async function getOverlayData(id: string): Promise<OverlayData | null> {
 
     const config = createSecureAxiosConfig(false)
 
-    const fetchOverlay = () => axios.get<OverlayData>(`${baseURL}/api/overlay/${id}`, config)
+    const fetchOverlay = () => axios.get<OverlayResponse>(`${baseURL}/api/overlay/${id}`, config)
 
-    const response: AxiosResponse<OverlayData> = await retryWithBackoff(fetchOverlay)
+    const response: AxiosResponse<OverlayResponse> = await retryWithBackoff(fetchOverlay)
 
     console.info('Overlay data fetched successfully')
     return response.data

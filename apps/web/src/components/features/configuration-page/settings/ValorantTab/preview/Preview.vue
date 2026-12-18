@@ -1,115 +1,69 @@
 <script setup lang="ts">
-import { TiltCard } from '@/components/ui'
 import { useSettingsStore } from '@/stores'
 import { Ban, Check } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
+import { useId } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { PreviewHeader, PreviewRoot } from '.'
 
-const settingsStore = useSettingsStore()
-const { previewImage } = storeToRefs(settingsStore)
-
-interface IImage {
-  name: string
-  src: string
-}
-
-const images: IImage[] = [
-  {
-    name: 'None',
-    src: '',
-  },
-  {
-    name: 'Abyss',
-    src: '/valorant/settings/preview_thumbnails/abyss.webp',
-  },
-  {
-    name: 'Ascent',
-    src: '/valorant/settings/preview_thumbnails/ascent.webp',
-  },
-  {
-    name: 'Bind',
-    src: '/valorant/settings/preview_thumbnails/bind.webp',
-  },
-  {
-    name: 'Breeze',
-    src: '/valorant/settings/preview_thumbnails/breeze.webp',
-  },
-  {
-    name: 'Corrode',
-    src: '/valorant/settings/preview_thumbnails/corrode.webp',
-  },
-  {
-    name: 'Fracture',
-    src: '/valorant/settings/preview_thumbnails/fracture.webp',
-  },
-  {
-    name: 'Haven',
-    src: '/valorant/settings/preview_thumbnails/haven.webp',
-  },
-  {
-    name: 'Icebox',
-    src: '/valorant/settings/preview_thumbnails/icebox.webp',
-  },
-  {
-    name: 'Lotus',
-    src: '/valorant/settings/preview_thumbnails/lotus.webp',
-  },
-  {
-    name: 'Pearl',
-    src: '/valorant/settings/preview_thumbnails/pearl.webp',
-  },
-  {
-    name: 'Split',
-    src: '/valorant/settings/preview_thumbnails/split.webp',
-  },
-  {
-    name: 'Sunset',
-    src: '/valorant/settings/preview_thumbnails/sunset.webp',
-  },
-]
+const { t } = useI18n()
+const { previewImage } = storeToRefs(useSettingsStore())
+const group = useId()
+const maps = [
+  'Abyss',
+  'Ascent',
+  'Bind',
+  'Breeze',
+  'Corrode',
+  'Fracture',
+  'Haven',
+  'Icebox',
+  'Lotus',
+  'Pearl',
+  'Split',
+  'Sunset',
+].map((name) => ({ name, id: name.toLowerCase() }))
 </script>
 
 <template>
-  <PreviewRoot>
-    <PreviewHeader />
-    <div class="flex w-full flex-wrap justify-start gap-6 mt-2 ml-2">
-      <button
-        class="group flex cursor-pointer flex-col items-start gap-3 text-sm"
-        v-for="image in images"
-        @click="previewImage = image.name.toLowerCase()"
-        :key="image.name"
-      >
-        <TiltCard
-          class="outline-second rounded outline-2 outline-offset-3 transition-all group-hover:scale-102 group-hover:outline-white"
-          :class="[previewImage === image.name.toLowerCase() ? 'outline-white' : '']"
-        >
-          <img
-            v-if="image.name !== 'None'"
-            class="pointer-events-none h-18 w-30"
-            :src="image.src"
-            :alt="image.name"
-          />
-          <span
-            v-else
-            class="bg-background pointer-events-none flex h-18 w-30 items-center justify-center rounded"
-          >
-            <Ban class="text-second size-8 group-hover:text-white" />
-          </span>
-        </TiltCard>
-
+  <PreviewRoot role="radiogroup" :aria-labelledby="group">
+    <PreviewHeader :title-id="group">
+      <label class="cursor-pointer">
+        <input v-model="previewImage" type="radio" :name="group" value="none" class="peer sr-only" />
         <span
-          class="text-second inline-flex items-center gap-2 font-medium transition-colors group-hover:text-white"
-          :class="[previewImage === image.name.toLowerCase() ? 'text-white' : '']"
+          class="flex min-h-8 items-center gap-1.5 rounded-lg border border-white/15 px-2.5 text-xs font-medium text-zinc-300 transition-colors duration-150 peer-checked:border-white peer-checked:bg-white peer-checked:text-zinc-950 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white hover:border-white/50"
         >
-          <Check
-            v-if="previewImage === image.name.toLowerCase()"
-            class="size-5"
-            :stroke-width="2.75"
-            absoluteStrokeWidth
-          />
-          <span>{{ image.name }}</span>
+          <Ban class="size-3.5" aria-hidden="true" />
+          {{ t('components.settings.tabs.valorant.sections.preview.none') }}
         </span>
-      </button>
+      </label>
+    </PreviewHeader>
+    <div class="grid grid-cols-2 gap-3 @md:grid-cols-3 @xl:grid-cols-4">
+      <label v-for="map in maps" :key="map.id" class="group relative cursor-pointer">
+        <input
+          v-model="previewImage"
+          type="radio"
+          :name="group"
+          :value="map.id"
+          class="peer sr-only"
+        />
+        <img
+          class="aspect-video w-full rounded-lg object-cover"
+          :src="`/valorant/settings/preview_thumbnails/${map.id}.webp`"
+          alt=""
+        />
+        <span
+          class="absolute inset-0 flex items-end rounded-lg bg-linear-to-t from-black/80 via-black/10 to-transparent px-3 pb-2 text-sm font-medium text-white ring-1 ring-white/10 ring-inset transition-shadow duration-150 group-hover:ring-white/50 peer-checked:ring-2 peer-checked:ring-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white"
+        >
+          {{ map.name }}
+        </span>
+        <Check
+          v-if="previewImage === map.id"
+          class="absolute top-2 right-2 size-5 rounded-full bg-white p-1 text-black"
+          :stroke-width="3"
+          aria-hidden="true"
+        />
+      </label>
     </div>
   </PreviewRoot>
 </template>

@@ -10,12 +10,164 @@
  * ---------------------------------------------------------------
  */
 
+/** Website locale. Inputs are case-insensitive. */
+export enum ValorantWebsiteLocale {
+  EnUs = "en-us",
+  EnGb = "en-gb",
+  DeDe = "de-de",
+  EsEs = "es-es",
+  FrFr = "fr-fr",
+  ItIt = "it-it",
+  RuRu = "ru-ru",
+  TrTr = "tr-tr",
+  EsMx = "es-mx",
+  JaJp = "ja-jp",
+  KoKr = "ko-kr",
+  PtBr = "pt-br",
+  PlPl = "pl-pl",
+  ViVn = "vi-vn",
+}
+
+/** Website category filter. Values are case-sensitive. */
+export enum ValorantWebsiteCategory {
+  GameUpdates = "game_updates",
+  Dev = "dev",
+  Esports = "esports",
+  Announcements = "announcements",
+  PatchNotes = "patch_notes",
+  Community = "community",
+}
+
+/** Store response version. Values are case-sensitive. */
+export enum ValorantStoreVersion {
+  V1 = "v1",
+  V2 = "v2",
+}
+
+/** Public Valorant platform. Inputs are case-insensitive; individual console brands are not accepted. */
+export enum ValorantPlatform {
+  Pc = "pc",
+  Console = "console",
+}
+
+/** Content locale. Inputs are case-insensitive; omitted locale defaults to en-US. */
+export enum ValorantContentLocale {
+  ArAE = "ar-AE",
+  DeDE = "de-DE",
+  EnGB = "en-GB",
+  EnUS = "en-US",
+  EsES = "es-ES",
+  EsMX = "es-MX",
+  FrFR = "fr-FR",
+  IdID = "id-ID",
+  ItIT = "it-IT",
+  JaJP = "ja-JP",
+  KoKR = "ko-KR",
+  PlPL = "pl-PL",
+  PtBR = "pt-BR",
+  RuRU = "ru-RU",
+  ThTH = "th-TH",
+  TrTR = "tr-TR",
+  ViVN = "vi-VN",
+  ZhCN = "zh-CN",
+  ZhTW = "zh-TW",
+}
+
+/** Valorant affinity. Inputs are case-insensitive. */
+export enum ValorantAffinity {
+  Na = "na",
+  Eu = "eu",
+  Ap = "ap",
+  Kr = "kr",
+  Br = "br",
+  Latam = "latam",
+}
+
+/** Raw Riot resource. Values are case-sensitive. */
+export enum RawV1ResourceType {
+  Matchdetails = "matchdetails",
+  Matchhistory = "matchhistory",
+  Mmr = "mmr",
+  Competitiveupdates = "competitiveupdates",
+}
+
+export enum PremiumWebhookMmrHistoryVersion {
+  V1 = "v1",
+  V2 = "v2",
+}
+
+export enum PremiumWebhookMatchVersion {
+  V2 = "v2",
+  V4 = "v4",
+}
+
+export enum PremiumWebhookEvent {
+  MATCH = "MATCH",
+  MMR = "MMR",
+}
+
+/** Legacy match classification, not the accepted match-history mode query values. Match-history filters use strings resolved against the current upstream queue catalog. */
 export enum MatchMode {
   Competitive = "Competitive",
   Unrated = "Unrated",
   Custom = "Custom",
   Practice = "Practice",
   Unknown = "Unknown",
+}
+
+/** VLR esports region filter. Values are case-sensitive; omission selects all regions. */
+export enum EsportsV2Region {
+  NorthAmerica = "north_america",
+  Europe = "europe",
+  Brazil = "brazil",
+  AsiaPacific = "asia_pacific",
+  Korea = "korea",
+  Japan = "japan",
+  LatinAmerica = "latin_america",
+  Oceania = "oceania",
+  Mena = "mena",
+  Gc = "gc",
+  Collegiate = "collegiate",
+}
+
+/** VLR player agent-statistics timespan. Values are case-sensitive; omission selects 90d. */
+export enum EsportsV2PlayerTimespan {
+  Value30D = "30d",
+  Value60D = "60d",
+  Value90D = "90d",
+  All = "all",
+}
+
+/** VLR event type. Values are case-sensitive; omission selects upcoming events. */
+export enum EsportsV2EventType {
+  Completed = "completed",
+  Upcoming = "upcoming",
+}
+
+export enum EsportsV2EventStatus {
+  Completed = "completed",
+  Ongoing = "ongoing",
+  Upcoming = "upcoming",
+  Unknown = "unknown",
+}
+
+/**
+ * Known Goldstar IDs documented at https://valdocs.prometheuz.me/endpoint/goldstars.
+ * New IDs remain available via `GoldstarDefinition::id` even if not listed here.
+ */
+export enum AccoladeKind {
+  Kills = "kills",
+  FirstBlood = "first_blood",
+  DamagePerRound = "damage_per_round",
+  Clutches = "clutches",
+  Aces = "aces",
+  Trades = "trades",
+  HeadshotPercentage = "headshot_percentage",
+  Distinction = "distinction",
+  Assists = "assists",
+  TopFrag = "top_frag",
+  Plants = "plants",
+  Mvp = "mvp",
 }
 
 export interface APIError {
@@ -31,6 +183,73 @@ export interface APIError {
    * @min 0
    */
   status: number;
+}
+
+export interface AccoladesV1Account {
+  name: string;
+  puuid: string;
+  tag: string;
+}
+
+export interface AccoladesV1Data {
+  account: AccoladesV1Account;
+  matches: AccoladesV1Match[];
+  summary?: null | AccoladesV1Summary;
+}
+
+export interface AccoladesV1Match {
+  match_id?: string | null;
+  players: AccoladesV1Player[];
+  started_at?: string | null;
+}
+
+export interface AccoladesV1MatchMetric {
+  id: string;
+  is_act_record: boolean;
+  type?: null | AccoladeKind;
+  /** @format double */
+  value: number;
+}
+
+export interface AccoladesV1Player {
+  accolades: AccoladesV1MatchMetric[];
+  puuid: string;
+}
+
+export interface AccoladesV1Response {
+  data: AccoladesV1Data;
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
+}
+
+export interface AccoladesV1Season {
+  accolades: AccoladesV1SummaryMetric[];
+  season: AccoladesV1SeasonId;
+}
+
+export interface AccoladesV1SeasonId {
+  id: string;
+  short?: string | null;
+}
+
+export interface AccoladesV1Summary {
+  all_time: AccoladesV1SummaryMetric[];
+  seasons: AccoladesV1Season[];
+}
+
+export interface AccoladesV1SummaryMetric {
+  /** @format double */
+  best_value: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  count: number;
+  id: string;
+  type?: null | AccoladeKind;
 }
 
 export interface AccountV1Data {
@@ -87,6 +306,105 @@ export interface AccountV2Response {
 export interface AgentIdNameCombo {
   id: string;
   name: string;
+}
+
+export interface AgentMasteryV1Account {
+  name: string;
+  puuid: string;
+  tag: string;
+}
+
+export interface AgentMasteryV1Agent {
+  agent: AgentMasteryV1Reference;
+  customization: AgentMasteryV1Customization;
+  flourish: AgentMasteryV1Flourish;
+  modules?: any[] | null;
+  tracks: AgentMasteryV1Track[];
+}
+
+export interface AgentMasteryV1Customization {
+  background?: null | AgentMasteryV1Reference;
+  border?: null | AgentMasteryV1Reference;
+  clip?: null | AgentMasteryV1Reference;
+  hype?: null | AgentMasteryV1Reference;
+}
+
+export interface AgentMasteryV1Data {
+  account: AgentMasteryV1Account;
+  agents: AgentMasteryV1Agent[];
+}
+
+export interface AgentMasteryV1DetailData {
+  account: AgentMasteryV1Account;
+  mastery: AgentMasteryV1Agent;
+}
+
+export interface AgentMasteryV1DetailResponse {
+  data: AgentMasteryV1DetailData;
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
+}
+
+export interface AgentMasteryV1Flourish {
+  /**
+   * @format int32
+   * @min 0
+   */
+  long_level?: number | null;
+  /**
+   * @format int32
+   * @min 0
+   */
+  short_level?: number | null;
+}
+
+export interface AgentMasteryV1Module {
+  id?: string | null;
+  name?: string | null;
+  stat: AgentMasteryV1Reference;
+  /** @format double */
+  value: number;
+}
+
+export interface AgentMasteryV1Reference {
+  id: string;
+  name?: string | null;
+}
+
+export interface AgentMasteryV1Response {
+  data: AgentMasteryV1Data;
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
+}
+
+export interface AgentMasteryV1Track {
+  id: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  level?: number | null;
+  name?: string | null;
+}
+
+/** BSON Extended JSON datetime; milliseconds since the Unix epoch are encoded as a string. */
+export interface BsonDateTimeResponse {
+  $date: BsonMillisecondsResponse;
+}
+
+export interface BsonMillisecondsResponse {
+  $numberLong: string;
+}
+
+export interface BsonObjectIdResponse {
+  /** @pattern ^[0-9a-f]{24}$ */
+  $oid: string;
 }
 
 export interface Bundle {
@@ -211,6 +529,737 @@ export interface EsportsV1Response {
   status: number;
 }
 
+export interface EsportsV2AgentPerformanceStats {
+  /** @format float */
+  acs: number;
+  /** @format float */
+  adr: number;
+  /** @format float */
+  apr: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  assists: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  deaths: number;
+  /** @format float */
+  fdpr: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  first_deaths: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  first_kills: number;
+  /** @format float */
+  fkpr: number;
+  /** @format float */
+  kast: number;
+  /** @format float */
+  kd: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  kills: number;
+  /** @format float */
+  kpr: number;
+  /** @format float */
+  rating: number;
+}
+
+export interface EsportsV2AgentUsage {
+  /**
+   * @format int32
+   * @min 0
+   */
+  count: number;
+  /** @format float */
+  percentage: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  rounds: number;
+}
+
+export interface EsportsV2Country {
+  code: string;
+  name: string;
+}
+
+export interface EsportsV2Date {
+  end?: string | null;
+  start?: string | null;
+}
+
+export interface EsportsV2Event {
+  dates: EsportsV2Date;
+  icon: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  price: string;
+  region: string;
+  slug: string;
+  status: EsportsV2EventStatus;
+  title: string;
+}
+
+export interface EsportsV2EventDetail {
+  date?: string | null;
+  event: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  series: string;
+  slug: string;
+  tags: string[];
+  teams: EsportsV2MatchTeam[];
+}
+
+export interface EsportsV2EventPlacement {
+  event: EsportsV2PlacementEvent;
+  placements: EsportsV2PlacementEntry[];
+  year: string;
+}
+
+export interface EsportsV2EventResponse {
+  data: EsportsV2EventDetail[];
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
+}
+
+export interface EsportsV2EventsQuery {
+  /**
+   * @format int32
+   * @min 0
+   * @default 1
+   */
+  page?: number | null;
+  region?: null | EsportsV2Region;
+  /** @default "upcoming" */
+  type?: null | EsportsV2EventType;
+}
+
+export interface EsportsV2EventsResponse {
+  data: EsportsV2Event[];
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
+}
+
+export interface EsportsV2HeadToHeadEvent {
+  icon: string;
+  name: string;
+  series: string;
+}
+
+export interface EsportsV2HeadToHeadMatch {
+  date: string;
+  event: EsportsV2HeadToHeadEvent;
+  match: EsportsV2IdSlug;
+  score: EsportsV2HeadToHeadScore;
+}
+
+export interface EsportsV2HeadToHeadScore {
+  /**
+   * @format int32
+   * @min 0
+   */
+  team_1: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  team_2: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  winner_team: number;
+}
+
+export interface EsportsV2IdSlug {
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  slug: string;
+}
+
+export interface EsportsV2KillMatrixEntry {
+  /**
+   * @format int32
+   * @min 0
+   */
+  deaths: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  killer: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  kills: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  victim: number;
+}
+
+export interface EsportsV2Match {
+  economy?: null | EsportsV2MatchEconomy;
+  games: EsportsV2MatchGame[];
+  head_to_head: EsportsV2HeadToHeadMatch[];
+  metadata: EsportsV2MatchHeader;
+  past_matches: EsportsV2TeamPastMatches[];
+  performance?: null | EsportsV2MatchPerformance;
+  streams: EsportsV2MatchStream[];
+  teams: EsportsV2MatchHeaderTeam[];
+  vods: EsportsV2MatchStream[];
+}
+
+export interface EsportsV2MatchEconomy {
+  teams: EsportsV2TeamEconomy[];
+}
+
+export interface EsportsV2MatchEvent {
+  icon: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  series: string;
+  slug: string;
+  title: string;
+}
+
+export interface EsportsV2MatchGame {
+  /**
+   * @format int32
+   * @min 0
+   */
+  duration_in_s?: number | null;
+  map: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  picked_by?: number | null;
+  rounds: EsportsV2MatchGameRound[];
+  teams: EsportsV2MatchGameTeam[];
+}
+
+export interface EsportsV2MatchGamePlayer {
+  agent: string;
+  player: EsportsV2MatchPlayer;
+  stats: EsportsV2MatchGamePlayerStats;
+}
+
+export interface EsportsV2MatchGamePlayerStats {
+  /**
+   * @format int32
+   * @min 0
+   */
+  acs?: number | null;
+  /** @format float */
+  adr?: number | null;
+  /**
+   * @format int32
+   * @min 0
+   */
+  assists?: number | null;
+  /**
+   * @format int32
+   * @min 0
+   */
+  deaths?: number | null;
+  /**
+   * @format int32
+   * @min 0
+   */
+  first_deaths?: number | null;
+  /**
+   * @format int32
+   * @min 0
+   */
+  first_kills?: number | null;
+  /** @format int32 */
+  fk_diff?: number | null;
+  /** @format float */
+  hs_pct?: number | null;
+  /** @format float */
+  kast?: number | null;
+  /** @format int32 */
+  kd_diff?: number | null;
+  /**
+   * @format int32
+   * @min 0
+   */
+  kills?: number | null;
+  /** @format float */
+  rating?: number | null;
+}
+
+export interface EsportsV2MatchGameRound {
+  /**
+   * @format int32
+   * @min 0
+   */
+  round: number;
+  winning_site: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  winning_team: number;
+}
+
+export interface EsportsV2MatchGameTeam {
+  is_winner: boolean;
+  name: string;
+  players: EsportsV2MatchGamePlayer[];
+  /**
+   * @format int32
+   * @min 0
+   */
+  score?: number | null;
+  /**
+   * @format int32
+   * @min 0
+   */
+  score_ct?: number | null;
+  /**
+   * @format int32
+   * @min 0
+   */
+  score_t?: number | null;
+}
+
+export interface EsportsV2MatchHeader {
+  date: string;
+  event: EsportsV2MatchEvent;
+  format: string;
+  note: string;
+  patch: string;
+  status: string;
+}
+
+export interface EsportsV2MatchHeaderTeam {
+  icon: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  name: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  score?: number | null;
+  slug: string;
+  url: string;
+}
+
+export interface EsportsV2MatchLeague {
+  icon: string;
+  name: string;
+  series: string;
+}
+
+export interface EsportsV2MatchPerformance {
+  kill_matrix: EsportsV2KillMatrixEntry[];
+  player_performances: EsportsV2PlayerPerformance[];
+}
+
+export interface EsportsV2MatchPlayer {
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  name: string;
+  nation: string;
+  slug: string;
+}
+
+export interface EsportsV2MatchStream {
+  link: string;
+  name: string;
+}
+
+export interface EsportsV2MatchTeam {
+  is_winner: boolean;
+  name: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  score?: number | null;
+}
+
+export interface EsportsV2MatchesResponse {
+  data: EsportsV2Match;
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
+}
+
+export interface EsportsV2PastMatch {
+  date: string;
+  is_win: boolean;
+  match: EsportsV2IdSlug;
+  opponent: EsportsV2PastMatchOpponent;
+  score: EsportsV2PastMatchScore;
+}
+
+export interface EsportsV2PastMatchOpponent {
+  logo: string;
+  name: string;
+}
+
+export interface EsportsV2PastMatchScore {
+  /**
+   * @format int32
+   * @min 0
+   */
+  against: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  for: number;
+}
+
+export interface EsportsV2PlacementEntry {
+  placement: string;
+  prize?: string | null;
+  stage: string;
+  team?: string | null;
+}
+
+export interface EsportsV2PlacementEvent {
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export interface EsportsV2Player {
+  agent_stats: EsportsV2PlayerAgentStats[];
+  avatar?: string | null;
+  country?: null | EsportsV2Country;
+  current_teams: EsportsV2PlayerTeam[];
+  event_placements: EsportsV2EventPlacement[];
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  name: string;
+  past_teams: EsportsV2PlayerTeam[];
+  real_name?: string | null;
+  socials: EsportsV2Social[];
+  total_winnings?: string | null;
+}
+
+export interface EsportsV2PlayerAgentStats {
+  agent: string;
+  stats: EsportsV2AgentPerformanceStats;
+  usage: EsportsV2AgentUsage;
+}
+
+export interface EsportsV2PlayerMatch {
+  date?: string | null;
+  league: EsportsV2MatchLeague;
+  match: EsportsV2IdSlug;
+  teams: EsportsV2PlayerMatchTeam[];
+  vods: string[];
+}
+
+export interface EsportsV2PlayerMatchTeam {
+  icon: string;
+  name: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  score?: number | null;
+  tag: string;
+}
+
+export interface EsportsV2PlayerMatchesResponse {
+  data: EsportsV2PlayerMatch[];
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
+}
+
+export interface EsportsV2PlayerPerformance {
+  clutches: EsportsV2PlayerPerformanceClutches;
+  /**
+   * @format int32
+   * @min 0
+   */
+  defuses: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  econ_rating: number;
+  multi_kills: EsportsV2PlayerPerformanceMultiKills;
+  /**
+   * @format int32
+   * @min 0
+   */
+  plants: number;
+  player: EsportsV2PlayerPerformancePlayer;
+}
+
+export interface EsportsV2PlayerPerformanceClutches {
+  /**
+   * @format int32
+   * @min 0
+   */
+  "1v1": number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  "1v2": number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  "1v3": number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  "1v4": number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  "1v5": number;
+}
+
+export interface EsportsV2PlayerPerformanceMultiKills {
+  /**
+   * @format int32
+   * @min 0
+   */
+  "2k": number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  "3k": number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  "4k": number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  "5k": number;
+}
+
+export interface EsportsV2PlayerPerformancePlayer {
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  name: string;
+}
+
+export interface EsportsV2PlayerResponse {
+  data: EsportsV2Player;
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
+}
+
+export interface EsportsV2PlayerTeam {
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  logo: string;
+  name: string;
+}
+
+export interface EsportsV2Social {
+  platform: string;
+  url: string;
+}
+
+export interface EsportsV2Team {
+  country?: null | EsportsV2Country;
+  event_placements: EsportsV2EventPlacement[];
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  logo?: string | null;
+  name: string;
+  roster: EsportsV2TeamRosterMember[];
+  socials: EsportsV2Social[];
+  tag?: string | null;
+  total_winnings?: string | null;
+}
+
+export interface EsportsV2TeamEconomy {
+  eco: EsportsV2TeamEconomyRoundWon;
+  full_buy: EsportsV2TeamEconomyRoundWon;
+  /**
+   * @format int32
+   * @min 0
+   */
+  pistol_won: number;
+  semi_eco: EsportsV2TeamEconomyRoundWon;
+  team_name: string;
+}
+
+export interface EsportsV2TeamEconomyRoundWon {
+  /**
+   * @format int32
+   * @min 0
+   */
+  rounds: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  won: number;
+}
+
+export interface EsportsV2TeamMatch {
+  date?: string | null;
+  league: EsportsV2MatchLeague;
+  match: EsportsV2IdSlug;
+  teams: EsportsV2TeamMatchTeam[];
+  vods: string[];
+}
+
+export interface EsportsV2TeamMatchListResponse {
+  data: EsportsV2TeamMatch[];
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
+}
+
+export interface EsportsV2TeamMatchTeam {
+  logo: string;
+  name: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  score?: number | null;
+  tag: string;
+}
+
+export interface EsportsV2TeamPastMatches {
+  matches: EsportsV2PastMatch[];
+  /**
+   * @format int32
+   * @min 0
+   */
+  team: number;
+}
+
+export interface EsportsV2TeamResponse {
+  data: EsportsV2Team;
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
+}
+
+export interface EsportsV2TeamRosterMember {
+  alias: string;
+  avatar?: string | null;
+  country_code?: string | null;
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  is_captain: boolean;
+  real_name?: string | null;
+  role: string;
+}
+
+export interface EsportsV2TeamTransaction {
+  action: string;
+  date?: string | null;
+  player: EsportsV2TransactionPlayer;
+  position: string;
+  reference_url?: string | null;
+}
+
+export interface EsportsV2TeamTransactionsResponse {
+  data: EsportsV2TeamTransaction[];
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
+}
+
+export interface EsportsV2TransactionPlayer {
+  alias: string;
+  country_code?: string | null;
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  real_name?: string | null;
+  slug: string;
+}
+
 export interface FeaturedBundle {
   Bundle: Bundle;
   /**
@@ -259,6 +1308,15 @@ export interface LeaderboardPVPPlayer {
    */
   rankedRating: number;
   tagLine: string;
+}
+
+export interface LeaderboardV1Response {
+  data: LeaderboardPVPPlayer[];
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
 }
 
 export interface LeaderboardV2Response {
@@ -375,21 +1433,45 @@ export interface MMRHistoryV2Data {
   history: MMRHistoryV2History[];
 }
 
+/** Competitive update. Optional upstream fields are null when unavailable; tiers retain original IDs with season-aware names, and ELO is calculated from the original ID. */
 export interface MMRHistoryV2History {
+  /** @format int32 */
+  afk_penalty?: number | null;
+  competitive_movement?: string | null;
+  /** @format date-time */
   date: string;
   /** @format int32 */
   elo: number;
+  is_placement_match?: boolean | null;
   /** @format int32 */
   last_change: number;
   map: MapIdNameCombo;
+  /** @format uuid */
   match_id: string;
+  /**
+   * Match duration in milliseconds; null when unavailable.
+   * @format int64
+   * @min 0
+   */
+  match_length?: number | null;
+  /** @format int32 */
+  new_map_incentive_rr_forgiven?: number | null;
+  queue_id?: string | null;
   /** @format int32 */
   refunded_rr: number;
   /** @format int32 */
   rr: number;
+  /** @format int32 */
+  rr_before_update?: number | null;
+  /** @format double */
+  rr_penalty?: number | null;
+  /** @format int32 */
+  rr_performance_bonus?: number | null;
   season: SeasonIdShortCombo;
   tier: TierIdNameCombo;
+  tier_before_update?: null | TierIdNameCombo;
   was_derank_protected: boolean;
+  was_derank_protection_replenished?: boolean | null;
 }
 
 export interface MMRHistoryV2Response {
@@ -470,6 +1552,7 @@ export interface MMRV2Response {
 
 export interface MMRV3Account {
   name: string;
+  /** @format uuid */
   puuid: string;
   tag: string;
 }
@@ -478,12 +1561,16 @@ export interface MMRV3Current {
   /** @format int32 */
   elo: number;
   /** @format int32 */
+  games_needed_for_leaderboard: number;
+  /** @format int32 */
   games_needed_for_rating: number;
+  is_at_rank_protected_tier?: boolean | null;
   /** @format int32 */
   last_change: number;
   leaderboard_placement?: null | MMRV3LeaderboardPlacement;
   /** @format int32 */
   rank_protection_shields: number;
+  rank_protection_status?: string | null;
   /** @format int32 */
   rr: number;
   tier: TierIdNameCombo;
@@ -492,7 +1579,11 @@ export interface MMRV3Current {
 export interface MMRV3Data {
   account: MMRV3Account;
   current: MMRV3Current;
+  /** Competitive update. Optional upstream fields are null when unavailable; tiers retain original IDs with season-aware names, and ELO is calculated from the original ID. */
+  latest_update: MMRHistoryV2History;
+  lifetime_prestige?: object | null;
   peak?: null | MMRV3Peak;
+  ranked_state: MMRV3RankedState;
   seasonal: MMRV3Seasonal[];
 }
 
@@ -502,7 +1593,16 @@ export interface MMRV3LeaderboardPlacement {
    * @min 0
    */
   rank: number;
+  /** @format date-time */
   updated_at: string;
+}
+
+export interface MMRV3LifetimePrestige {
+  /**
+   * @format int32
+   * @min 0
+   */
+  count: number;
 }
 
 export interface MMRV3Peak {
@@ -511,6 +1611,11 @@ export interface MMRV3Peak {
   rr: number;
   season: SeasonIdShortCombo;
   tier: TierIdNameCombo;
+}
+
+export interface MMRV3RankedState {
+  is_act_rank_badge_hidden?: boolean | null;
+  is_leaderboard_anonymized?: boolean | null;
 }
 
 export interface MMRV3Response {
@@ -523,17 +1628,34 @@ export interface MMRV3Response {
 }
 
 export interface MMRV3Seasonal {
+  /** Legacy tier-name mapping of upstream seasonal Rank, retained for compatibility. The upstream meaning of Rank is unverified; do not treat this as leaderboard placement. */
+  act_rank: TierIdNameCombo;
   act_wins: TierIdNameCombo[];
   /** @format int32 */
   end_rr: number;
   end_tier: TierIdNameCombo;
   /** @format int32 */
   games: number;
+  /** @format int32 */
+  games_needed_for_rating: number;
   leaderboard_placement?: null | MMRV3LeaderboardPlacement;
+  prestige?: object | null;
   ranking_schema: string;
   season: SeasonIdShortCombo;
   /** @format int32 */
   wins: number;
+  /** @format int32 */
+  wins_with_placements: number;
+}
+
+export interface MMRV3SeasonalPrestige {
+  /** @format int32 */
+  delta: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  total: number;
 }
 
 export interface MapIdNameCombo {
@@ -1136,6 +2258,7 @@ export interface MatchesV4DataKill {
 export interface MatchesV4DataMetadata {
   cluster?: string | null;
   /**
+   * Match duration in milliseconds.
    * @format int64
    * @min 0
    */
@@ -1143,7 +2266,9 @@ export interface MatchesV4DataMetadata {
   game_version: string;
   is_completed: boolean;
   map: MapIdNameCombo;
+  /** @format uuid */
   match_id: string;
+  mvp?: null | MatchesV4DataRoundPlayer;
   party_rr_penaltys: MatchesV4DataMetadataPartyRRPenalty[];
   platform: string;
   /** @default null */
@@ -1151,6 +2276,7 @@ export interface MatchesV4DataMetadata {
   queue: MatchesV4DataMetadataQueue;
   region?: string | null;
   season: SeasonIdShortCombo;
+  /** @format date-time */
   started_at: string;
 }
 
@@ -1185,6 +2311,7 @@ export interface MatchesV4DataObserver {
   title_id: string;
 }
 
+/** Join teams by team_id, not team_number or array position. Optional additions are null when unavailable. drafted_ability_casts is [] when reported empty. */
 export interface MatchesV4DataPlayer {
   ability_casts: MatchesV4DataPlayerAbilityCasts;
   /**
@@ -1195,9 +2322,11 @@ export interface MatchesV4DataPlayer {
   agent: AgentIdNameCombo;
   behavior: MatchesV4DataPlayerBehavior;
   customization: MatchesV4DataPlayerCustomization;
+  drafted_ability_casts?: any[] | null;
   economy: MatchesV4DataPlayerEconomy;
   name: string;
   party_id: string;
+  performance?: null | MatchesV4DataPlayerPerformance;
   platform: string;
   puuid: string;
   /**
@@ -1208,6 +2337,11 @@ export interface MatchesV4DataPlayer {
   stats: MatchesV4DataPlayerStats;
   tag: string;
   team_id: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  team_number?: number | null;
   tier: TierIdNameCombo;
 }
 
@@ -1249,10 +2383,47 @@ export interface MatchesV4DataPlayerBehaviorFriendlyFire {
   outgoing: number;
 }
 
+export interface MatchesV4DataPlayerBloomline {
+  clip_id: string;
+  hype_id: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  level: number;
+  plank_background_id: string;
+}
+
 export interface MatchesV4DataPlayerCustomization {
+  bloomline?: null | MatchesV4DataPlayerBloomline;
   card: string;
   preferred_level_border?: string | null;
   title: string;
+}
+
+/** Drafted ability ID. name is null when no authoritative ability name is available. */
+export interface MatchesV4DataPlayerDraftedAbility {
+  /** @format uuid */
+  id: string;
+  name?: string | null;
+}
+
+/** Casts at one ability upgrade level and branch. Slots: grenade, ability1, ability2, ultimate. */
+export interface MatchesV4DataPlayerDraftedAbilityCast {
+  /** Drafted ability ID. name is null when no authoritative ability name is available. */
+  ability: MatchesV4DataPlayerDraftedAbility;
+  branch?: string | null;
+  /**
+   * @format int32
+   * @min 0
+   */
+  casts: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  level: number;
+  slot: string;
 }
 
 export interface MatchesV4DataPlayerEconomy {
@@ -1261,17 +2432,84 @@ export interface MatchesV4DataPlayerEconomy {
 }
 
 export interface MatchesV4DataPlayerEconomyLoadoutValue {
-  /** @format float */
+  /**
+   * Loadout value in credits per round played by this player; zero when rounds played is zero.
+   * @format float
+   */
   average: number;
-  /** @format int32 */
+  /**
+   * Sum of loadout values in credits across reported player rounds.
+   * @format int32
+   */
   overall: number;
 }
 
 export interface MatchesV4DataPlayerEconomySpent {
-  /** @format float */
+  /**
+   * Credits spent per round played by this player; zero when rounds played is zero.
+   * @format float
+   */
   average: number;
-  /** @format int32 */
+  /**
+   * Total credits spent across reported player rounds.
+   * @format int32
+   */
   overall: number;
+}
+
+/** Riot performance evaluation, separate from stats.score and raw match statistics. Null values are unavailable, not zero. */
+export interface MatchesV4DataPlayerPerformance {
+  /** Performance values, not event counts or damage totals. adjusted_deaths can be negative; no percentage scale is implied. */
+  breakdown: MatchesV4DataPlayerPerformanceBreakdown;
+  ratings?: null | MatchesV4DataPlayerPerformanceRatings;
+  /** @format double */
+  score?: number | null;
+}
+
+/** Performance values, not event counts or damage totals. adjusted_deaths can be negative; no percentage scale is implied. */
+export interface MatchesV4DataPlayerPerformanceBreakdown {
+  /**
+   * @format double
+   * @example -1.5
+   */
+  adjusted_deaths?: number | null;
+  /** @format double */
+  adjusted_kills?: number | null;
+  /** @format double */
+  assists?: number | null;
+  /** @format double */
+  damage?: number | null;
+  /** @format double */
+  defuses?: number | null;
+  /** @format double */
+  plants?: number | null;
+  /** @format double */
+  trades?: number | null;
+  /** @format double */
+  utility_usage?: number | null;
+}
+
+/** Known trends: double_down, down, neutral, up, double_up. Unknown upstream trends are preserved. */
+export interface MatchesV4DataPlayerPerformanceCombatRatings {
+  damage: string;
+  death_impact: string;
+  kill_impact: string;
+  trades?: string | null;
+}
+
+/** Known grades: pass, merit, distinction. Unknown upstream grades are preserved. */
+export interface MatchesV4DataPlayerPerformanceRatings {
+  combat?: null | MatchesV4DataPlayerPerformanceCombatRatings;
+  grade: string;
+  utility?: null | MatchesV4DataPlayerPerformanceUtilityRatings;
+}
+
+/** Known trends: double_down, down, neutral, up, double_up. Unknown upstream trends are preserved. */
+export interface MatchesV4DataPlayerPerformanceUtilityRatings {
+  assists: string;
+  defuses: string;
+  plants: string;
+  utility_usage: string;
 }
 
 export interface MatchesV4DataPlayerStats {
@@ -1319,7 +2557,10 @@ export interface MatchesV4DataPlayerStatsDamage {
 
 export interface MatchesV4DataRound {
   ceremony: string;
+  ceremony_player?: null | MatchesV4DataRoundPlayer;
+  ceremony_team?: string | null;
   defuse?: null | MatchesV4DataRoundDefuse;
+  first_blood?: null | MatchesV4DataRoundPlayer;
   /**
    * @format int32
    * @min 0
@@ -1329,6 +2570,7 @@ export interface MatchesV4DataRound {
   result: string;
   stats: MatchesV4DataRoundPlayerStats[];
   winning_team: string;
+  winning_team_role?: string | null;
 }
 
 export interface MatchesV4DataRoundDefuse {
@@ -1472,11 +2714,37 @@ export interface MatchesV4DataRoundPlayerStatsStats {
   score: number;
 }
 
+/** Join teams by the opaque team_id; team_number is an upstream number, not an array index. */
 export interface MatchesV4DataTeam {
+  health?: null | MatchesV4DataTeamHealth;
+  mvp?: null | MatchesV4DataRoundPlayer;
+  /**
+   * @format int32
+   * @min 0
+   */
+  placement?: number | null;
   premier_roster?: null | MatchesV4DataTeamPremierRoster;
   rounds: MatchesV4DataTeamRounds;
   team_id: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  team_number?: number | null;
   won: boolean;
+}
+
+export interface MatchesV4DataTeamHealth {
+  /**
+   * @format int32
+   * @min 0
+   */
+  remaining: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  starting: number;
 }
 
 export interface MatchesV4DataTeamPremierRoster {
@@ -1592,6 +2860,7 @@ export interface PremierTeamLiteResponseData {
   /** @format int32 */
   losses: number;
   name: string;
+  ranked: boolean;
   /** @format int32 */
   ranking: number;
   region: string;
@@ -1625,6 +2894,7 @@ export interface PremierTeamV1ResponseData {
   member: PremierTeamMember[];
   name: string;
   placement: PremierTeamV1ResponseDataPlacement;
+  ranked: boolean;
   stats: PremierTeamV1ResponseDataStats;
   tag: string;
 }
@@ -1658,6 +2928,236 @@ export interface PremierTeamV1ResponseDataStats {
   rounds_won: number;
   /** @format int32 */
   wins: number;
+}
+
+export interface PremierTeamV2Member {
+  joined_at: string;
+  puuid: string;
+  role: PremierTeamV2Role;
+}
+
+export interface PremierTeamV2Placement {
+  conference: string;
+  /**
+   * @format int32
+   * @min 0
+   */
+  division: number;
+  is_provisional: boolean;
+  /**
+   * @format int32
+   * @min 0
+   */
+  points: number;
+}
+
+export interface PremierTeamV2Response {
+  data: PremierTeamV2ResponseData;
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
+}
+
+export interface PremierTeamV2ResponseData {
+  created_at: string;
+  current_season: PremierTeamV2Season;
+  customization: PremierTeamV1ResponseDataCustomization;
+  id: string;
+  member: PremierTeamV2Member[];
+  name: string;
+  seasons: PremierTeamV2Season[];
+  tag: string;
+}
+
+export interface PremierTeamV2Role {
+  /**
+   * @format int32
+   * @min 0
+   */
+  id: number;
+  name: string;
+}
+
+export interface PremierTeamV2Rounds {
+  /**
+   * @format int32
+   * @min 0
+   */
+  lost: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  won: number;
+}
+
+export interface PremierTeamV2Season {
+  crest: string;
+  enrolled: boolean;
+  has_earned_prestige: boolean;
+  has_earned_promotion_for_next_season: boolean;
+  id: string;
+  name?: string | null;
+  placement: PremierTeamV2Placement;
+  promotion_applied: boolean;
+  stats: PremierTeamV2Stats;
+}
+
+export interface PremierTeamV2Stats {
+  /**
+   * @format int32
+   * @min 0
+   */
+  losses: number;
+  /**
+   * @format int32
+   * @min 0
+   */
+  matches: number;
+  rounds: PremierTeamV2Rounds;
+  /**
+   * @format int32
+   * @min 0
+   */
+  wins: number;
+}
+
+export interface PremiumPlanResponse {
+  _id?: null | BsonObjectIdResponse;
+  active: boolean;
+  /** @format double */
+  background_requests_cost: number | null;
+  /** @format int32 */
+  cache_ttl_seconds: number;
+  features: string[];
+  id: string;
+  name: string;
+  rate_limits: PremiumRateLimitResponse[];
+  /** @format int32 */
+  webhook_poll_interval_seconds: number;
+  /** @format int32 */
+  webhook_user_limit: number;
+}
+
+export interface PremiumRateLimitResponse {
+  /** @format int32 */
+  interval_minutes: number;
+  /** @format int32 */
+  requests: number;
+}
+
+export interface PremiumWebhookDeleteData {
+  deleted: boolean;
+}
+
+export interface PremiumWebhookDeleteResponse {
+  data: PremiumWebhookDeleteData;
+}
+
+export interface PremiumWebhookEnrichedUserResponse {
+  _id: null | BsonObjectIdResponse;
+  /** BSON Extended JSON datetime; milliseconds since the Unix epoch are encoded as a string. */
+  created_at: BsonDateTimeResponse;
+  display_name: string | null;
+  display_tag: string | null;
+  enabled: boolean;
+  events: PremiumWebhookEvent[];
+  last_checked_at: null | BsonDateTimeResponse;
+  last_match: string | null;
+  /** @format int32 */
+  last_mmr: number | null;
+  /** @format uuid */
+  puuid: string;
+  region: string;
+  /** BSON Extended JSON datetime; milliseconds since the Unix epoch are encoded as a string. */
+  updated_at: BsonDateTimeResponse;
+  userid: string;
+}
+
+export interface PremiumWebhookGetData {
+  plan: null | PremiumPlanResponse;
+  settings: null | PremiumWebhookSettingsResponse;
+  users: PremiumWebhookEnrichedUserResponse[];
+}
+
+export interface PremiumWebhookGetResponse {
+  data: PremiumWebhookGetData;
+}
+
+export interface PremiumWebhookSettingsResponse {
+  _id?: null | BsonObjectIdResponse;
+  /** @format int32 */
+  consecutive_failures: number;
+  /** BSON Extended JSON datetime; milliseconds since the Unix epoch are encoded as a string. */
+  created_at: BsonDateTimeResponse;
+  disabled_at?: null | BsonDateTimeResponse;
+  disabled_reason?: string | null;
+  enabled: boolean;
+  events: PremiumWebhookEvent[];
+  match_response_schema: PremiumWebhookMatchVersion;
+  mmr_history_response_schema: PremiumWebhookMmrHistoryVersion;
+  secret: string;
+  /** BSON Extended JSON datetime; milliseconds since the Unix epoch are encoded as a string. */
+  updated_at: BsonDateTimeResponse;
+  url: string;
+  userid: string;
+}
+
+export interface PremiumWebhookUpdateData {
+  success: boolean;
+}
+
+export interface PremiumWebhookUpdateResponse {
+  data: PremiumWebhookUpdateData;
+}
+
+/** Provide a non-empty PUUID or both name and tag. PUUID takes precedence when both are provided. Event names are case-insensitive; omitted or empty events inherit the webhook settings. Enabled defaults to true. */
+export interface PremiumWebhookUserAddRequest {
+  /** @default true */
+  enabled?: boolean;
+  events?: PremiumWebhookEvent[];
+  name?: string | null;
+  /** @format uuid */
+  puuid?: string | null;
+  tag?: string | null;
+}
+
+export interface PremiumWebhookUserMutationData {
+  success: boolean;
+  /** Tracked user. Missing last_match, last_mmr and last_checked_at are serialized as null, not omitted. last_match is the polling marker as a string of Unix milliseconds, not a match UUID. last_checked_at, created_at and updated_at are Unix seconds. */
+  user: PremiumWebhookUserResponse;
+}
+
+export interface PremiumWebhookUserMutationResponse {
+  data: PremiumWebhookUserMutationData;
+}
+
+/** Tracked user. Missing last_match, last_mmr and last_checked_at are serialized as null, not omitted. last_match is the polling marker as a string of Unix milliseconds, not a match UUID. last_checked_at, created_at and updated_at are Unix seconds. */
+export interface PremiumWebhookUserResponse {
+  /** @format int64 */
+  created_at: number;
+  enabled: boolean;
+  events: PremiumWebhookEvent[];
+  /** @pattern ^[0-9a-fA-F]{24}$ */
+  id: string;
+  /** @format int64 */
+  last_checked_at: number | null;
+  last_match: string | null;
+  /** @format int32 */
+  last_mmr: number | null;
+  /** @format uuid */
+  puuid: string;
+  region: string;
+  /** @format int64 */
+  updated_at: number;
+}
+
+/** Replaces the tracked user's event filters. At least one event is required; omitted or empty events return HTTP 400. Event names are case-insensitive. */
+export interface PremiumWebhookUserUpdateRequest {
+  /** @minItems 1 */
+  events?: PremiumWebhookEvent[];
 }
 
 export interface QueueStatusV1 {
@@ -1751,14 +3251,20 @@ export interface RawV1ErrorData {
   id: string;
 }
 
+/** Raw Riot request. Resource names are case-sensitive. Region and platform are case-insensitive; platform defaults to pc. Matchdetails accepts one or multiple match UUIDs, ignores queries, and returns an object for one result or an array for multiple results. Other resources use a player UUID (only the first array entry) and forward queries unchanged; include the leading ? when supplying a query string. */
 export interface RawV1Payload {
-  platform?: string | null;
+  /** @default "pc" */
+  platform?: null | ValorantPlatform;
   queries?: string | null;
-  region: string;
-  type: string;
+  /** Valorant affinity. Inputs are case-insensitive. */
+  region: ValorantAffinity;
+  /** Raw Riot resource. Values are case-sensitive. */
+  type: RawV1ResourceType;
+  /** A UUID string or a nonempty UUID array. Matchdetails fetches every array entry; all other resource types use only the first entry. */
   value: RawV1PayloadValues;
 }
 
+/** A UUID string or a nonempty UUID array. Matchdetails fetches every array entry; all other resource types use only the first entry. */
 export type RawV1PayloadValues = string | string[];
 
 export interface RawV1Response {
@@ -1793,7 +3299,7 @@ export interface StatusIncident {
   maintenance_status?: string | null;
   platforms: string[];
   titles: StatusIncidentContent[];
-  updated_at: string;
+  updated_at?: string | null;
   updates: StatusIncidentUpdate[];
 }
 
@@ -1834,21 +3340,8 @@ export interface StoreFeaturedV1 {
   FeaturedBundle: FeaturedBundle;
 }
 
-export interface StoreOffersV1 {
-  Offers: StoreOffersV1Offer[];
-  UpgradeCurrencyOffers: StoreOffersV1UpgradeCurrency[];
-}
-
-export interface StoreOffersV1Offer {
-  Cost: Record<string, number>;
-  IsDirectPurchase: boolean;
-  OfferID: string;
-  Rewards: StoreOffersV1Reward[];
-  StartDate: string;
-}
-
-export interface StoreOffersV1Response {
-  data: StoreOffersV1;
+export interface StoreFeaturedV1Response {
+  data: StoreFeaturedV1;
   /**
    * @format int32
    * @min 0
@@ -1856,28 +3349,60 @@ export interface StoreOffersV1Response {
   status: number;
 }
 
-export interface StoreOffersV1Reward {
-  ItemID: string;
-  ItemTypeID: string;
-  /** @format int32 */
-  Quantity: number;
+export interface StoreFeaturedV2 {
+  /**
+   * @format int32
+   * @min 0
+   */
+  bundle_price: number;
+  bundle_uuid: string;
+  expires_at: string;
+  items: StoreFeaturedV2Item[];
+  /**
+   * @format int32
+   * @min 0
+   */
+  seconds_remaining: number;
+  whole_sale_only: boolean;
 }
 
-export interface StoreOffersV1UpgradeCurrency {
-  /** @format double */
-  DiscountedPercent: number;
-  Offer: StoreOffersV1Offer;
-  OfferID: string;
-  StorefrontItemID: string;
+export interface StoreFeaturedV2Item {
+  /**
+   * @format int32
+   * @min 0
+   */
+  amount: number;
+  /** @format int32 */
+  base_price: number;
+  /** @format float */
+  discount_percent: number;
+  /** @format int32 */
+  discounted_price: number;
+  image: string | null;
+  name: string;
+  promo_item: boolean;
+  type: string;
+  uuid: string;
+}
+
+export interface StoreFeaturedV2Response {
+  data: StoreFeaturedV2[];
+  /**
+   * @format int32
+   * @min 0
+   */
+  status: number;
 }
 
 export interface StoredMMR {
+  /** @format date-time */
   date: string;
   /** @format int32 */
   elo: number;
   /** @format int32 */
   last_mmr_change: number;
   map: StoredMMRMap;
+  /** @format uuid */
   match_id: string;
   /**
    * @format int32
@@ -1914,21 +3439,45 @@ export interface StoredMMRTier {
   name: string;
 }
 
+/** Stored competitive update. Optional enrichment fields are null for older records; tier IDs and ELO preserve the original ranking schema. */
 export interface StoredMMRV2 {
+  /** @format int32 */
+  afk_penalty?: number | null;
+  competitive_movement?: string | null;
+  /** @format date-time */
   date: string;
   /** @format int32 */
   elo: number;
+  is_placement_match?: boolean | null;
   /** @format int32 */
   last_change: number;
   map: MapIdNameCombo;
+  /** @format uuid */
   match_id: string;
+  /**
+   * Match duration in milliseconds; null when unavailable.
+   * @format int64
+   * @min 0
+   */
+  match_length?: number | null;
+  /** @format int32 */
+  new_map_incentive_rr_forgiven?: number | null;
+  queue_id?: string | null;
   /** @format int32 */
   refunded_rr: number;
   /** @format int32 */
   rr: number;
+  /** @format int32 */
+  rr_before_update?: number | null;
+  /** @format double */
+  rr_penalty?: number | null;
+  /** @format int32 */
+  rr_performance_bonus?: number | null;
   season: SeasonIdShortCombo;
   tier: TierIdNameCombo;
+  tier_before_update?: null | TierIdNameCombo;
   was_derank_protected: boolean;
+  was_derank_protection_replenished?: boolean | null;
 }
 
 export interface StoredMMRV2Response {
@@ -1991,10 +3540,12 @@ export interface StoredMatchStats {
    * @min 0
    */
   level: number;
+  name?: string | null;
   puuid: string;
   /** @format int32 */
   score: number;
   shots: StoredMatchStatsShots;
+  tag?: string | null;
   team: string;
   /**
    * @format int32
@@ -2061,6 +3612,16 @@ export interface TierIdNameCombo {
   id: number;
   name: string;
 }
+
+/** Unfiltered v2 leaderboards return metadata and players without a status/data envelope. Player-filtered requests return the v1 status/data player-array envelope. */
+export type ValorantLeaderboardV2Response =
+  | LeaderboardV2Response
+  | LeaderboardV1Response;
+
+/** The v1 path returns the raw featured bundle envelope; the v2 path returns the parsed bundle list envelope. */
+export type ValorantStoreFeaturedResponse =
+  | StoreFeaturedV1Response
+  | StoreFeaturedV2Response;
 
 export interface VersionV1Data {
   branch: string;
@@ -2353,10 +3914,9 @@ export class HttpClient<SecurityDataType = unknown> {
       r.data = null as unknown as T;
       r.error = null as unknown as E;
 
-      const responseToParse = responseFormat ? response.clone() : response;
       const data = !responseFormat
         ? r
-        : await responseToParse[responseFormat]()
+        : await response[responseFormat]()
             .then((data) => {
               if (r.ok) {
                 r.data = data;
@@ -2382,7 +3942,7 @@ export class HttpClient<SecurityDataType = unknown> {
 
 /**
  * @title HenrikDev API
- * @version 4.3.0
+ * @version 4.6.0
  * @license
  * @baseUrl https://api.henrikdev.xyz
  */
@@ -2399,7 +3959,9 @@ export class Api<SecurityDataType extends unknown> {
      *
      * @tags valorant
      * @name GetAccountV1
+     * @summary Get account (v1)
      * @request GET:/valorant/v1/account/{name}/{tag}
+     * @secure
      * @response `200` `AccountV1Response` Account data retrieved successfully
      * @response `400` `SendError` Bad Request
      * @response `404` `SendError` Account not found
@@ -2418,6 +3980,7 @@ export class Api<SecurityDataType extends unknown> {
         path: `/valorant/v1/account/${name}/${tag}`,
         method: "GET",
         query: query,
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -2427,7 +3990,9 @@ export class Api<SecurityDataType extends unknown> {
      *
      * @tags valorant
      * @name GetAccountByIdV1
+     * @summary Get account by PUUID (v1)
      * @request GET:/valorant/v1/by-puuid/account/{puuid}
+     * @secure
      * @response `200` `AccountV1Response` Account data retrieved successfully
      * @response `400` `SendError` Bad Request
      * @response `404` `SendError` Account not found
@@ -2445,607 +4010,7 @@ export class Api<SecurityDataType extends unknown> {
         path: `/valorant/v1/by-puuid/account/${puuid}`,
         method: "GET",
         query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name GetMmrHistoryById
-     * @request GET:/valorant/v1/by-puuid/mmr-history/{affinity}/{puuid}
-     * @response `200` `MMRHistoryV1Response` MMR history retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    getMmrHistoryById: (
-      affinity: string,
-      puuid: string,
-      params: RequestParams = {},
-    ) =>
-      this.http.request<MMRHistoryV1Response, SendError>({
-        path: `/valorant/v1/by-puuid/mmr-history/${affinity}/${puuid}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name GetMmrV1ById
-     * @request GET:/valorant/v1/by-puuid/mmr/{affinity}/{puuid}
-     * @response `200` `MMRV1Response` MMR data retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    getMmrV1ById: (
-      affinity: string,
-      puuid: string,
-      params: RequestParams = {},
-    ) =>
-      this.http.request<MMRV1Response, SendError>({
-        path: `/valorant/v1/by-puuid/mmr/${affinity}/${puuid}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name StoredMatchesById
-     * @request GET:/valorant/v1/by-puuid/stored-matches/{affinity}/{puuid}
-     * @response `200` `StoredMatchesResponse` Stored match history retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    storedMatchesById: (
-      affinity: string,
-      puuid: string,
-      query?: {
-        /** Game mode filter (optional) */
-        mode?: string;
-        /** Map filter (optional) */
-        map?: string;
-        /**
-         * Number of results (optional)
-         * @format int32
-         */
-        size?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<StoredMatchesResponse, SendError>({
-        path: `/valorant/v1/by-puuid/stored-matches/${affinity}/${puuid}`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name StoredMmrHistoryById
-     * @request GET:/valorant/v1/by-puuid/stored-mmr-history/{affinity}/{puuid}
-     * @response `200` `StoredMMRResponse` Stored MMR history retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    storedMmrHistoryById: (
-      affinity: string,
-      puuid: string,
-      query?: {
-        /**
-         * Number of results (optional)
-         * @format int32
-         */
-        size?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<StoredMMRResponse, SendError>({
-        path: `/valorant/v1/by-puuid/stored-mmr-history/${affinity}/${puuid}`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name GetContentV1
-     * @request GET:/valorant/v1/content
-     * @response `200` `ContentV1Response` Content retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Content not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    getContentV1: (
-      query?: {
-        /** Locale code (e.g., en-US, de-DE) - optional */
-        locale?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<ContentV1Response, SendError>({
-        path: `/valorant/v1/content`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name Crosshair
-     * @request GET:/valorant/v1/crosshair/generate
-     * @response `200` `void` Crosshair image generated successfully
-     * @response `400` `SendError` Bad Request
-     * @response `500` `SendError` Internal Server Error
-     */
-    crosshair: (
-      query?: {
-        /** Crosshair code */
-        id?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<void, SendError>({
-        path: `/valorant/v1/crosshair/generate`,
-        method: "GET",
-        query: query,
-        format: "blob",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name EsportsSchedulesV1
-     * @request GET:/valorant/v1/esports/schedule
-     * @response `200` `EsportsV1Response` Esports schedule retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Schedule not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    esportsSchedulesV1: (
-      query?: {
-        /** Region filter (optional) */
-        region?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<EsportsV1Response, SendError>({
-        path: `/valorant/v1/esports/schedule`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name LeaderboardV1
-     * @request GET:/valorant/v1/leaderboard/{affinity}
-     * @response `200` `any` Leaderboard retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Leaderboard not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    leaderboardV1: (
-      affinity: string,
-      query?: {
-        /** Season ID (optional) */
-        season?: string;
-        /** Player name to search for (optional) */
-        name?: string;
-        /** Player tag to search for (optional) */
-        tag?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<any, SendError>({
-        path: `/valorant/v1/leaderboard/${affinity}`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name GetMmrHistoryByName
-     * @request GET:/valorant/v1/mmr-history/{affinity}/{name}/{tag}
-     * @response `200` `MMRHistoryV1Response` MMR history retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    getMmrHistoryByName: (
-      affinity: string,
-      name: string,
-      tag: string,
-      params: RequestParams = {},
-    ) =>
-      this.http.request<MMRHistoryV1Response, SendError>({
-        path: `/valorant/v1/mmr-history/${affinity}/${name}/${tag}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name GetMmrV1ByName
-     * @request GET:/valorant/v1/mmr/{affinity}/{name}/{tag}
-     * @response `200` `MMRV1Response` MMR data retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    getMmrV1ByName: (
-      affinity: string,
-      name: string,
-      tag: string,
-      params: RequestParams = {},
-    ) =>
-      this.http.request<MMRV1Response, SendError>({
-        path: `/valorant/v1/mmr/${affinity}/${name}/${tag}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name PremierLeaderboard
-     * @request GET:/valorant/v1/premier/leaderboard/{affinity}
-     * @response `200` `PremierSearchResponse` Premier leaderboard retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Leaderboard not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    premierLeaderboard: (
-      affinity: string,
-      query?: {
-        /** Conference filter (optional) */
-        conference?: string;
-        /** Division filter (optional) */
-        division?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<PremierSearchResponse, SendError>({
-        path: `/valorant/v1/premier/leaderboard/${affinity}`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name PremierSearch
-     * @request GET:/valorant/v1/premier/search
-     * @response `200` `PremierSearchResponse` Premier team search results retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` No teams found
-     * @response `500` `SendError` Internal Server Error
-     */
-    premierSearch: (
-      query?: {
-        /** Team name to search for (optional) */
-        name?: string;
-        /** Team tag to search for (optional) */
-        tag?: string;
-        /** Team UUID to search for (optional) */
-        id?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<PremierSearchResponse, SendError>({
-        path: `/valorant/v1/premier/search`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name PremierById
-     * @request GET:/valorant/v1/premier/{id}
-     * @response `200` `PremierTeamV1Response` Premier team data retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Team not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    premierById: (id: string, params: RequestParams = {}) =>
-      this.http.request<PremierTeamV1Response, SendError>({
-        path: `/valorant/v1/premier/${id}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name PremierByIdHistory
-     * @request GET:/valorant/v1/premier/{id}/history
-     * @response `200` `PremierTeamV1Response` Premier team history retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Team not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    premierByIdHistory: (id: string, params: RequestParams = {}) =>
-      this.http.request<PremierTeamV1Response, SendError>({
-        path: `/valorant/v1/premier/${id}/history`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name PremierByName
-     * @request GET:/valorant/v1/premier/{name}/{tag}
-     * @response `200` `PremierTeamV1Response` Premier team data retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Team not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    premierByName: (name: string, tag: string, params: RequestParams = {}) =>
-      this.http.request<PremierTeamV1Response, SendError>({
-        path: `/valorant/v1/premier/${name}/${tag}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name PremierByNameHistory
-     * @request GET:/valorant/v1/premier/{name}/{tag}/history
-     * @response `200` `PremierTeamHistoryV1Response` Premier team history retrieved successfully
-     * @response `400` `void` Client error
-     */
-    premierByNameHistory: (
-      name: string,
-      tag: string,
-      params: RequestParams = {},
-    ) =>
-      this.http.request<PremierTeamHistoryV1Response, void>({
-        path: `/valorant/v1/premier/${name}/${tag}/history`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name QueueStatus
-     * @request GET:/valorant/v1/queue-status/{affinity}
-     * @response `200` `QueueStatusV1` Queue status retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Region not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    queueStatus: (affinity: string, params: RequestParams = {}) =>
-      this.http.request<QueueStatusV1, SendError>({
-        path: `/valorant/v1/queue-status/${affinity}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name Raw
-     * @request POST:/valorant/v1/raw
-     * @response `200` `RawV1Response` Raw Riot API data retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Resource not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    raw: (data: RawV1Payload, params: RequestParams = {}) =>
-      this.http.request<RawV1Response, SendError>({
-        path: `/valorant/v1/raw`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name Status
-     * @request GET:/valorant/v1/status/{affinity}
-     * @response `200` `StatusV1` Status retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Region not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    status: (affinity: string, params: RequestParams = {}) =>
-      this.http.request<StatusV1, SendError>({
-        path: `/valorant/v1/status/${affinity}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name StoredMatches
-     * @request GET:/valorant/v1/stored-matches/{affinity}/{name}/{tag}
-     * @response `200` `StoredMatchesResponse` Stored match history retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    storedMatches: (
-      affinity: string,
-      name: string,
-      tag: string,
-      query?: {
-        /** Game mode filter (optional) */
-        mode?: string;
-        /** Map filter (optional) */
-        map?: string;
-        /**
-         * Number of results (optional)
-         * @format int32
-         */
-        size?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<StoredMatchesResponse, SendError>({
-        path: `/valorant/v1/stored-matches/${affinity}/${name}/${tag}`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name StoredMmrHistory
-     * @request GET:/valorant/v1/stored-mmr-history/{affinity}/{name}/{tag}
-     * @response `200` `StoredMMRResponse` Stored MMR history retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    storedMmrHistory: (
-      affinity: string,
-      name: string,
-      tag: string,
-      query?: {
-        /**
-         * Number of results (optional)
-         * @format int32
-         */
-        size?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<StoredMMRResponse, SendError>({
-        path: `/valorant/v1/stored-mmr-history/${affinity}/${name}/${tag}`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name Version
-     * @request GET:/valorant/v1/version/{affinity}
-     * @response `200` `VersionV1Response` Version data retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Region not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    version: (affinity: string, params: RequestParams = {}) =>
-      this.http.request<VersionV1Response, SendError>({
-        path: `/valorant/v1/version/${affinity}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name Website
-     * @request GET:/valorant/v1/website/{country_code}
-     * @response `200` `WebsiteV1Response` Website content retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Content not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    website: (
-      countryCode: string,
-      query?: {
-        /** Category filter (optional) */
-        category?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<WebsiteV1Response, SendError>({
-        path: `/valorant/v1/website/${countryCode}`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name WebsiteById
-     * @request GET:/valorant/v1/website/{country_code}/{db_id}
-     * @response `200` `WebsiteByIdV1Response` Website entry retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Content not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    websiteById: (
-      dbId: string,
-      countryCode: string,
-      params: RequestParams = {},
-    ) =>
-      this.http.request<WebsiteByIdV1Response, SendError>({
-        path: `/valorant/v1/website/${countryCode}/${dbId}`,
-        method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3055,7 +4020,9 @@ export class Api<SecurityDataType extends unknown> {
      *
      * @tags valorant
      * @name GetAccountV2
+     * @summary Get account (v2)
      * @request GET:/valorant/v2/account/{name}/{tag}
+     * @secure
      * @response `200` `AccountV2Response` Account data retrieved successfully
      * @response `400` `SendError` Bad Request
      * @response `404` `SendError` Account not found
@@ -3074,6 +4041,7 @@ export class Api<SecurityDataType extends unknown> {
         path: `/valorant/v2/account/${name}/${tag}`,
         method: "GET",
         query: query,
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3083,7 +4051,9 @@ export class Api<SecurityDataType extends unknown> {
      *
      * @tags valorant
      * @name GetAccountByIdV2
+     * @summary Get account by PUUID (v2)
      * @request GET:/valorant/v2/by-puuid/account/{puuid}
+     * @secure
      * @response `200` `AccountV2Response` Account data retrieved successfully
      * @response `400` `SendError` Bad Request
      * @response `404` `SendError` Account not found
@@ -3101,6 +4071,7 @@ export class Api<SecurityDataType extends unknown> {
         path: `/valorant/v2/by-puuid/account/${puuid}`,
         method: "GET",
         query: query,
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3109,22 +4080,245 @@ export class Api<SecurityDataType extends unknown> {
      * No description
      *
      * @tags valorant
-     * @name GetMmrHistoryV2ById
-     * @request GET:/valorant/v2/by-puuid/mmr-history/{affinity}/{platform}/{puuid}
-     * @response `200` `MMRHistoryV2Response` MMR history retrieved successfully
+     * @name GetAccoladesByName
+     * @summary Get player accolades by name (v1)
+     * @request GET:/valorant/v1/accolades/{affinity}/{platform}/{name}/{tag}
+     * @secure
+     * @response `200` `AccoladesV1Response` Accolades retrieved successfully
      * @response `400` `SendError` Bad Request
      * @response `404` `SendError` Account not found
      * @response `500` `SendError` Internal Server Error
      */
-    getMmrHistoryV2ById: (
-      affinity: string,
-      platform: string,
+    getAccoladesByName: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
+      name: string,
+      tag: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<AccoladesV1Response, SendError>({
+        path: `/valorant/v1/accolades/${affinity}/${platform}/${name}/${tag}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetAccoladesById
+     * @summary Get player accolades by PUUID (v1)
+     * @request GET:/valorant/v1/by-puuid/accolades/{affinity}/{platform}/{puuid}
+     * @secure
+     * @response `200` `AccoladesV1Response` Accolades retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getAccoladesById: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
       puuid: string,
       params: RequestParams = {},
     ) =>
-      this.http.request<MMRHistoryV2Response, SendError>({
-        path: `/valorant/v2/by-puuid/mmr-history/${affinity}/${platform}/${puuid}`,
+      this.http.request<AccoladesV1Response, SendError>({
+        path: `/valorant/v1/by-puuid/accolades/${affinity}/${platform}/${puuid}`,
         method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Modules are null when not included by Riot; use the single-agent endpoint for modules. Unknown metadata names and omitted levels are null. Short and long levels retain Riot's source semantics.
+     *
+     * @tags valorant
+     * @name GetMasteryByName
+     * @summary Get all agent mastery by name (v1)
+     * @request GET:/valorant/v1/agent-mastery/{affinity}/{platform}/{name}/{tag}
+     * @secure
+     * @response `200` `AgentMasteryV1Response` Mastery retrieved successfully
+     * @response `400` `SendError` Invalid region, platform or UUID
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Unable to fetch or parse mastery
+     */
+    getMasteryByName: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
+      name: string,
+      tag: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<AgentMasteryV1Response, SendError>({
+        path: `/valorant/v1/agent-mastery/${affinity}/${platform}/${name}/${tag}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Modules are null when not included by Riot; use the single-agent endpoint for modules. Unknown metadata names and omitted levels are null. Short and long levels retain Riot's source semantics.
+     *
+     * @tags valorant
+     * @name GetMasteryById
+     * @summary Get all agent mastery by PUUID (v1)
+     * @request GET:/valorant/v1/by-puuid/agent-mastery/{affinity}/{platform}/{puuid}
+     * @secure
+     * @response `200` `AgentMasteryV1Response` Mastery retrieved successfully
+     * @response `400` `SendError` Invalid region, platform or UUID
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Unable to fetch or parse mastery
+     */
+    getMasteryById: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
+      puuid: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<AgentMasteryV1Response, SendError>({
+        path: `/valorant/v1/by-puuid/agent-mastery/${affinity}/${platform}/${puuid}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Includes numeric modules when returned by Riot. Unknown metadata names and omitted levels are null. Short and long levels retain Riot's source semantics.
+     *
+     * @tags valorant
+     * @name GetMasteryAgentByName
+     * @summary Get agent mastery by name (v1)
+     * @request GET:/valorant/v1/agent-mastery/{affinity}/{platform}/{name}/{tag}/{agent_id}
+     * @secure
+     * @response `200` `AgentMasteryV1DetailResponse` Mastery retrieved successfully
+     * @response `400` `SendError` Invalid region, platform, UUID or unknown agent
+     * @response `404` `SendError` Account or agent mastery not found
+     * @response `500` `SendError` Unable to fetch or parse mastery
+     */
+    getMasteryAgentByName: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
+      name: string,
+      tag: string,
+      agentId: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<AgentMasteryV1DetailResponse, SendError>({
+        path: `/valorant/v1/agent-mastery/${affinity}/${platform}/${name}/${tag}/${agentId}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Includes numeric modules when returned by Riot. Unknown metadata names and omitted levels are null. Short and long levels retain Riot's source semantics.
+     *
+     * @tags valorant
+     * @name GetMasteryAgentById
+     * @summary Get agent mastery by PUUID (v1)
+     * @request GET:/valorant/v1/by-puuid/agent-mastery/{affinity}/{platform}/{puuid}/{agent_id}
+     * @secure
+     * @response `200` `AgentMasteryV1DetailResponse` Mastery retrieved successfully
+     * @response `400` `SendError` Invalid region, platform, UUID or unknown agent
+     * @response `404` `SendError` Account or agent mastery not found
+     * @response `500` `SendError` Unable to fetch or parse mastery
+     */
+    getMasteryAgentById: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
+      puuid: string,
+      agentId: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<AgentMasteryV1DetailResponse, SendError>({
+        path: `/valorant/v1/by-puuid/agent-mastery/${affinity}/${platform}/${puuid}/${agentId}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetMmrV1ByName
+     * @summary Get MMR by name (v1)
+     * @request GET:/valorant/v1/mmr/{affinity}/{name}/{tag}
+     * @secure
+     * @response `200` `MMRV1Response` MMR data retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getMmrV1ByName: (
+      affinity: ValorantAffinity,
+      name: string,
+      tag: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MMRV1Response, SendError>({
+        path: `/valorant/v1/mmr/${affinity}/${name}/${tag}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetMmrV1ById
+     * @summary Get MMR by PUUID (v1)
+     * @request GET:/valorant/v1/by-puuid/mmr/{affinity}/{puuid}
+     * @secure
+     * @response `200` `MMRV1Response` MMR data retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getMmrV1ById: (
+      affinity: ValorantAffinity,
+      puuid: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MMRV1Response, SendError>({
+        path: `/valorant/v1/by-puuid/mmr/${affinity}/${puuid}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetMmrV2ByName
+     * @summary Get MMR by name (v2)
+     * @request GET:/valorant/v2/mmr/{affinity}/{name}/{tag}
+     * @secure
+     * @response `200` `MMRV2Response` MMR data retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getMmrV2ByName: (
+      affinity: ValorantAffinity,
+      name: string,
+      tag: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MMRV2Response, SendError>({
+        path: `/valorant/v2/mmr/${affinity}/${name}/${tag}`,
+        method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3134,20 +4328,23 @@ export class Api<SecurityDataType extends unknown> {
      *
      * @tags valorant
      * @name GetMmrV2ById
+     * @summary Get MMR by PUUID (v2)
      * @request GET:/valorant/v2/by-puuid/mmr/{affinity}/{puuid}
+     * @secure
      * @response `200` `MMRV2Response` MMR data retrieved successfully
      * @response `400` `SendError` Bad Request
      * @response `404` `SendError` Account not found
      * @response `500` `SendError` Internal Server Error
      */
     getMmrV2ById: (
-      affinity: string,
+      affinity: ValorantAffinity,
       puuid: string,
       params: RequestParams = {},
     ) =>
       this.http.request<MMRV2Response, SendError>({
         path: `/valorant/v2/by-puuid/mmr/${affinity}/${puuid}`,
         method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3156,30 +4353,440 @@ export class Api<SecurityDataType extends unknown> {
      * No description
      *
      * @tags valorant
-     * @name StoredMmrHistoryV2ById
-     * @request GET:/valorant/v2/by-puuid/stored-mmr-history/{affinity}/{platform}/{puuid}
-     * @response `200` `StoredMMRV2Response` Stored MMR history retrieved successfully
+     * @name GetMmrV3ByName
+     * @summary Get MMR by name (v3)
+     * @request GET:/valorant/v3/mmr/{affinity}/{platform}/{name}/{tag}
+     * @secure
+     * @response `200` `MMRV3Response` MMR data retrieved successfully
      * @response `400` `SendError` Bad Request
      * @response `404` `SendError` Account not found
      * @response `500` `SendError` Internal Server Error
      */
-    storedMmrHistoryV2ById: (
-      affinity: string,
-      platform: string,
+    getMmrV3ByName: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
+      name: string,
+      tag: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MMRV3Response, SendError>({
+        path: `/valorant/v3/mmr/${affinity}/${platform}/${name}/${tag}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetMmrV3ById
+     * @summary Get MMR by PUUID (v3)
+     * @request GET:/valorant/v3/by-puuid/mmr/{affinity}/{platform}/{puuid}
+     * @secure
+     * @response `200` `MMRV3Response` MMR data retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getMmrV3ById: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
       puuid: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MMRV3Response, SendError>({
+        path: `/valorant/v3/by-puuid/mmr/${affinity}/${platform}/${puuid}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetMmrHistoryByName
+     * @summary Get MMR history by name (v1)
+     * @request GET:/valorant/v1/mmr-history/{affinity}/{name}/{tag}
+     * @secure
+     * @response `200` `MMRHistoryV1Response` MMR history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getMmrHistoryByName: (
+      affinity: ValorantAffinity,
+      name: string,
+      tag: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MMRHistoryV1Response, SendError>({
+        path: `/valorant/v1/mmr-history/${affinity}/${name}/${tag}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetMmrHistoryById
+     * @summary Get MMR history by PUUID (v1)
+     * @request GET:/valorant/v1/by-puuid/mmr-history/{affinity}/{puuid}
+     * @secure
+     * @response `200` `MMRHistoryV1Response` MMR history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getMmrHistoryById: (
+      affinity: ValorantAffinity,
+      puuid: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MMRHistoryV1Response, SendError>({
+        path: `/valorant/v1/by-puuid/mmr-history/${affinity}/${puuid}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetMmrHistoryV2ByName
+     * @summary Get MMR history by name (v2)
+     * @request GET:/valorant/v2/mmr-history/{affinity}/{platform}/{name}/{tag}
+     * @secure
+     * @response `200` `MMRHistoryV2Response` MMR history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getMmrHistoryV2ByName: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
+      name: string,
+      tag: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MMRHistoryV2Response, SendError>({
+        path: `/valorant/v2/mmr-history/${affinity}/${platform}/${name}/${tag}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetMmrHistoryV2ById
+     * @summary Get MMR history by PUUID (v2)
+     * @request GET:/valorant/v2/by-puuid/mmr-history/{affinity}/{platform}/{puuid}
+     * @secure
+     * @response `200` `MMRHistoryV2Response` MMR history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getMmrHistoryV2ById: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
+      puuid: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MMRHistoryV2Response, SendError>({
+        path: `/valorant/v2/by-puuid/mmr-history/${affinity}/${platform}/${puuid}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetMatchesV3ByName
+     * @summary Get matches by name (v3)
+     * @request GET:/valorant/v3/matches/{affinity}/{name}/{tag}
+     * @secure
+     * @response `200` `MatchesV3ListResponse` Match history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getMatchesV3ByName: (
+      affinity: ValorantAffinity,
+      name: string,
+      tag: string,
       query?: {
+        /** Current catalog queue ID or legacy mode name; must resolve to the same queue when queue is also supplied. */
+        mode?: string;
+        /** Validated alias of mode; current catalog queue IDs and legacy mode names are accepted. */
+        queue?: string;
+        /** Map display name, matched case-insensitively. */
+        map?: string;
         /**
-         * Number of results (optional)
+         * Positive integer result count; values above 10 are capped at 10.
          * @format int32
+         * @min 1
+         * @max 2147483647
+         * @default 5
          */
         size?: number;
       },
       params: RequestParams = {},
     ) =>
-      this.http.request<StoredMMRV2Response, SendError>({
-        path: `/valorant/v2/by-puuid/stored-mmr-history/${affinity}/${platform}/${puuid}`,
+      this.http.request<MatchesV3ListResponse, SendError>({
+        path: `/valorant/v3/matches/${affinity}/${name}/${tag}`,
         method: "GET",
         query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetMatchesV3ById
+     * @summary Get matches by PUUID (v3)
+     * @request GET:/valorant/v3/by-puuid/matches/{affinity}/{puuid}
+     * @secure
+     * @response `200` `MatchesV3ListResponse` Match history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getMatchesV3ById: (
+      affinity: ValorantAffinity,
+      puuid: string,
+      query?: {
+        /** Current catalog queue ID or legacy mode name; must resolve to the same queue when queue is also supplied. */
+        mode?: string;
+        /** Validated alias of mode; current catalog queue IDs and legacy mode names are accepted. */
+        queue?: string;
+        /** Map display name, matched case-insensitively. */
+        map?: string;
+        /**
+         * Positive integer result count; values above 10 are capped at 10.
+         * @format int32
+         * @min 1
+         * @max 2147483647
+         * @default 5
+         */
+        size?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MatchesV3ListResponse, SendError>({
+        path: `/valorant/v3/by-puuid/matches/${affinity}/${puuid}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetMatchesV4ByName
+     * @summary Get matches by name (v4)
+     * @request GET:/valorant/v4/matches/{affinity}/{platform}/{name}/{tag}
+     * @secure
+     * @response `200` `MatchesV4HistoryResponse` Match history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getMatchesV4ByName: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
+      name: string,
+      tag: string,
+      query?: {
+        /** Current catalog queue ID or legacy mode name; must resolve to the same queue when queue is also supplied. */
+        mode?: string;
+        /** Validated alias of mode; current catalog queue IDs and legacy mode names are accepted. */
+        queue?: string;
+        /** Map display name, matched case-insensitively. */
+        map?: string;
+        /**
+         * Positive integer result count; values above 10 are capped at 10.
+         * @format int32
+         * @min 1
+         * @max 2147483647
+         * @default 5
+         */
+        size?: number;
+        /**
+         * Zero-based offset; start plus capped size must fit a signed 32-bit integer.
+         * @format int32
+         * @min 0
+         * @max 2147483646
+         * @default 0
+         */
+        start?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MatchesV4HistoryResponse, SendError>({
+        path: `/valorant/v4/matches/${affinity}/${platform}/${name}/${tag}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetMatchesV4ById
+     * @summary Get matches by PUUID (v4)
+     * @request GET:/valorant/v4/by-puuid/matches/{affinity}/{platform}/{puuid}
+     * @secure
+     * @response `200` `MatchesV4HistoryResponse` Match history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getMatchesV4ById: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
+      puuid: string,
+      query?: {
+        /** Current catalog queue ID or legacy mode name; must resolve to the same queue when queue is also supplied. */
+        mode?: string;
+        /** Validated alias of mode; current catalog queue IDs and legacy mode names are accepted. */
+        queue?: string;
+        /** Map display name, matched case-insensitively. */
+        map?: string;
+        /**
+         * Positive integer result count; values above 10 are capped at 10.
+         * @format int32
+         * @min 1
+         * @max 2147483647
+         * @default 5
+         */
+        size?: number;
+        /**
+         * Zero-based offset; start plus capped size must fit a signed 32-bit integer.
+         * @format int32
+         * @min 0
+         * @max 2147483646
+         * @default 0
+         */
+        start?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MatchesV4HistoryResponse, SendError>({
+        path: `/valorant/v4/by-puuid/matches/${affinity}/${platform}/${puuid}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name MatchV2
+     * @summary Get match details (v2)
+     * @request GET:/valorant/v2/match/{match_id}
+     * @secure
+     * @response `200` `MatchesV2Response` Match details retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Match not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    matchV2: (matchId: string, params: RequestParams = {}) =>
+      this.http.request<MatchesV2Response, SendError>({
+        path: `/valorant/v2/match/${matchId}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name MatchV4
+     * @summary Get match details (v4)
+     * @request GET:/valorant/v4/match/{affinity}/{match_id}
+     * @secure
+     * @response `200` `MatchesV4Response` Match details retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Match not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    matchV4: (
+      affinity: ValorantAffinity,
+      matchId: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<MatchesV4Response, SendError>({
+        path: `/valorant/v4/match/${affinity}/${matchId}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name LeaderboardV1
+     * @summary Get leaderboard (v1)
+     * @request GET:/valorant/v1/leaderboard/{affinity}
+     * @secure
+     * @response `200` `LeaderboardV1Response` Leaderboard player array retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Leaderboard not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    leaderboardV1: (
+      affinity: ValorantAffinity,
+      query?: {
+        /** Short season ID, such as e9a1; omission selects the current season */
+        season?: string;
+        /** Player name to search for (optional) */
+        name?: string;
+        /** Player tag to search for (optional) */
+        tag?: string;
+        /**
+         * Player UUID to search for
+         * @format uuid
+         */
+        puuid?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<LeaderboardV1Response, SendError>({
+        path: `/valorant/v1/leaderboard/${affinity}`,
+        method: "GET",
+        query: query,
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3189,16 +4796,18 @@ export class Api<SecurityDataType extends unknown> {
      *
      * @tags valorant
      * @name LeaderboardV2
+     * @summary Get leaderboard (v2)
      * @request GET:/valorant/v2/leaderboard/{affinity}
-     * @response `200` `LeaderboardV2Response` Leaderboard retrieved successfully
+     * @secure
+     * @response `200` `ValorantLeaderboardV2Response` Unfiltered leaderboard metadata or a filtered status/data player array
      * @response `400` `SendError` Bad Request
      * @response `404` `SendError` Leaderboard not found
      * @response `500` `SendError` Internal Server Error
      */
     leaderboardV2: (
-      affinity: string,
+      affinity: ValorantAffinity,
       query?: {
-        /** Season ID (optional) */
+        /** Short season ID, such as e9a1; omission selects the current season */
         season?: string;
         /** Player name to search for (optional) */
         name?: string;
@@ -3209,170 +4818,11 @@ export class Api<SecurityDataType extends unknown> {
       },
       params: RequestParams = {},
     ) =>
-      this.http.request<LeaderboardV2Response, SendError>({
+      this.http.request<ValorantLeaderboardV2Response, SendError>({
         path: `/valorant/v2/leaderboard/${affinity}`,
         method: "GET",
         query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name MatchV2
-     * @request GET:/valorant/v2/match/{match_id}
-     * @response `200` `MatchesV2Response` Match details retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Match not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    matchV2: (matchId: string, params: RequestParams = {}) =>
-      this.http.request<MatchesV2Response, SendError>({
-        path: `/valorant/v2/match/${matchId}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name GetMmrHistoryV2ByName
-     * @request GET:/valorant/v2/mmr-history/{affinity}/{platform}/{name}/{tag}
-     * @response `200` `MMRHistoryV2Response` MMR history retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    getMmrHistoryV2ByName: (
-      affinity: string,
-      platform: string,
-      name: string,
-      tag: string,
-      params: RequestParams = {},
-    ) =>
-      this.http.request<MMRHistoryV2Response, SendError>({
-        path: `/valorant/v2/mmr-history/${affinity}/${platform}/${name}/${tag}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name GetMmrV2ByName
-     * @request GET:/valorant/v2/mmr/{affinity}/{name}/{tag}
-     * @response `200` `MMRV2Response` MMR data retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    getMmrV2ByName: (
-      affinity: string,
-      name: string,
-      tag: string,
-      params: RequestParams = {},
-    ) =>
-      this.http.request<MMRV2Response, SendError>({
-        path: `/valorant/v2/mmr/${affinity}/${name}/${tag}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name StoredMmrHistoryV2
-     * @request GET:/valorant/v2/stored-mmr-history/{affinity}/{platform}/{name}/{tag}
-     * @response `200` `StoredMMRV2Response` Stored MMR history retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    storedMmrHistoryV2: (
-      affinity: string,
-      platform: string,
-      name: string,
-      tag: string,
-      query?: {
-        /**
-         * Number of results (optional)
-         * @format int32
-         */
-        size?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<StoredMMRV2Response, SendError>({
-        path: `/valorant/v2/stored-mmr-history/${affinity}/${platform}/${name}/${tag}`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name GetMatchesV3ById
-     * @request GET:/valorant/v3/by-puuid/matches/{affinity}/{puuid}
-     * @response `200` `MatchesV3ListResponse` Match history retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    getMatchesV3ById: (
-      affinity: string,
-      puuid: string,
-      query?: {
-        /** Game mode filter (optional) */
-        mode?: string;
-        /** Map filter (optional) */
-        map?: string;
-        /**
-         * Number of results (optional)
-         * @format int32
-         */
-        size?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.http.request<MatchesV3ListResponse, SendError>({
-        path: `/valorant/v3/by-puuid/matches/${affinity}/${puuid}`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name GetMmrV3ById
-     * @request GET:/valorant/v3/by-puuid/mmr/{affinity}/{platform}/{puuid}
-     * @response `200` `MMRV3Response` MMR data retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    getMmrV3ById: (
-      affinity: string,
-      platform: string,
-      puuid: string,
-      params: RequestParams = {},
-    ) =>
-      this.http.request<MMRV3Response, SendError>({
-        path: `/valorant/v3/by-puuid/mmr/${affinity}/${platform}/${puuid}`,
-        method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3382,32 +4832,50 @@ export class Api<SecurityDataType extends unknown> {
      *
      * @tags valorant
      * @name LeaderboardV3
+     * @summary Get leaderboard (v3)
      * @request GET:/valorant/v3/leaderboard/{affinity}/{platform}
+     * @secure
      * @response `200` `LeaderboardV3Response` Leaderboard retrieved successfully
      * @response `400` `SendError` Bad Request
      * @response `404` `SendError` Leaderboard not found
      * @response `500` `SendError` Internal Server Error
      */
     leaderboardV3: (
-      affinity: string,
-      platform: string,
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
       query?: {
-        /** Season ID (optional) */
-        season?: string;
         /**
-         * Number of results per page (optional)
+         * Positive one-based page; supplying page requires size. Only ASCII decimal digits are accepted.
          * @format int32
-         */
-        size?: number;
-        /**
-         * Page number (optional)
-         * @format int32
+         * @min 1
+         * @max 2147483647
+         * @default 1
          */
         page?: number;
-        /** Player name to search for (optional) */
+        /**
+         * Positive integer result count; only ASCII decimal digits are accepted.
+         * @format int32
+         * @min 1
+         * @max 2147483647
+         * @default 1000
+         */
+        size?: number;
+        /** Short season ID, such as e9a1; mutually exclusive with season_id. Omit both for the current season. */
+        season_short?: string;
+        /**
+         * Season UUID; mutually exclusive with season_short.
+         * @format uuid
+         */
+        season_id?: string;
+        /** Player name to search for. */
         name?: string;
-        /** Player tag to search for (optional) */
+        /** Player tag to search for. */
         tag?: string;
+        /**
+         * Player UUID to search for.
+         * @format uuid
+         */
+        puuid?: string;
       },
       params: RequestParams = {},
     ) =>
@@ -3415,6 +4883,7 @@ export class Api<SecurityDataType extends unknown> {
         path: `/valorant/v3/leaderboard/${affinity}/${platform}`,
         method: "GET",
         query: query,
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3423,34 +4892,73 @@ export class Api<SecurityDataType extends unknown> {
      * No description
      *
      * @tags valorant
-     * @name GetMatchesV3ByName
-     * @request GET:/valorant/v3/matches/{affinity}/{name}/{tag}
-     * @response `200` `MatchesV3ListResponse` Match history retrieved successfully
+     * @name PremierSearch
+     * @summary Search Premier teams (v1)
+     * @request GET:/valorant/v1/premier/search
+     * @secure
+     * @response `200` `PremierSearchResponse` Premier team search results retrieved successfully
      * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
+     * @response `404` `SendError` No teams found
      * @response `500` `SendError` Internal Server Error
      */
-    getMatchesV3ByName: (
-      affinity: string,
-      name: string,
-      tag: string,
+    premierSearch: (
       query?: {
-        /** Game mode filter (optional) */
-        mode?: MatchMode;
-        /** Map filter (optional) */
-        map?: string;
+        /** Team name to search for (optional) */
+        name?: string;
+        /** Team tag to search for (optional) */
+        tag?: string;
         /**
-         * Number of results (optional)
+         * Team UUID to search for; cannot be combined with name or tag
+         * @format uuid
+         */
+        id?: string;
+        /** Premier season id (optional) */
+        season?: string;
+        /** Current upstream Premier conference key; case-insensitive; not a fixed enum */
+        conference?: string;
+        /**
+         * Division filter; integer from 1 through 21
          * @format int32
          */
-        size?: number;
+        division?: number;
       },
       params: RequestParams = {},
     ) =>
-      this.http.request<MatchesV3ListResponse, SendError>({
-        path: `/valorant/v3/matches/${affinity}/${name}/${tag}`,
+      this.http.request<PremierSearchResponse, SendError>({
+        path: `/valorant/v1/premier/search`,
         method: "GET",
         query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Conference and division filters are path segments on the registered routes /valorant/v1/premier/leaderboard/{affinity}/{conference} and /valorant/v1/premier/leaderboard/{affinity}/{conference}/{division}, not query parameters. Conference keys come from the current upstream catalog and are case-insensitive; division is an integer from 1 through 21. Use lowercase affinity for persisted team matching.
+     *
+     * @tags valorant
+     * @name PremierLeaderboard
+     * @summary Get Premier leaderboard (v1)
+     * @request GET:/valorant/v1/premier/leaderboard/{affinity}
+     * @secure
+     * @response `200` `PremierSearchResponse` Premier leaderboard retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Leaderboard not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    premierLeaderboard: (
+      affinity: ValorantAffinity,
+      query?: {
+        /** Premier season id (optional) */
+        season?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<PremierSearchResponse, SendError>({
+        path: `/valorant/v1/premier/leaderboard/${affinity}`,
+        method: "GET",
+        query: query,
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3459,23 +4967,171 @@ export class Api<SecurityDataType extends unknown> {
      * No description
      *
      * @tags valorant
-     * @name GetMmrV3ByName
-     * @request GET:/valorant/v3/mmr/{affinity}/{platform}/{name}/{tag}
-     * @response `200` `MMRV3Response` MMR data retrieved successfully
+     * @name PremierByName
+     * @summary Get Premier team by name (v1)
+     * @request GET:/valorant/v1/premier/{name}/{tag}
+     * @secure
+     * @response `200` `PremierTeamV1Response` Premier team data retrieved successfully
      * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Account not found
+     * @response `404` `SendError` Team not found
+     * @response `409` `SendError` Multiple teams match this name and tag
      * @response `500` `SendError` Internal Server Error
      */
-    getMmrV3ByName: (
-      affinity: string,
-      platform: string,
+    premierByName: (
+      name: string,
+      tag: string,
+      query?: {
+        /** Premier season id (optional) */
+        season?: string;
+        /** Region/affinity for fallback resolution; validation is case-insensitive, but use lowercase for persisted team matching */
+        affinity?: ValorantAffinity;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<PremierTeamV1Response, SendError>({
+        path: `/valorant/v1/premier/${name}/${tag}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name PremierById
+     * @summary Get Premier team by ID (v1)
+     * @request GET:/valorant/v1/premier/{id}
+     * @secure
+     * @response `200` `PremierTeamV1Response` Premier team data retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Team not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    premierById: (
+      id: string,
+      query?: {
+        /** Premier season id (optional) */
+        season?: string;
+        /** Region/affinity for fallback resolution; validation is case-insensitive, but use lowercase for persisted team matching */
+        affinity?: ValorantAffinity;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<PremierTeamV1Response, SendError>({
+        path: `/valorant/v1/premier/${id}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Fetches directly from Riot without caching. Includes the current season and season summaries, member roles and join dates. Season names are resolved from cached metadata and are null when unavailable. The seasons list may also include the current season and is sorted by ID, not chronologically. Dates are UTC RFC 3339. Leaderboard ranks and match history are not included.
+     *
+     * @tags valorant
+     * @name PremierByIdV2
+     * @summary Get live Premier team by ID (v2)
+     * @request GET:/valorant/v2/premier/teams/{affinity}/{id}
+     * @secure
+     * @response `200` `PremierTeamV2Response` Premier team retrieved successfully
+     * @response `400` `SendError` Invalid region or UUID
+     * @response `404` `SendError` Team not found
+     * @response `500` `SendError` Failed to fetch or parse Riot data
+     */
+    premierByIdV2: (
+      affinity: ValorantAffinity,
+      id: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<PremierTeamV2Response, SendError>({
+        path: `/valorant/v2/premier/teams/${affinity}/${id}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Resolves distinct candidate team IDs from the existing team index, then verifies their current name, tag and affinity against Riot without roster caching. Teams absent from the index cannot be discovered by name. At most 25 candidates are checked, with at most four concurrent roster fetches and a ten-second deadline covering index lookup and Riot verification. More than 25 candidates, an expired deadline or a non-404 upstream failure returns 500 rather than a partial result. Stale Riot 404 candidates are skipped. A unique result or 404 requires complete candidate exhaustion; two verified live matches return 409. Returns the same response as team lookup by ID; the seasons list may include the current season.
+     *
+     * @tags valorant
+     * @name PremierByNameV2
+     * @summary Get live Premier team by team name (v2)
+     * @request GET:/valorant/v2/premier/teams/{affinity}/{name}/{tag}
+     * @secure
+     * @response `200` `PremierTeamV2Response` Premier team retrieved successfully
+     * @response `400` `SendError` Invalid region or empty name/tag
+     * @response `404` `SendError` No matching team found
+     * @response `409` `SendError` Multiple teams match; use team ID lookup
+     * @response `500` `SendError` Failed to resolve the team or fetch Riot data
+     */
+    premierByNameV2: (
+      affinity: ValorantAffinity,
       name: string,
       tag: string,
       params: RequestParams = {},
     ) =>
-      this.http.request<MMRV3Response, SendError>({
-        path: `/valorant/v3/mmr/${affinity}/${platform}/${name}/${tag}`,
+      this.http.request<PremierTeamV2Response, SendError>({
+        path: `/valorant/v2/premier/teams/${affinity}/${name}/${tag}`,
         method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Fetches the player's current roster directly from Riot without caching, using the same response as team lookup v2. Includes the current season, season summaries and member roles. The seasons list may also include the current season and is sorted by ID, not chronologically. Dates are UTC RFC 3339. A player without a roster returns 404.
+     *
+     * @tags valorant
+     * @name PremierByPuuid
+     * @summary Get live Premier team by player PUUID (v2)
+     * @request GET:/valorant/v2/premier/players/{affinity}/{puuid}
+     * @secure
+     * @response `200` `PremierTeamV2Response` Player's Premier team retrieved successfully
+     * @response `400` `SendError` Invalid region or UUID
+     * @response `404` `SendError` Player has no Premier team
+     * @response `500` `SendError` Failed to fetch or parse Riot data
+     */
+    premierByPuuid: (
+      affinity: ValorantAffinity,
+      puuid: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<PremierTeamV2Response, SendError>({
+        path: `/valorant/v2/premier/players/${affinity}/${puuid}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Resolves the player's Riot ID to a PUUID using a live alias lookup, then fetches their current Premier roster without caching. Returns the same response as team lookup by ID.
+     *
+     * @tags valorant
+     * @name PremierByPlayerName
+     * @summary Get live Premier team by player Riot ID (v2)
+     * @request GET:/valorant/v2/premier/players/{affinity}/{name}/{tag}
+     * @secure
+     * @response `200` `PremierTeamV2Response` Player's Premier team retrieved successfully
+     * @response `400` `SendError` Invalid region or empty name/tag
+     * @response `404` `SendError` Player not found or has no Premier team
+     * @response `500` `SendError` Failed to resolve the player or fetch Riot data
+     */
+    premierByPlayerName: (
+      affinity: ValorantAffinity,
+      name: string,
+      tag: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<PremierTeamV2Response, SendError>({
+        path: `/valorant/v2/premier/players/${affinity}/${name}/${tag}`,
+        method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3484,39 +5140,405 @@ export class Api<SecurityDataType extends unknown> {
      * No description
      *
      * @tags valorant
-     * @name GetMatchesV4ById
-     * @request GET:/valorant/v4/by-puuid/matches/{affinity}/{platform}/{puuid}
-     * @response `200` `MatchesV4HistoryResponse` Match history retrieved successfully
+     * @name PremierByNameHistory
+     * @summary Get Premier team history by name (v1)
+     * @request GET:/valorant/v1/premier/{name}/{tag}/history
+     * @secure
+     * @response `200` `PremierTeamHistoryV1Response` Premier team history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Team not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    premierByNameHistory: (
+      name: string,
+      tag: string,
+      query?: {
+        /** Premier season id (optional) */
+        season?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<PremierTeamHistoryV1Response, SendError>({
+        path: `/valorant/v1/premier/${name}/${tag}/history`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name PremierByIdHistory
+     * @summary Get Premier team history by ID (v1)
+     * @request GET:/valorant/v1/premier/{id}/history
+     * @secure
+     * @response `200` `PremierTeamHistoryV1Response` Premier team history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Team not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    premierByIdHistory: (
+      id: string,
+      query?: {
+        /** Premier season id (optional) */
+        season?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<PremierTeamHistoryV1Response, SendError>({
+        path: `/valorant/v1/premier/${id}/history`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name EsportsSchedulesV1
+     * @summary Get esports schedule (v1)
+     * @request GET:/valorant/v1/esports/schedule
+     * @secure
+     * @response `200` `EsportsV1Response` Esports schedule retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Schedule not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    esportsSchedulesV1: (
+      query?: {
+        region?: string | null;
+        league?: string | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<EsportsV1Response, SendError>({
+        path: `/valorant/v1/esports/schedule`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name EsportsEventsV2
+     * @summary Get VLR esports events (v2)
+     * @request GET:/valorant/v2/esports/vlr/events
+     * @secure
+     * @response `200` `EsportsV2EventsResponse` Esports events retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `500` `SendError` Internal Server Error
+     */
+    esportsEventsV2: (
+      query?: {
+        /** VLR esports region filter. Values are case-sensitive; omission selects all regions. */
+        region?: EsportsV2Region;
+        /** @default "upcoming" */
+        type?: EsportsV2EventType;
+        /**
+         * @format int32
+         * @min 0
+         * @default 1
+         */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<EsportsV2EventsResponse, SendError>({
+        path: `/valorant/v2/esports/vlr/events`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name EsportsEventV2
+     * @summary Get VLR event matches (v2)
+     * @request GET:/valorant/v2/esports/vlr/events/{event_id}/matches
+     * @secure
+     * @response `200` `EsportsV2EventResponse` Esports event matches retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `500` `SendError` Internal Server Error
+     */
+    esportsEventV2: (eventId: number, params: RequestParams = {}) =>
+      this.http.request<EsportsV2EventResponse, SendError>({
+        path: `/valorant/v2/esports/vlr/events/${eventId}/matches`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name EsportsMatchV2
+     * @summary Get VLR match details (v2)
+     * @request GET:/valorant/v2/esports/vlr/matches/{match_id}
+     * @secure
+     * @response `200` `EsportsV2MatchesResponse` Esports match details retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `500` `SendError` Internal Server Error
+     */
+    esportsMatchV2: (matchId: number, params: RequestParams = {}) =>
+      this.http.request<EsportsV2MatchesResponse, SendError>({
+        path: `/valorant/v2/esports/vlr/matches/${matchId}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name EsportsTeamV2
+     * @summary Get VLR team (v2)
+     * @request GET:/valorant/v2/esports/vlr/teams/{team_id}
+     * @secure
+     * @response `200` `EsportsV2TeamResponse` Esports team profile retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `500` `SendError` Internal Server Error
+     */
+    esportsTeamV2: (teamId: number, params: RequestParams = {}) =>
+      this.http.request<EsportsV2TeamResponse, SendError>({
+        path: `/valorant/v2/esports/vlr/teams/${teamId}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name EsportsTeamMatchesV2
+     * @summary Get VLR team matches (v2)
+     * @request GET:/valorant/v2/esports/vlr/teams/{team_id}/matches
+     * @secure
+     * @response `200` `EsportsV2TeamMatchListResponse` Esports team matches retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `500` `SendError` Internal Server Error
+     */
+    esportsTeamMatchesV2: (
+      teamId: number,
+      query?: {
+        /**
+         * @format int32
+         * @min 0
+         * @default 1
+         */
+        page?: number | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<EsportsV2TeamMatchListResponse, SendError>({
+        path: `/valorant/v2/esports/vlr/teams/${teamId}/matches`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name EsportsTeamTransactionsV2
+     * @summary Get VLR team transactions (v2)
+     * @request GET:/valorant/v2/esports/vlr/teams/{team_id}/transactions
+     * @secure
+     * @response `200` `EsportsV2TeamTransactionsResponse` Esports team transactions retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `500` `SendError` Internal Server Error
+     */
+    esportsTeamTransactionsV2: (teamId: number, params: RequestParams = {}) =>
+      this.http.request<EsportsV2TeamTransactionsResponse, SendError>({
+        path: `/valorant/v2/esports/vlr/teams/${teamId}/transactions`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name EsportsPlayerV2
+     * @summary Get VLR player (v2)
+     * @request GET:/valorant/v2/esports/vlr/players/{player_id}
+     * @secure
+     * @response `200` `EsportsV2PlayerResponse` Esports player profile retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `500` `SendError` Internal Server Error
+     */
+    esportsPlayerV2: (
+      player: number,
+      playerId: string,
+      query?: {
+        /** @default "90d" */
+        timespan?: EsportsV2PlayerTimespan;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<EsportsV2PlayerResponse, SendError>({
+        path: `/valorant/v2/esports/vlr/players/${playerId}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name EsportsPlayerMatchesV2
+     * @summary Get VLR player matches (v2)
+     * @request GET:/valorant/v2/esports/vlr/players/{player}/matches
+     * @secure
+     * @response `200` `EsportsV2PlayerMatchesResponse` Esports player matches retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `500` `SendError` Internal Server Error
+     */
+    esportsPlayerMatchesV2: (
+      player: number,
+      query?: {
+        /**
+         * @format int32
+         * @min 0
+         * @default 1
+         */
+        page?: number | null;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<EsportsV2PlayerMatchesResponse, SendError>({
+        path: `/valorant/v2/esports/vlr/players/${player}/matches`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name StoredMatches
+     * @summary Get stored matches by name (v1)
+     * @request GET:/valorant/v1/stored-matches/{affinity}/{name}/{tag}
+     * @secure
+     * @response `200` `StoredMatchesResponse` Stored match history retrieved successfully
      * @response `400` `SendError` Bad Request
      * @response `404` `SendError` Account not found
      * @response `500` `SendError` Internal Server Error
      */
-    getMatchesV4ById: (
-      affinity: string,
-      platform: string,
+    storedMatches: (
+      affinity: ValorantAffinity,
+      name: string,
+      tag: string,
+      query?: {
+        /** Current catalog queue ID or legacy mode name; must resolve to the same queue when queue is also supplied. */
+        mode?: string;
+        /** Validated alias of mode; current catalog queue IDs and legacy mode names are accepted. */
+        queue?: string;
+        /** Map display name, matched case-insensitively. */
+        map?: string;
+        /**
+         * Positive integer result count. Omit for unlimited results.
+         * @format int32
+         * @min 1
+         * @max 2147483647
+         */
+        size?: number;
+        /**
+         * One-based page. Supplying page requires size.
+         * @format int32
+         * @min 1
+         * @max 2147483647
+         * @default 1
+         */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<StoredMatchesResponse, SendError>({
+        path: `/valorant/v1/stored-matches/${affinity}/${name}/${tag}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name StoredMatchesById
+     * @summary Get stored matches by PUUID (v1)
+     * @request GET:/valorant/v1/by-puuid/stored-matches/{affinity}/{puuid}
+     * @secure
+     * @response `200` `StoredMatchesResponse` Stored match history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    storedMatchesById: (
+      affinity: ValorantAffinity,
       puuid: string,
       query?: {
-        /** Game mode filter (optional) */
+        /** Current catalog queue ID or legacy mode name; must resolve to the same queue when queue is also supplied. */
         mode?: string;
-        /** Map filter (optional) */
+        /** Validated alias of mode; current catalog queue IDs and legacy mode names are accepted. */
+        queue?: string;
+        /** Map display name, matched case-insensitively. */
         map?: string;
         /**
-         * Number of results (optional)
+         * Positive integer result count. Omit for unlimited results.
          * @format int32
+         * @min 1
+         * @max 2147483647
          */
         size?: number;
         /**
-         * Start index for pagination (optional)
+         * One-based page. Supplying page requires size.
          * @format int32
+         * @min 1
+         * @max 2147483647
+         * @default 1
          */
-        start?: number;
+        page?: number;
       },
       params: RequestParams = {},
     ) =>
-      this.http.request<MatchesV4HistoryResponse, SendError>({
-        path: `/valorant/v4/by-puuid/matches/${affinity}/${platform}/${puuid}`,
+      this.http.request<StoredMatchesResponse, SendError>({
+        path: `/valorant/v1/by-puuid/stored-matches/${affinity}/${puuid}`,
         method: "GET",
         query: query,
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3525,59 +5547,210 @@ export class Api<SecurityDataType extends unknown> {
      * No description
      *
      * @tags valorant
-     * @name MatchV4
-     * @request GET:/valorant/v4/match/{affinity}/{match_id}
-     * @response `200` `MatchesV4Response` Match details retrieved successfully
-     * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Match not found
-     * @response `500` `SendError` Internal Server Error
-     */
-    matchV4: (affinity: string, matchId: string, params: RequestParams = {}) =>
-      this.http.request<MatchesV4Response, SendError>({
-        path: `/valorant/v4/match/${affinity}/${matchId}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @tags valorant
-     * @name GetMatchesV4ByName
-     * @request GET:/valorant/v4/matches/{affinity}/{platform}/{name}/{tag}
-     * @response `200` `MatchesV4HistoryResponse` Match history retrieved successfully
+     * @name StoredMmrHistory
+     * @summary Get stored MMR history by name (v1)
+     * @request GET:/valorant/v1/stored-mmr-history/{affinity}/{name}/{tag}
+     * @secure
+     * @response `200` `StoredMMRResponse` Stored MMR history retrieved successfully
      * @response `400` `SendError` Bad Request
      * @response `404` `SendError` Account not found
      * @response `500` `SendError` Internal Server Error
      */
-    getMatchesV4ByName: (
-      affinity: string,
-      platform: string,
+    storedMmrHistory: (
+      affinity: ValorantAffinity,
       name: string,
       tag: string,
       query?: {
-        /** Game mode filter (optional) */
-        mode?: string;
-        /** Map filter (optional) */
-        map?: string;
         /**
-         * Number of results (optional)
+         * Positive integer result count. Omit for unlimited results.
          * @format int32
+         * @min 1
+         * @max 2147483647
          */
         size?: number;
         /**
-         * Start index for pagination (optional)
+         * One-based page. Supplying page requires size.
          * @format int32
+         * @min 1
+         * @max 2147483647
+         * @default 1
          */
-        start?: number;
+        page?: number;
       },
       params: RequestParams = {},
     ) =>
-      this.http.request<MatchesV4HistoryResponse, SendError>({
-        path: `/valorant/v4/matches/${affinity}/${platform}/${name}/${tag}`,
+      this.http.request<StoredMMRResponse, SendError>({
+        path: `/valorant/v1/stored-mmr-history/${affinity}/${name}/${tag}`,
         method: "GET",
         query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name StoredMmrHistoryById
+     * @summary Get stored MMR history by PUUID (v1)
+     * @request GET:/valorant/v1/by-puuid/stored-mmr-history/{affinity}/{puuid}
+     * @secure
+     * @response `200` `StoredMMRResponse` Stored MMR history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    storedMmrHistoryById: (
+      affinity: ValorantAffinity,
+      puuid: string,
+      query?: {
+        /**
+         * Positive integer result count. Omit for unlimited results.
+         * @format int32
+         * @min 1
+         * @max 2147483647
+         */
+        size?: number;
+        /**
+         * One-based page. Supplying page requires size.
+         * @format int32
+         * @min 1
+         * @max 2147483647
+         * @default 1
+         */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<StoredMMRResponse, SendError>({
+        path: `/valorant/v1/by-puuid/stored-mmr-history/${affinity}/${puuid}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name StoredMmrHistoryV2
+     * @summary Get stored MMR history by name (v2)
+     * @request GET:/valorant/v2/stored-mmr-history/{affinity}/{platform}/{name}/{tag}
+     * @secure
+     * @response `200` `StoredMMRV2Response` Stored MMR history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    storedMmrHistoryV2: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
+      name: string,
+      tag: string,
+      query?: {
+        /**
+         * Positive integer result count. Omit for unlimited results.
+         * @format int32
+         * @min 1
+         * @max 2147483647
+         */
+        size?: number;
+        /**
+         * One-based page. Supplying page requires size.
+         * @format int32
+         * @min 1
+         * @max 2147483647
+         * @default 1
+         */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<StoredMMRV2Response, SendError>({
+        path: `/valorant/v2/stored-mmr-history/${affinity}/${platform}/${name}/${tag}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name StoredMmrHistoryV2ById
+     * @summary Get stored MMR history by PUUID (v2)
+     * @request GET:/valorant/v2/by-puuid/stored-mmr-history/{affinity}/{platform}/{puuid}
+     * @secure
+     * @response `200` `StoredMMRV2Response` Stored MMR history retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Account not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    storedMmrHistoryV2ById: (
+      affinity: ValorantAffinity,
+      platform: ValorantPlatform,
+      puuid: string,
+      query?: {
+        /**
+         * Positive integer result count. Omit for unlimited results.
+         * @format int32
+         * @min 1
+         * @max 2147483647
+         */
+        size?: number;
+        /**
+         * One-based page. Supplying page requires size.
+         * @format int32
+         * @min 1
+         * @max 2147483647
+         * @default 1
+         */
+        page?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<StoredMMRV2Response, SendError>({
+        path: `/valorant/v2/by-puuid/stored-mmr-history/${affinity}/${platform}/${puuid}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name GetContentV1
+     * @summary Get content (v1)
+     * @request GET:/valorant/v1/content
+     * @secure
+     * @response `200` `ContentV1Response` Content retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Content not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    getContentV1: (
+      query?: {
+        /**
+         * Content locale; case-insensitive. Omission selects en-US.
+         * @default "en-US"
+         */
+        locale?: ValorantContentLocale;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<ContentV1Response, SendError>({
+        path: `/valorant/v1/content`,
+        method: "GET",
+        query: query,
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3587,16 +5760,93 @@ export class Api<SecurityDataType extends unknown> {
      *
      * @tags valorant
      * @name StoreFeatured
+     * @summary Get featured store items
      * @request GET:/valorant/{version}/store-featured
-     * @response `200` `StoreFeaturedV1` Store featured items retrieved successfully
+     * @secure
+     * @response `200` `ValorantStoreFeaturedResponse` Featured store envelope selected by version
      * @response `400` `SendError` Bad Request
      * @response `404` `SendError` Store data not found
      * @response `500` `SendError` Internal Server Error
      */
-    storeFeatured: (version: string, params: RequestParams = {}) =>
-      this.http.request<StoreFeaturedV1, SendError>({
+    storeFeatured: (
+      version: ValorantStoreVersion,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<ValorantStoreFeaturedResponse, SendError>({
         path: `/valorant/${version}/store-featured`,
         method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Removed by Riot. This endpoint unconditionally returns 404 with RiotImplementationRemoved.
+     *
+     * @tags valorant
+     * @name StoreOffers
+     * @summary Get store offers
+     * @request GET:/valorant/{version}/store-offers
+     * @secure
+     * @response `404` `SendError` Riot implementation removed
+     */
+    storeOffers: (version: ValorantStoreVersion, params: RequestParams = {}) =>
+      this.http.request<any, SendError>({
+        path: `/valorant/${version}/store-offers`,
+        method: "GET",
+        secure: true,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name Crosshair
+     * @summary Generate crosshair image (v1)
+     * @request GET:/valorant/v1/crosshair/generate
+     * @secure
+     * @response `200` `void` Crosshair image generated successfully
+     * @response `400` `SendError` Bad Request
+     * @response `401` `SendError` Upstream unauthorized
+     * @response `403` `SendError` Upstream forbidden
+     * @response `404` `SendError` Upstream crosshair not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    crosshair: (
+      query: {
+        /** Required crosshair code */
+        id: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<void, SendError>({
+        path: `/valorant/v1/crosshair/generate`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "blob",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name Status
+     * @summary Get status (v1)
+     * @request GET:/valorant/v1/status/{affinity}
+     * @secure
+     * @response `200` `StatusV1` Status retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Region not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    status: (affinity: ValorantAffinity, params: RequestParams = {}) =>
+      this.http.request<StatusV1, SendError>({
+        path: `/valorant/v1/status/${affinity}`,
+        method: "GET",
+        secure: true,
         format: "json",
         ...params,
       }),
@@ -3605,17 +5855,299 @@ export class Api<SecurityDataType extends unknown> {
      * No description
      *
      * @tags valorant
-     * @name StoreOffers
-     * @request GET:/valorant/{version}/store-offers
-     * @response `200` `StoreOffersV1Response` Store offers retrieved successfully
+     * @name QueueStatus
+     * @summary Get queue status (v1)
+     * @request GET:/valorant/v1/queue-status/{affinity}
+     * @secure
+     * @response `200` `QueueStatusV1` Queue status retrieved successfully
      * @response `400` `SendError` Bad Request
-     * @response `404` `SendError` Store data not found
+     * @response `404` `SendError` Region not found
      * @response `500` `SendError` Internal Server Error
      */
-    storeOffers: (version: string, params: RequestParams = {}) =>
-      this.http.request<StoreOffersV1Response, SendError>({
-        path: `/valorant/${version}/store-offers`,
+    queueStatus: (affinity: ValorantAffinity, params: RequestParams = {}) =>
+      this.http.request<QueueStatusV1, SendError>({
+        path: `/valorant/v1/queue-status/${affinity}`,
         method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name Version
+     * @summary Get game version (v1)
+     * @request GET:/valorant/v1/version/{affinity}
+     * @secure
+     * @response `200` `VersionV1Response` Version data retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Region not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    version: (affinity: ValorantAffinity, params: RequestParams = {}) =>
+      this.http.request<VersionV1Response, SendError>({
+        path: `/valorant/v1/version/${affinity}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags valorant
+     * @name Website
+     * @summary Get website content (v1)
+     * @request GET:/valorant/v1/website/{country_code}
+     * @secure
+     * @response `200` `WebsiteV1Response` Website content retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Content not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    website: (
+      countryCode: ValorantWebsiteLocale,
+      query?: {
+        /** Category filter; case-sensitive */
+        category?: ValorantWebsiteCategory;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<WebsiteV1Response, SendError>({
+        path: `/valorant/v1/website/${countryCode}`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Looks up the entry by database ID only. The country_code path segment is ignored, is not validated, and does not select the entry locale.
+     *
+     * @tags valorant
+     * @name WebsiteById
+     * @summary Get website entry by ID (v1)
+     * @request GET:/valorant/v1/website/{country_code}/{db_id}
+     * @secure
+     * @response `200` `WebsiteByIdV1Response` Website entry retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Content not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    websiteById: (
+      dbId: string,
+      countryCode: string,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<WebsiteByIdV1Response, SendError>({
+        path: `/valorant/v1/website/${countryCode}/${dbId}`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Matchdetails accepts one or multiple match UUIDs and returns an object for one result or an array for multiple results. Individual match lookup failures are embedded in the successful data envelope. Other resource types use a player UUID, use only the first array entry, and forward queries unchanged. Empty value arrays are invalid.
+     *
+     * @tags valorant
+     * @name Raw
+     * @summary Get raw Riot API data (v1)
+     * @request POST:/valorant/v1/raw
+     * @secure
+     * @response `200` `RawV1Response` Raw Riot API data retrieved successfully
+     * @response `400` `SendError` Bad Request
+     * @response `404` `SendError` Resource not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    raw: (data: RawV1Payload, params: RequestParams = {}) =>
+      this.http.request<RawV1Response, SendError>({
+        path: `/valorant/v1/raw`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+  };
+  public = {
+    /**
+     * No description
+     *
+     * @tags premium
+     * @name GetWebhookSettings
+     * @summary Get premium webhook settings
+     * @request GET:/public/v1/premium/webhook
+     * @secure
+     * @response `200` `PremiumWebhookGetResponse` Returns settings and plan as objects or null, plus enriched tracked users. IDs and dates retain BSON Extended JSON format. User display_name and display_tag are null when account enrichment is unavailable.
+     * @response `401` `SendError` Unauthorized
+     * @response `500` `SendError` Internal Server Error
+     */
+    getWebhookSettings: (params: RequestParams = {}) =>
+      this.http.request<PremiumWebhookGetResponse, SendError>({
+        path: `/public/v1/premium/webhook`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags premium
+     * @name AddWebhookUser
+     * @summary Add premium webhook user
+     * @request POST:/public/v1/premium/webhook/users
+     * @secure
+     * @response `201` `PremiumWebhookUserMutationResponse` Tracked user added successfully
+     * @response `400` `SendError` Bad Request
+     * @response `401` `SendError` Unauthorized
+     * @response `403` `SendError` Premium plan required
+     * @response `500` `SendError` Internal Server Error
+     */
+    addWebhookUser: (
+      data: PremiumWebhookUserAddRequest,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<PremiumWebhookUserMutationResponse, SendError>({
+        path: `/public/v1/premium/webhook/users`,
+        method: "POST",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags premium
+     * @name UpdateWebhookUser
+     * @summary Update premium webhook user
+     * @request PUT:/public/v1/premium/webhook/users/{id}
+     * @secure
+     * @response `200` `PremiumWebhookUpdateResponse` Tracked user updated successfully
+     * @response `400` `SendError` Bad Request
+     * @response `401` `SendError` Unauthorized
+     * @response `404` `SendError` Tracked user not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    updateWebhookUser: (
+      id: string,
+      data: PremiumWebhookUserUpdateRequest,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<PremiumWebhookUpdateResponse, SendError>({
+        path: `/public/v1/premium/webhook/users/${id}`,
+        method: "PUT",
+        body: data,
+        secure: true,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags premium
+     * @name DeleteWebhookUser
+     * @summary Delete premium webhook user
+     * @request DELETE:/public/v1/premium/webhook/users/{id}
+     * @secure
+     * @response `200` `PremiumWebhookDeleteResponse` Tracked user removed successfully
+     * @response `400` `SendError` Bad Request
+     * @response `401` `SendError` Unauthorized
+     * @response `404` `SendError` Tracked user not found
+     * @response `500` `SendError` Internal Server Error
+     */
+    deleteWebhookUser: (id: string, params: RequestParams = {}) =>
+      this.http.request<PremiumWebhookDeleteResponse, SendError>({
+        path: `/public/v1/premium/webhook/users/${id}`,
+        method: "DELETE",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags premium
+     * @name ListWebhookDeliveries
+     * @summary List premium webhook deliveries
+     * @request GET:/public/v1/premium/webhook/deliveries
+     * @secure
+     * @response `200` `object` Recent delivery attempts with status, error, delivery_id (matches the X-HenrikDev-Delivery header and payload id) and attempt number.
+     * @response `401` `SendError` Unauthorized
+     * @response `500` `SendError` Internal Server Error
+     */
+    listWebhookDeliveries: (
+      query?: {
+        /**
+         * Number of deliveries to return, newest first. Default 50, maximum 200.
+         * @format int32
+         * @min 0
+         */
+        limit?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.http.request<object, SendError>({
+        path: `/public/v1/premium/webhook/deliveries`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Resets the tracked user's polling state so the latest match is delivered again on the next poll. Only the most recent match is sent.
+     *
+     * @tags premium
+     * @name RedeliverWebhookUser
+     * @summary Redeliver the latest match for a tracked user
+     * @request POST:/public/v1/premium/webhook/users/{id}/redeliver
+     * @secure
+     * @response `200` `object` Redelivery scheduled
+     * @response `400` `SendError` Bad Request
+     * @response `401` `SendError` Unauthorized
+     * @response `404` `SendError` Tracked user not found
+     */
+    redeliverWebhookUser: (id: string, params: RequestParams = {}) =>
+      this.http.request<object, SendError>({
+        path: `/public/v1/premium/webhook/users/${id}/redeliver`,
+        method: "POST",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Sends a signed sample payload with event TEST synchronously and returns the endpoint's HTTP status. Does not require the webhook to be enabled and is not written to the delivery log.
+     *
+     * @tags premium
+     * @name TestWebhook
+     * @summary Send a test event to the configured webhook URL
+     * @request POST:/public/v1/premium/webhook/test
+     * @secure
+     * @response `200` `object` Result of the test request: success, HTTP status (0 if no response) and error text
+     * @response `401` `SendError` Unauthorized
+     * @response `404` `SendError` No webhook configured
+     */
+    testWebhook: (params: RequestParams = {}) =>
+      this.http.request<object, SendError>({
+        path: `/public/v1/premium/webhook/test`,
+        method: "POST",
+        secure: true,
         format: "json",
         ...params,
       }),

@@ -1,4 +1,4 @@
-import router from '@/router'
+import { useRouter } from '#imports'
 import { defineStore } from 'pinia'
 import { type Ref, ref } from 'vue'
 
@@ -10,6 +10,7 @@ interface AuthState {
 }
 
 export const useAuthStore = defineStore('authStore', (): AuthState => {
+  const router = useRouter()
   const token: string | null =
     document.cookie
       .split('; ')

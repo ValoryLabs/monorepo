@@ -93,9 +93,9 @@ onMounted(() => {
     :seasonWinRate="seasonWinrate"
     :riot-id="`${AccountInformation.name}#${AccountInformation.tag}`"
     :level="AccountInformation.account_level"
-    :peakId="MMRInformation.peak.tier.id"
-    :peakName="MMRInformation.peak.tier.name"
-    :peakRR="MMRInformation.peak.rr"
+    :peakId="MMRInformation.peak!.tier.id"
+    :peakName="MMRInformation.peak!.tier.name"
+    :peakRR="MMRInformation.peak!.rr"
     :leaderboard-place="MMRInformation.leaderboard_placement"
   />
 </template>

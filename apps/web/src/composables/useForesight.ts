@@ -1,10 +1,20 @@
 import { ForesightManager } from 'js.foresight'
+import type {
+  ForesightElement,
+  ForesightRegisterOptions,
+  ForesightRegisterResult,
+} from 'js.foresight'
 import { onUnmounted, ref } from 'vue'
 
-export function useForesight() {
-  const registeredElements = ref(new Set())
+interface RegisteredElement {
+  element: ForesightElement
+  registration: ForesightRegisterResult
+}
 
-  const register = ({ element, callback, ...options }) => {
+export function useForesight() {
+  const registeredElements = ref(new Set<RegisteredElement>())
+
+  const register = ({ element, callback, ...options }: ForesightRegisterOptions) => {
     if (!element) return
 
     const registration = ForesightManager.instance.register({
@@ -18,7 +28,7 @@ export function useForesight() {
     return registration
   }
 
-  const unregister = (element) => {
+  const unregister = (element: ForesightElement) => {
     for (const item of registeredElements.value) {
       if (item.element === element) {
         ForesightManager.instance.unregister(element)

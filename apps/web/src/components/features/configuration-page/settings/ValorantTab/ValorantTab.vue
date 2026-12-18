@@ -1,15 +1,11 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
 import { Preview, Profile } from '.'
-
-const props = defineProps<{
-  class?: HTMLAttributes['class']
-}>()
 </script>
 
 <template>
-  <div class="flex flex-col gap-6" :class="props.class">
+  <div class="scrollbar-thin overflow-y-auto overscroll-contain p-4 sm:p-6">
     <Profile />
+    <hr class="my-5 border-white/8 sm:my-6" />
     <Preview />
   </div>
 </template>

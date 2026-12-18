@@ -26,13 +26,16 @@ const props = withDefaults(
   },
 )
 
-watch(l, (v) => {
-  if (v && !authStore.isAuthenticated) {
-    router.push({ name: 'signin' })
-  } else if (v && authStore.isAuthenticated) {
-    router.push({ name: 'configurator-home' })
-  }
-})
+watch(
+  () => l?.value,
+  (v) => {
+    if (v && !authStore.isAuthenticated) {
+      router.push({ name: 'signin' })
+    } else if (v && authStore.isAuthenticated) {
+      router.push({ name: 'configurator-home' })
+    }
+  },
+)
 </script>
 
 <template>

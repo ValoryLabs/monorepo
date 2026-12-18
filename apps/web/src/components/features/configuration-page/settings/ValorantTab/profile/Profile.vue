@@ -1,15 +1,12 @@
 <script setup lang="ts">
-import { Riot } from '@/components/shared/icons'
-import { InputWithIcon } from '@/components/ui'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { openLink } from '@/lib/utils.ts'
 import { UserValidator } from '@/services/auth/user.validator.ts'
 import { getRandomPlayerName } from '@/services/leaderboard.ts'
 import { getAccountInformation, getMMRInformation } from '@/services/playerInformation.ts'
 import { useSettingsStore, useValorantStore } from '@/stores'
-import { CircleHelp, Dices, KeyRound, Search } from 'lucide-vue-next'
+import { CircleHelp, Dices, Search } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -44,6 +41,7 @@ async function validateData() {
 }
 
 const search = () => {
+  if (loading.value) return
   toast.promise(validateData(), {
     loading: t('toasts.dataVerifying.loading'),
     success: t('toasts.dataVerifying.success'),
@@ -63,68 +61,44 @@ const getRandomPlayer = async () => {
 <template>
   <ProfileRoot>
     <ProfileHeader />
-    <div class="flex w-full flex-col gap-4">
-      <ProfileSection>
-        <Label for="riotID" class="text-sm">Riot ID</Label>
-        <div class="inline-flex items-center gap-2">
-          <InputWithIcon
-            :disabled="apiKey.length === 10"
-            id="riotID"
-            v-model="riotID"
-            placeholder="nickname#tag"
-          >
-            <Riot :size="16" />
-          </InputWithIcon>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger>
-                <Button size="icon" @click="getRandomPlayer()" :disabled="!configuratorActive">
-                  <Dices class="size-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{{ t('components.tooltips.randomRiotId') }}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-      </ProfileSection>
-      <ProfileSection>
-        <Label for="apiKey" class="text-sm">Henrik's API</Label>
-        <div class="inline-flex items-center gap-2">
-          <InputWithIcon
-            id="apiKey"
-            v-model="apiKey"
-            type="password"
-            placeholder="Henrik's DEV API Key"
-          >
-            <KeyRound class="size-4" />
-          </InputWithIcon>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger>
-                <Button size="icon" @click="openLink('https://discord.gg/pYV4PBV5YW')">
-                  <CircleHelp />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{{ t('components.tooltips.apiKey') }}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-      </ProfileSection>
-    </div>
-    <div class="flex w-full flex-row justify-end gap-2">
-      <Button
-        class="transition"
-        @click="search()"
-        :icon="Search"
-        :loading="loading"
-        :disabled="loading"
+    <TooltipProvider>
+      <form
+        class="grid items-end gap-3 @min-[540px]:grid-cols-[1fr_1fr_auto]"
+        @submit.prevent="search"
       >
-        {{ t('sidebar.buttons.search') }}
-      </Button>
-    </div>
+        <ProfileSection
+          id="riotID"
+          v-model="riotID"
+          label="Riot ID"
+          placeholder="nickname#tag"
+          :disabled="apiKey.length === 10"
+          :action-label="t('components.tooltips.randomRiotId')"
+          :action-disabled="!configuratorActive"
+          @action="getRandomPlayer"
+        >
+          <Dices aria-hidden="true" />
+        </ProfileSection>
+        <ProfileSection
+          id="apiKey"
+          v-model="apiKey"
+          label="Henrik API"
+          placeholder="Henrik API Key"
+          password
+          :action-label="t('components.tooltips.apiKey')"
+          @action="openLink('https://discord.gg/pYV4PBV5YW')"
+        >
+          <CircleHelp aria-hidden="true" />
+        </ProfileSection>
+        <Button
+          type="submit"
+          class="h-10 justify-center rounded-lg bg-white text-black transition-colors hover:bg-zinc-200"
+          :icon="Search"
+          :loading="loading"
+          :disabled="loading"
+        >
+          {{ t('sidebar.buttons.search') }}
+        </Button>
+      </form>
+    </TooltipProvider>
   </ProfileRoot>
 </template>
