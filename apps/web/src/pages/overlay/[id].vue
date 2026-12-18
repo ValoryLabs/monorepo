@@ -4,7 +4,7 @@ import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, watch } from 'vue'
 
 import { Loading } from '@/components/shared/icons/motion-grid'
-import { useMMRUpdater } from '@/composables/useMMRUpdater'
+import { usePlayerDataUpdater } from '@/composables/usePlayerDataUpdater'
 import { useOverlayData } from '@/composables/useOverlayData'
 import { useOverlayScheduler } from '@/composables/useOverlayScheduler'
 import { getOverlayComponent } from '@/lib/utils'
@@ -35,10 +35,23 @@ const {
 const { overlayData, loading, successFetchInfo, loadOverlayData } = useOverlayData(riotID, apiKey)
 
 const { isVisible } = useOverlayScheduler()
-const { startMMRUpdates, stopMMRUpdates } = useMMRUpdater()
+const { startPlayerDataUpdates, stopPlayerDataUpdates } = usePlayerDataUpdater()
 
 // Computed properties
-const overlayComponent = computed(() => getOverlayComponent(overlayData.value?.overlay_style))
+// The overlay category picks the data pipeline; overlay_style is only a style
+// preset inside a category. Non-valorant categories render a placeholder
+// until their components exist.
+const overlayComponent = computed(() => {
+  const overlayType = overlayData.value?.overlay_type
+  if (overlayType && overlayType !== 'valorant') {
+    return null
+  }
+  return getOverlayComponent(overlayData.value?.overlay_style)
+})
+
+const unsupportedType = computed(
+  () => overlayData.value?.overlay_type && overlayData.value.overlay_type !== 'valorant',
+)
 const overlayStyle = computed(() => overlayData.value?.overlay_style || 'old')
 const disabledBackground = computed(() => overlayData.value?.disabled_background || false)
 const disabledBackgroundGradient = computed(
@@ -105,9 +118,9 @@ watch(
 
 watch(successFetchInfo, (isSuccess) => {
   if (isSuccess) {
-    startMMRUpdates()
+    startPlayerDataUpdates()
   } else {
-    stopMMRUpdates()
+    stopPlayerDataUpdates()
   }
 })
 
@@ -117,7 +130,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  stopMMRUpdates()
+  stopPlayerDataUpdates()
 })
 </script>
 
@@ -135,7 +148,14 @@ onUnmounted(() => {
     </div>
 
     <div v-else-if="successFetchInfo && overlayData" class="flex flex-col items-center">
-      <component :is="overlayComponent" v-bind="overlayProps" />
+      <div
+        v-if="unsupportedType"
+        class="flex h-40 w-dvw items-center justify-center text-sm"
+        :style="{ color: overlayData.text_color }"
+      >
+        {{ overlayData.overlay_type }} overlays are not supported yet
+      </div>
+      <component v-else :is="overlayComponent" v-bind="overlayProps" />
 
       <Transition name="branding">
         <div

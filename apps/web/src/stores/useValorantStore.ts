@@ -84,6 +84,10 @@ export const useValorantStore = defineStore(
     const loseCount: Ref<number> = ref(0)
     const lastMatches: Ref<string[]> = ref(['-', '-', '-', '-', '-'])
     const seasonWinrate: Ref<number> = ref(0)
+    // Session boundary for the win / lose stats: the moment this browser
+    // source loaded, i.e. the stream start. Only matches that started after
+    // it are counted.
+    const streamStartedAt: Ref<string> = ref('')
 
     return {
       riotID,
@@ -98,6 +102,7 @@ export const useValorantStore = defineStore(
       loseCount,
       lastMatches,
       seasonWinrate,
+      streamStartedAt,
     }
   },
   {

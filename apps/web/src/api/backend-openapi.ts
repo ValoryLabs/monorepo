@@ -39,6 +39,7 @@ export interface OverlayResponse {
   lose_color: string;
   overlay_font: string;
   overlay_style: string;
+  overlay_type: string;
   primary_color: string;
   progress_bg_color: string;
   progress_color: string;
@@ -62,6 +63,7 @@ export interface OverlaySettingsRequest {
   loseColor?: string;
   overlayFont?: string;
   overlayStyle?: string;
+  overlayType?: string;
   primaryTextColor?: string;
   progressBgColor?: string;
   progressColor?: string;
