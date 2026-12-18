@@ -37,6 +37,7 @@ COMMENT ON COLUMN users.updated_at IS 'Last account modification timestamp';
 CREATE TABLE IF NOT EXISTS overlays (
     id                             uuid         NOT NULL,
     user_id                        integer      NOT NULL,
+    overlay_type                   varchar(20)  NOT NULL DEFAULT 'valorant',
     overlay_style                  varchar(20)  NOT NULL DEFAULT 'old',
     background_color               varchar(7)   NOT NULL DEFAULT '#07090E',
     disabled_background            boolean      NOT NULL DEFAULT false,
@@ -79,8 +80,14 @@ CREATE TABLE IF NOT EXISTS overlays (
     CONSTRAINT ck_overlay_progress_bg_color_hex
         CHECK (progress_bg_color ~ '^#[0-9A-Fa-f]{6}$'),
     CONSTRAINT ck_overlay_font_format
-        CHECK (overlay_font ~ '^[a-zA-Z0-9\s-]+$' AND length(overlay_font) >= 2)
+        CHECK (overlay_font ~ '^[a-zA-Z0-9\s-]+$' AND length(overlay_font) >= 2),
+    CONSTRAINT ck_overlay_type_enum
+        CHECK (overlay_type IN ('valorant'))
 );
+
+-- Databases created before overlay_type existed get the column here; fresh
+-- databases already have it from the CREATE TABLE above.
+ALTER TABLE overlays ADD COLUMN IF NOT EXISTS overlay_type varchar(20) NOT NULL DEFAULT 'valorant';
 
 CREATE INDEX IF NOT EXISTS ix_overlays_user_id ON overlays USING btree (user_id);
 CREATE INDEX IF NOT EXISTS ix_overlays_user_active ON overlays USING btree (user_id, is_active);

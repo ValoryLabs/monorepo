@@ -120,6 +120,7 @@ func buildExpectedColumns() []expectedColumn {
 		{"users", "updated_at", "timestamp with time zone", 0, tnn, false},
 		{"overlays", "id", "uuid", 0, tnn, false},
 		{"overlays", "user_id", "integer", 0, tnn, false},
+		{"overlays", "overlay_type", "character varying", 20, tnn, false},
 		{"overlays", "overlay_style", "character varying", 20, tnn, false},
 		{"overlays", "background_color", "character varying", 7, tnn, false},
 		{"overlays", "disabled_background", "boolean", 0, tnn, false},

@@ -498,7 +498,7 @@ func seedUser(t *testing.T, ta *testAPI) (*model.User, *model.Overlay) {
 		TwitchDisplayName: strPtr("FixtureUser"),
 		IsActive:          true,
 	})
-	overlay := &model.Overlay{ID: uuid.New(), UserID: user.ID, OverlayStyle: "old"}
+	overlay := &model.Overlay{ID: uuid.New(), UserID: user.ID, OverlayType: "valorant", OverlayStyle: "old"}
 	ta.st.putOverlay(overlay)
 	return user, overlay
 }

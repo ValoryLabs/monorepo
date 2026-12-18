@@ -168,6 +168,7 @@ type messageResponse struct {
 type overlaySettingsRequest struct {
 	_ struct{} `additionalProperties:"true"`
 
+	OverlayType                *string `json:"overlayType,omitempty"`
 	OverlayStyle               *string `json:"overlayStyle,omitempty"`
 	BackgroundColor            *string `json:"backgroundColor,omitempty"`
 	DisabledBackground         *bool   `json:"disabledBackground,omitempty"`
@@ -192,8 +193,11 @@ type overlaySettingsRequest struct {
 // overlayPatch converts provided fields into DB column values, mirroring the
 // previous FIELD_MAPPING.
 func (r *overlaySettingsRequest) patch() map[string]any {
-	patch := make(map[string]any, 19)
+	patch := make(map[string]any, 20)
 	set := func(column string, v any) { patch[column] = v }
+	if r.OverlayType != nil {
+		set("overlay_type", *r.OverlayType)
+	}
 	if r.OverlayStyle != nil {
 		set("overlay_style", *r.OverlayStyle)
 	}
@@ -269,29 +273,30 @@ type overlaySettingsBody struct {
 // overlaySettingsMap converts an overlay into the camelCase settings object.
 func overlaySettingsMap(o *model.Overlay) map[string]any {
 	return map[string]any{
-		"overlayStyle":                o.OverlayStyle,
-		"backgroundColor":             o.BackgroundColor,
-		"disabledBackground":          o.DisabledBackground,
-		"disabledBorder":              o.DisabledBorder,
-		"disabledBackgroundGradient":  o.DisabledBackgroundGradient,
-		"disabledGlowEffect":          o.DisabledGlowEffect,
-		"disabledPeakRankIcon":        o.DisabledPeakRankIcon,
-		"disabledLeaderboardPlace":    o.DisabledLeaderboardPlace,
-		"disabledPeakRR":              o.DisabledPeakRR,
-		"textColor":                   o.TextColor,
-		"primaryTextColor":            o.PrimaryColor,
-		"overlayFont":                 o.OverlayFont,
-		"winColor":                    o.WinColor,
-		"loseColor":                   o.LoseColor,
-		"disabledWinLose":             o.DisabledWinLose,
-		"disabledLastMatchPoints":     o.DisabledLastMatchPoints,
-		"disabledProgress":            o.DisabledProgress,
-		"progressColor":               o.ProgressColor,
-		"progressBgColor":             o.ProgressBgColor,
-		"id":                          o.ID,
-		"user_id":                     o.UserID,
-		"created_at":                  o.CreatedAt,
-		"updated_at":                  o.UpdatedAt,
+		"overlayType":                o.OverlayType,
+		"overlayStyle":               o.OverlayStyle,
+		"backgroundColor":            o.BackgroundColor,
+		"disabledBackground":         o.DisabledBackground,
+		"disabledBorder":             o.DisabledBorder,
+		"disabledBackgroundGradient": o.DisabledBackgroundGradient,
+		"disabledGlowEffect":         o.DisabledGlowEffect,
+		"disabledPeakRankIcon":       o.DisabledPeakRankIcon,
+		"disabledLeaderboardPlace":   o.DisabledLeaderboardPlace,
+		"disabledPeakRR":             o.DisabledPeakRR,
+		"textColor":                  o.TextColor,
+		"primaryTextColor":           o.PrimaryColor,
+		"overlayFont":                o.OverlayFont,
+		"winColor":                   o.WinColor,
+		"loseColor":                  o.LoseColor,
+		"disabledWinLose":            o.DisabledWinLose,
+		"disabledLastMatchPoints":    o.DisabledLastMatchPoints,
+		"disabledProgress":           o.DisabledProgress,
+		"progressColor":              o.ProgressColor,
+		"progressBgColor":            o.ProgressBgColor,
+		"id":                         o.ID,
+		"user_id":                    o.UserID,
+		"created_at":                 o.CreatedAt,
+		"updated_at":                 o.UpdatedAt,
 	}
 }
 

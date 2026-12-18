@@ -12,18 +12,18 @@ import (
 
 // User mirrors the `users` table.
 type User struct {
-	ID                int64      `gorm:"column:id;primaryKey;autoIncrement" json:"id"`
-	Username          string     `gorm:"column:username;type:varchar(50);not null;unique;index:ix_users_username" json:"username"`
-	BroadcasterType   *string    `gorm:"column:broadcaster_type;type:varchar(50)" json:"broadcaster_type"`
-	AvatarURL         *string    `gorm:"column:avatar_url;type:varchar(500)" json:"avatar_url"`
-	TwitchID          *string    `gorm:"column:twitch_id;type:varchar(100);unique;index:uq_users_twitch_id" json:"twitch_id"`
-	TwitchDisplayName *string    `gorm:"column:twitch_display_name;type:varchar(100)" json:"twitch_display_name"`
-	RiotID            *string    `gorm:"column:riot_id;type:varchar(100)" json:"riot_id"`
-	HdevAPIKey        *string    `gorm:"column:hdev_api_key;type:varchar(200)" json:"hdev_api_key"`
-	IsActive          bool       `gorm:"column:is_active;not null;default:true" json:"is_active"`
-	CreatedAt         time.Time  `gorm:"column:created_at;not null" json:"created_at"`
-	UpdatedAt         time.Time  `gorm:"column:updated_at;not null" json:"updated_at"`
-	Overlays          []Overlay  `gorm:"foreignKey:UserID;references:ID;constraint:OnDelete:CASCADE" json:"overlays,omitempty"`
+	ID                int64     `gorm:"column:id;primaryKey;autoIncrement" json:"id"`
+	Username          string    `gorm:"column:username;type:varchar(50);not null;unique;index:ix_users_username" json:"username"`
+	BroadcasterType   *string   `gorm:"column:broadcaster_type;type:varchar(50)" json:"broadcaster_type"`
+	AvatarURL         *string   `gorm:"column:avatar_url;type:varchar(500)" json:"avatar_url"`
+	TwitchID          *string   `gorm:"column:twitch_id;type:varchar(100);unique;index:uq_users_twitch_id" json:"twitch_id"`
+	TwitchDisplayName *string   `gorm:"column:twitch_display_name;type:varchar(100)" json:"twitch_display_name"`
+	RiotID            *string   `gorm:"column:riot_id;type:varchar(100)" json:"riot_id"`
+	HdevAPIKey        *string   `gorm:"column:hdev_api_key;type:varchar(200)" json:"hdev_api_key"`
+	IsActive          bool      `gorm:"column:is_active;not null;default:true" json:"is_active"`
+	CreatedAt         time.Time `gorm:"column:created_at;not null" json:"created_at"`
+	UpdatedAt         time.Time `gorm:"column:updated_at;not null" json:"updated_at"`
+	Overlays          []Overlay `gorm:"foreignKey:UserID;references:ID;constraint:OnDelete:CASCADE" json:"overlays,omitempty"`
 }
 
 // TableName returns the table name used by the previous backend.
@@ -36,20 +36,24 @@ type Overlay struct {
 
 	UserID int64 `gorm:"column:user_id;not null;index:ix_overlays_user_id" json:"user_id"`
 
+	// OverlayType is the overlay category (valorant today; spotify, fortnite,
+	// pubg later). OverlayStyle is the style preset within one category.
+	OverlayType string `gorm:"column:overlay_type;type:varchar(20);not null;default:'valorant'" json:"overlay_type"`
+
 	OverlayStyle string `gorm:"column:overlay_style;type:varchar(20);not null;default:'old'" json:"overlay_style"`
 
-	BackgroundColor             string `gorm:"column:background_color;type:varchar(7);not null;default:'#07090E'" json:"background_color"`
-	DisabledBackground          bool   `gorm:"column:disabled_background;not null;default:false" json:"disabled_background"`
-	DisabledBorder              bool   `gorm:"column:disabled_border;not null;default:false" json:"disabled_border"`
-	DisabledBackgroundGradient  bool   `gorm:"column:disabled_background_gradient;not null;default:false" json:"disabled_background_gradient"`
-	DisabledGlowEffect          bool   `gorm:"column:disabled_glow_effect;not null;default:false" json:"disabled_glow_effect"`
-	DisabledPeakRankIcon        bool   `gorm:"column:disabled_peak_rank_icon;not null;default:false" json:"disabled_peak_rank_icon"`
-	DisabledLeaderboardPlace    bool   `gorm:"column:disabled_leaderboard_place;not null;default:false" json:"disabled_leaderboard_place"`
-	DisabledPeakRR              bool   `gorm:"column:disabled_peak_rr;not null;default:false" json:"disabled_peak_rr"`
+	BackgroundColor            string `gorm:"column:background_color;type:varchar(7);not null;default:'#07090E'" json:"background_color"`
+	DisabledBackground         bool   `gorm:"column:disabled_background;not null;default:false" json:"disabled_background"`
+	DisabledBorder             bool   `gorm:"column:disabled_border;not null;default:false" json:"disabled_border"`
+	DisabledBackgroundGradient bool   `gorm:"column:disabled_background_gradient;not null;default:false" json:"disabled_background_gradient"`
+	DisabledGlowEffect         bool   `gorm:"column:disabled_glow_effect;not null;default:false" json:"disabled_glow_effect"`
+	DisabledPeakRankIcon       bool   `gorm:"column:disabled_peak_rank_icon;not null;default:false" json:"disabled_peak_rank_icon"`
+	DisabledLeaderboardPlace   bool   `gorm:"column:disabled_leaderboard_place;not null;default:false" json:"disabled_leaderboard_place"`
+	DisabledPeakRR             bool   `gorm:"column:disabled_peak_rr;not null;default:false" json:"disabled_peak_rr"`
 
-	TextColor   string `gorm:"column:text_color;type:varchar(7);not null;default:'#f2f2f2'" json:"text_color"`
+	TextColor    string `gorm:"column:text_color;type:varchar(7);not null;default:'#f2f2f2'" json:"text_color"`
 	PrimaryColor string `gorm:"column:primary_color;type:varchar(7);not null;default:'#f2f2f2'" json:"primary_color"`
-	OverlayFont string `gorm:"column:overlay_font;type:varchar(50);not null;default:'Inter'" json:"overlay_font"`
+	OverlayFont  string `gorm:"column:overlay_font;type:varchar(50);not null;default:'Inter'" json:"overlay_font"`
 
 	WinColor  string `gorm:"column:win_color;type:varchar(7);not null;default:'#00FFE3'" json:"win_color"`
 	LoseColor string `gorm:"column:lose_color;type:varchar(7);not null;default:'#FF7986'" json:"lose_color"`

@@ -25,28 +25,29 @@ func registerOverlay(api huma.API, a *API) {
 // setting fields plus id, riot_id and hdev_api_key (no user_id), matching the
 // previous SOverlayResponse.
 type overlayResponse struct {
-	ID                          uuid.UUID `json:"id"`
-	OverlayStyle                string    `json:"overlay_style"`
-	BackgroundColor             string    `json:"background_color"`
-	DisabledBackground          bool      `json:"disabled_background"`
-	DisabledBorder              bool      `json:"disabled_border"`
-	DisabledBackgroundGradient  bool      `json:"disabled_background_gradient"`
-	DisabledGlowEffect          bool      `json:"disabled_glow_effect"`
-	DisabledPeakRankIcon        bool      `json:"disabled_peak_rank_icon"`
-	DisabledLeaderboardPlace    bool      `json:"disabled_leaderboard_place"`
-	DisabledPeakRR              bool      `json:"disabled_peak_rr"`
-	TextColor                   string    `json:"text_color"`
-	PrimaryColor                string    `json:"primary_color"`
-	OverlayFont                 string    `json:"overlay_font"`
-	WinColor                    string    `json:"win_color"`
-	LoseColor                   string    `json:"lose_color"`
-	DisabledWinLose             bool      `json:"disabled_win_lose"`
-	DisabledLastMatchPoints     bool      `json:"disabled_last_match_points"`
-	DisabledProgress            bool      `json:"disabled_progress"`
-	ProgressColor               string    `json:"progress_color"`
-	ProgressBgColor             string    `json:"progress_bg_color"`
-	RiotID                      *string   `json:"riot_id"`
-	HdevAPIKey                  *string   `json:"hdev_api_key"`
+	ID                         uuid.UUID `json:"id"`
+	OverlayType                string    `json:"overlay_type"`
+	OverlayStyle               string    `json:"overlay_style"`
+	BackgroundColor            string    `json:"background_color"`
+	DisabledBackground         bool      `json:"disabled_background"`
+	DisabledBorder             bool      `json:"disabled_border"`
+	DisabledBackgroundGradient bool      `json:"disabled_background_gradient"`
+	DisabledGlowEffect         bool      `json:"disabled_glow_effect"`
+	DisabledPeakRankIcon       bool      `json:"disabled_peak_rank_icon"`
+	DisabledLeaderboardPlace   bool      `json:"disabled_leaderboard_place"`
+	DisabledPeakRR             bool      `json:"disabled_peak_rr"`
+	TextColor                  string    `json:"text_color"`
+	PrimaryColor               string    `json:"primary_color"`
+	OverlayFont                string    `json:"overlay_font"`
+	WinColor                   string    `json:"win_color"`
+	LoseColor                  string    `json:"lose_color"`
+	DisabledWinLose            bool      `json:"disabled_win_lose"`
+	DisabledLastMatchPoints    bool      `json:"disabled_last_match_points"`
+	DisabledProgress           bool      `json:"disabled_progress"`
+	ProgressColor              string    `json:"progress_color"`
+	ProgressBgColor            string    `json:"progress_bg_color"`
+	RiotID                     *string   `json:"riot_id"`
+	HdevAPIKey                 *string   `json:"hdev_api_key"`
 }
 
 // overlayBody is the huma output wrapper.
@@ -102,6 +103,7 @@ func (a *API) getOverlay(ctx context.Context, input *struct {
 
 	return &overlayBody{Body: overlayResponse{
 		ID:                         overlay.ID,
+		OverlayType:                overlay.OverlayType,
 		OverlayStyle:               overlay.OverlayStyle,
 		BackgroundColor:            strings.ToUpper(overlay.BackgroundColor),
 		DisabledBackground:         overlay.DisabledBackground,
