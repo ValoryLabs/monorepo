@@ -8,32 +8,22 @@
 
 ## 📦 Requirements
 
-To run the backend, you need to have these dependencies installed:
+To run the backend, you need to have these installed:
 
-- **Python 3.12+**: Core programming language for the backend
-- **Package Manager**: [**uv**](https://github.com/astral-sh/uv) - Ultra-fast Python package manager written in Rust
+- **Go 1.25+**: Core programming language
+- **PostgreSQL 18** and **Valkey** (provided by `docker-compose.dev.yml`)
 
 ---
 
 ## 📦 Key Dependencies
 
-Key libraries used to power the backend functionality:
-
-| Dependency            | Version     | Purpose                                       |
-| --------------------- | ----------- | --------------------------------------------- |
-| **aiosqlite**         | `>=0.20.0`  | Async driver for SQLite, used in debug mode   |
-| **alembic**           | `>=1.14.1`  | Database migrations and version control       |
-| **asyncpg**           | `>=0.30.0`  | High-performance async PostgreSQL driver      |
-| **fastapi[standard]** | `>=0.115.8` | Web framework for building REST APIs          |
-| **greenlet**          | `>=3.1.1`   | Concurrency support for SQLAlchemy            |
-| **psycopg2-binary**   | `>=2.9.10`  | PostgreSQL database adapter for production    |
-| **python-dotenv**     | `>=1.0.1`   | Environment variable management               |
-| **sqlalchemy**        | `>=2.0.37`  | ORM and SQL toolkit for database interactions |
-| **sqlmodel**          | `>=0.0.22`  | SQLAlchemy extension for database models      |
-| **uuid**              | `>=1.30`    | Universally unique identifier generation      |
-| **uvicorn**           | `>=0.34.0`  | ASGI server for FastAPI applications          |
-
-All dependencies are installed automatically via `uv install` command using the `uv.lock` file
+| Dependency        | Purpose                                        |
+| ----------------- | ---------------------------------------------- |
+| [fiber/v2](https://github.com/gofiber/fiber)     | HTTP framework                          |
+| [huma](https://github.com/danielgtaylor/huma)    | Typed routes with generated OpenAPI     |
+| [gorm](https://gorm.io)                          | ORM over PostgreSQL                     |
+| [godotenv](https://github.com/joho/godotenv)     | Environment loading from `.env`         |
+| [go-redis](https://github.com/redis/go-redis)    | Valkey/Redis cache client               |
 
 ---
 
@@ -44,19 +34,9 @@ All dependencies are installed automatically via `uv install` command using the 
 1. Clone the repository:
    ```bash
    git clone https://github.com/haxgun/Valory.git
-   cd backend
+   cd apps/api
    ```
-2. Create virtual environment (optional but recommended):
-   ```bash
-   uv venv
-   ```
-3. Install dependencies:
-
-   ```bash
-   uv pip install -e .
-   ```
-
-4. Create .env configuration file:
+2. Create a `.env` file at the repository root:
 
    ```env
    DEBUG=True
@@ -70,23 +50,27 @@ All dependencies are installed automatically via `uv install` command using the 
    DATABASE_PORT=5432
    DATABASE_NAME=valory_db
 
+   REDIS_LOGIN=default
+   REDIS_PASSWORD=secure_password
+   REDIS_IP=localhost
+   REDIS_PORT=6379
+
    SECRET_KEY=your_secret_key_here
    ALGORITHM="HS256"
    APP_FRONTEND=http://localhost:3000
    APP_BACKEND=http://localhost:8000
    ```
 
-5. Initialize database:
+3. Initialize the database schema:
 
 ```bash
-alembic revision --autogenerate -m "Initial revision"
-alembic upgrade head
+go run . migrate
 ```
 
-5. Launch the application:
+4. Launch the application:
 
 ```bash
-uv run main.py
+go run .
 ```
 
 ---
@@ -115,11 +99,8 @@ docker compose down
 Database migrations
 
 ```bash
-# Create migration
-docker compose exec backend alembic revision --autogenerate -m "Initial revision"
-
-# Apply migrations
-docker compose exec backend alembic upgrade head
+# Apply the schema (idempotent, runs before the first backend start)
+docker compose run --rm backend migrate
 ```
 
 ---
@@ -128,7 +109,9 @@ docker compose exec backend alembic upgrade head
 
 Access the auto-generated API documentation at:
 
-- Swagger UI: [http://localhost:8000/docs](http://localhost:8000/docs)
-- ReDoc: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+- OpenAPI: [http://localhost:8000/openapi.json](http://localhost:8000/openapi.json)
+- Scalar: [http://localhost:8000/sdocs](http://localhost:8000/sdocs)
+- Swagger UI (DEBUG only): [http://localhost:8000/docs](http://localhost:8000/docs)
+- ReDoc (DEBUG only): [http://localhost:8000/redoc](http://localhost:8000/redoc)
 
 Use these interfaces to explore and test the API endpoints.

@@ -1,64 +1,35 @@
-FROM python:3.12-slim AS base
+# Multi-stage build: compile a static binary, ship it on a minimal runtime.
 
-ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1 \
-    PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+FROM golang:1.25.1-alpine AS builder
 
-FROM base AS builder
+WORKDIR /src
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    g++ \
-    libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
+ENV CGO_ENABLED=0 \
+    GOOS=linux
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
-
-WORKDIR /app
-
-ENV UV_COMPILE_BYTECODE=1 \
-    UV_LINK_MODE=copy
-
-COPY pyproject.toml uv.lock ./
-
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-install-project --no-dev
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod \
+    go mod download
 
 COPY . .
 
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    go build -trimpath -ldflags="-s -w" -o /out/api .
 
-FROM base AS runtime
+FROM alpine:3.21
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpq5 \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache ca-certificates tzdata \
+    && addgroup -S appuser && adduser -S appuser -G appuser
 
 WORKDIR /app
 
-RUN groupadd -r appuser && useradd -r -g appuser appuser
-
-COPY --from=builder /app/.venv /app/.venv
-COPY --from=builder /app /app
-
-RUN chown -R appuser:appuser /app
-
-ENV PATH="/app/.venv/bin:$PATH" \
-    DOCKER_ENV=true
+COPY --from=builder /out/api /app/api
 
 USER appuser
 
+ENV DOCKER_ENV=true
+
 EXPOSE 8000
 
-CMD ["uvicorn", "main:app", \
-    "--host", "0.0.0.0", \
-    "--port", "8000", \
-    "--workers", "2", \
-    "--loop", "uvloop", \
-    "--interface", "auto", \
-    "--timeout-keep-alive", "5", \
-    "--limit-concurrency", "200", \
-    "--limit-max-requests", "1000"]
+CMD ["/app/api", "serve"]

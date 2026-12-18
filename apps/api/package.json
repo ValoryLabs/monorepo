@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "postinstall": "uv pip install -r pyproject.toml",
-    "dev": "bash -c 'source .venv/bin/activate && uvicorn main:app --reload'"
+    "dev": "go run .",
+    "build": "go build -o bin/api .",
+    "check": "go vet ./...",
+    "test": "go test ./...",
+    "migrate": "go run . migrate"
   }
 }

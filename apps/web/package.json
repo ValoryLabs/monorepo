@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "start": "vite preview",
     "codegen": "bun run src/api/codegen-api.ts",
-    "codegen:watch": "nodemon --watch '../backend' --ext 'py' --exec 'bun run codegen'",
+    "codegen:watch": "nodemon --watch '../api' --ext 'go' --exec 'bun run codegen'",
     "type-check": "vue-tsc --build",
     "lint": "eslint . --fix",
     "format": "prettier --write src/"
