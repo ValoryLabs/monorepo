@@ -46,7 +46,7 @@ services:
       retries: 5
 
   valkey:
-    image: valkey/valkey:latest
+    image: valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
     container_name: valkey
 
     ports:

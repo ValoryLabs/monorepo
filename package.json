@@ -6,13 +6,14 @@
     "apps/*"
   ],
   "scripts": {
+    "knip": "bun run --cwd apps/web prepare:nuxt && knip --workspace apps/web",
     "build": "bun run --if-present --workspaces build",
     "dev": "bun run --if-present --workspaces dev",
-    "lint": "bun run --if-present --workspaces lint",
+    "lint": "bun run --if-present --workspaces lint && bun run knip",
     "format": "bun run --if-present --workspaces format"
   },
   "devDependencies": {
-    "prettier": "latest"
+    "knip": "6.56.2"
   },
-  "packageManager": "bun@1.2.21"
+  "packageManager": "bun@1.4.5"
 }

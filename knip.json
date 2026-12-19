@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    "apps/web": {
+      "entry": ["app/components/ui/dialog/index.ts"],
+      "project": ["app/**/*.{ts,vue,css}", "shared/**/*.ts", "scripts/**/*.ts", "*.config.ts"],
+      "ignoreIssues": { "shared/api/*-openapi.ts": ["exports", "types"] }
+    }
+  }
+}

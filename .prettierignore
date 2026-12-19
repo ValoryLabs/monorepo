@@ -1,1 +1,1 @@
-apps/frontend/src/api/openapi.ts
+apps/web/shared/api/*-openapi.ts

@@ -48,7 +48,7 @@ services:
 
   postgresus:
     container_name: postgresus
-    image: rostislavdugin/postgresus:latest
+    image: rostislavdugin/postgresus@sha256:cabf722849a193be5351fe0d189f5baef40fa3b01ddd73d6083600a68a392672
     ports:
       - "4005:4005"
     networks:
@@ -68,7 +68,7 @@ services:
 
   portainer:
     container_name: portainer
-    image: portainer/portainer-ce:latest
+    image: portainer/portainer-ce@sha256:5f54937b7cd8db38d917f529153ad77bdd79752fc6beef9b34b45c6ef305ab9f
     restart: always
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -81,7 +81,7 @@ services:
       - web
 
   valkey:
-    image: valkey/valkey:latest
+    image: valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
     container_name: valkey
 
     ports:
@@ -165,10 +165,10 @@ services:
 
   frontend:
     build:
-      context: ./apps/web
-      dockerfile: Dockerfile
-      args:
-        - APP_BACKEND=${APP_BACKEND}
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      NUXT_PUBLIC_BACKEND_URL: ${NUXT_PUBLIC_BACKEND_URL:-${APP_BACKEND}}
     container_name: frontend
     ports:
       - "8041:8080"
