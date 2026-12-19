@@ -1,0 +1,349 @@
+@import 'tailwindcss';
+@plugin 'tailwindcss-animate';
+
+@theme {
+  --font-*: initial;
+  --font-landing: 'Geist Landing', Arial, sans-serif;
+  --animate-landing-reveal: landing-reveal 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes landing-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  --font-sans: Geist, sans-serif;
+  --font-mono: Geist Mono, monospace;
+
+  --color-header: var(--header);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-second: var(--second);
+
+  --color-switch: var(--switch);
+  --color-switch-foreground: var(--switch-foreground);
+
+  --color-switch-checked: var(--switch-checked);
+  --color-switch-checked-foreground: var(--switch-checked-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-valory: var(--valory);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --shadow-button: 0px 1px 1px 0px rgba(0, 0, 0, 0.12), 0px 0px 0px 1px rgba(103, 110, 118, 0.16);
+
+  --animate-accordion-down: accordion-down 220ms var(--ease-config);
+  --animate-accordion-up: accordion-up 160ms cubic-bezier(0.4, 0, 0.2, 1);
+  --animate-collapsible-down: collapsible-down 0.2s ease-in-out;
+  --animate-collapsible-up: collapsible-up 0.2s ease-in-out;
+
+  @keyframes accordion-down {
+    from {
+      opacity: 0;
+      height: 0;
+    }
+    to {
+      height: var(--reka-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--reka-accordion-content-height);
+    }
+    to {
+      opacity: 0;
+      height: 0;
+    }
+  }
+  @keyframes collapsible-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--reka-collapsible-content-height);
+    }
+  }
+  @keyframes collapsible-up {
+    from {
+      height: var(--reka-collapsible-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= --theme(--breakpoint-sm)) {
+    max-width: none;
+  }
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+@layer base {
+  :root {
+    --ease-config: cubic-bezier(0.23, 1, 0.32, 1);
+    --header: oklch(0 0 0);
+    --background: oklch(0 0 0);
+    --foreground: oklch(95% 0 0);
+    --second: oklch(53.3% 0 0);
+
+    --muted: oklch(95% 0 0 / 0.5);
+    --muted-foreground: oklch(64.9% 0.005 217.9);
+
+    --popover: oklch(13% 0 0);
+    --popover-foreground: oklch(95% 0 0);
+
+    --switch: oklch(0% 0 0 / 1);
+    --switch-foreground: oklch(95% 0 0 / 0.3);
+
+    --switch-checked: oklch(95% 0 0 / 1);
+    --switch-checked-foreground: oklch(0% 0 0);
+
+    --card: oklch(20.3% 0.003 262.44);
+    --card-foreground: oklch(96.8% 0.003 251.27);
+
+    --border: oklch(95% 0 0 / 0.1);
+    --input: oklch(95% 0 0 / 0.1);
+
+    --primary: oklch(96.8% 0.003 251.27);
+    --primary-foreground: oklch(26.2% 0.024 251.27);
+
+    --secondary: oklch(38.2% 0.018 251.27);
+    --secondary-foreground: oklch(96.8% 0.003 251.27);
+
+    --accent: oklch(95% 0 0 / 0.1);
+    --accent-foreground: oklch(96.8% 0.003 251.27);
+
+    --destructive: oklch(45.2% 0.145 27.16);
+    --destructive-foreground: oklch(96.8% 0.003 251.27);
+
+    --ring: oklch(82.7% 0.011 251.27);
+
+    --valory: oklch(0.628 0.2577 29.23);
+
+    --radius: 0.625rem;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff0d transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 1px;
+    background-color: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    width: 1px;
+    border-radius: 1px;
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #ffffff0d;
+    width: 1px;
+    border-radius: 1px;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    @apply selection:bg-valory selection:text-[#f2f2f2];
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+:root {
+  font-family:
+    'Geist',
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    Segoe UI,
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif,
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    Segoe UI Symbol;
+}
+
+body {
+  color: var(--foreground);
+  background-color: var(--background);
+  @apply antialiased;
+}
+
+.font-valory {
+  font-family: 'Russo One', sans-serif;
+}
+
+.title {
+  @apply font-semibold text-white;
+}
+
+@font-face {
+  font-family: 'Geist Landing';
+  src: url('/fonts/geist.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Landing';
+  src: url('/fonts/geist-cyrillic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@layer components {
+  .landing-wrap {
+    @apply mx-auto w-[min(1120px,88%)];
+  }
+
+  .landing-section-title {
+    @apply text-[clamp(32px,3.6vw,52px)] leading-[1.12] font-medium tracking-[-0.045em] text-balance;
+  }
+
+  .landing-action {
+    @apply inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-[#fafafa] px-[30px] py-3 text-[15px] font-medium text-[#131315] transition-[background-color,scale] duration-160 ease-out hover:bg-[#e2e2e5] motion-safe:active:scale-[0.975];
+  }
+}
+
+/* The configurator and its landing preview share two equal-width tabs. */
+.configuration-tabs {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.25rem;
+}
+.configuration-tabs::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0.25rem auto 0.25rem 0.25rem;
+  width: calc(50% - 0.5rem);
+  background: var(--switch-checked);
+  border-radius: 4px;
+}
+.configuration-tabs:has([role='tab'] + [aria-selected='true'])::before {
+  transform: translateX(calc(100% + 0.5rem));
+}
+.configuration-tabs [aria-selected='true'] {
+  background: transparent;
+  color: var(--switch-checked-foreground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .configuration-tabs:not(:has(:focus-visible))::before {
+    transition: transform 190ms var(--ease-config);
+  }
+  .configuration-tabs [role='tab']:not(:focus-visible) {
+    transition:
+      color 130ms ease-out,
+      background-color 130ms ease-out;
+  }
+  .configuration-tabs:not(:has(:focus-visible)) ~ [role='tabpanel'][data-state='active'],
+  .preset-preview {
+    transition:
+      opacity 150ms ease-out,
+      translate 180ms var(--ease-config);
+  }
+  @starting-style {
+    .configuration-tabs:not(:has(:focus-visible)) ~ [role='tabpanel'][data-state='active'],
+    body:not(:has(.preset:focus-visible)) .preset-preview {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+  .configurator [data-slot='button'] {
+    transition-property: background-color, border-color, color, box-shadow, scale;
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-config);
+  }
+  body:has(.configurator)
+    :is(
+      [data-slot='select-content'],
+      [data-slot='popover-content'],
+      [data-slot='dropdown-menu-content']
+    ) {
+    animation-duration: 170ms;
+    animation-timing-function: var(--ease-config);
+    &[data-state='closed'] {
+      animation-duration: 110ms;
+    }
+  }
+  body:has(.configurator) [data-slot='select-content'] {
+    transform-origin: var(--reka-select-content-transform-origin, top center);
+  }
+}
+
+[data-slot='accordion-item']:has([data-slot='accordion-trigger']:focus-visible)
+  [data-slot='accordion-content'] {
+  animation: none;
+}
+[data-slot='accordion-trigger']:focus-visible > svg,
+.configuration-tabs [role='tab']:focus-visible {
+  transition: none;
+}
+body:has(.configurator) [data-slot='tooltip-content'][data-state='instant-open'] {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .configurator [data-slot='button']:active {
+    scale: 1;
+  }
+  body:has(.configurator)
+    :is(
+      [data-slot='select-content'],
+      [data-slot='popover-content'],
+      [data-slot='dropdown-menu-content'],
+      [data-slot='tooltip-content']
+    ) {
+    animation: none;
+  }
+}

@@ -1,0 +1,11 @@
+**
+!package.json
+!bun.lock
+!apps/
+!apps/web/
+!apps/web/**
+apps/web/node_modules
+apps/web/.nuxt
+apps/web/.output
+apps/web/dist
+apps/web/.env*

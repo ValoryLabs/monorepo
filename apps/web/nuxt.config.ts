@@ -2,13 +2,16 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineNuxtConfig } from 'nuxt/config'
 
 export default defineNuxtConfig({
-  srcDir: 'src/',
   compatibilityDate: '2026-12-01',
   devServer: { host: '0.0.0.0', port: 3005 },
   devtools: { enabled: false },
-  components: false,
-  imports: { scan: false },
-  css: ['~/assets/main.css'],
+  components: [{ path: '~/components', extensions: ['vue'] }],
+  css: ['~/assets/css/main.css'],
+  runtimeConfig: {
+    public: {
+      backendUrl: process.env.APP_BACKEND || '',
+    },
+  },
   routeRules: {
     '/**': { ssr: false },
     '/': { ssr: true },
@@ -17,10 +20,6 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
     server: { allowedHosts: ['valory.su', 'api.valory.su'] },
-    define: {
-      'import.meta.env.APP_BACKEND': JSON.stringify(process.env.APP_BACKEND || ''),
-      'import.meta.env.APP_DEV': JSON.stringify(process.env.APP_DEV || 'false'),
-    },
   },
   app: {
     head: {

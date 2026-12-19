@@ -1,1 +1,1 @@
-src/api/openapi.ts
+shared/api/*-openapi.ts

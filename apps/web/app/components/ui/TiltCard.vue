@@ -1,0 +1,104 @@
+<script setup lang="ts">
+import type { HTMLAttributes } from 'vue'
+
+const props = defineProps<{
+  class?: HTMLAttributes['class']
+}>()
+
+const rotation = reactive({ x: 0, y: 0 })
+const isHovering = ref(false)
+const cardRef = ref<HTMLElement | null>(null)
+const mousePosition = reactive({ x: 0.5, y: 0.5 })
+
+const handleMouseMove = (event: MouseEvent) => {
+  if (!cardRef.value || !isHovering.value) return
+
+  const card = cardRef.value
+  const rect = card.getBoundingClientRect()
+
+  const centerX = rect.left + rect.width / 2
+  const centerY = rect.top + rect.height / 2
+
+  const mouseX = event.clientX - centerX
+  const mouseY = event.clientY - centerY
+
+  mousePosition.x = 1 - (event.clientX - rect.left) / rect.width
+  mousePosition.y = 1 - (event.clientY - rect.top) / rect.height
+
+  const normalizedX = mouseX / (rect.width / 2)
+  const normalizedY = mouseY / (rect.height / 2)
+
+  rotation.x = -normalizedY
+  rotation.y = normalizedX
+}
+
+const handleMouseEnter = () => {
+  isHovering.value = window.matchMedia(
+    '(hover: hover) and (prefers-reduced-motion: no-preference)',
+  ).matches
+}
+
+const handleMouseLeave = () => {
+  isHovering.value = false
+  rotation.x = 0
+  rotation.y = 0
+}
+
+const rotationAngle = computed(() => {
+  return Math.sqrt(rotation.x ** 2 + rotation.y ** 2) * 5
+})
+
+const glowX = computed(() => `${mousePosition.x * 100}%`)
+const glowY = computed(() => `${mousePosition.y * 100}%`)
+</script>
+
+<template>
+  <div
+    ref="cardRef"
+    class="relative size-fit cursor-pointer perspective-[600px]"
+    @mousemove="handleMouseMove"
+    @mouseenter="handleMouseEnter"
+    @mouseleave="handleMouseLeave"
+  >
+    <div
+      :class="
+        cn(
+          'card relative size-fit overflow-hidden transition-transform duration-200 ease-out',
+          { 'glow-active': isHovering },
+          props.class,
+        )
+      "
+      :style="{
+        transform: isHovering
+          ? `rotate3d(${rotation.x}, ${rotation.y}, 0, ${rotationAngle}deg)`
+          : '',
+        '--glow-x': glowX,
+        '--glow-y': glowY,
+      }"
+    >
+      <slot />
+
+      <div
+        class="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-200"
+        :class="{ 'opacity-100': isHovering }"
+        :style="{
+          background: `radial-gradient(circle at ${glowX} ${glowY}, hsla(222deg 14% 93% / 0.15), transparent 50%)`,
+        }"
+      ></div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.card {
+  --glow-x: 50%;
+  --glow-y: 50%;
+}
+
+.glow-active {
+  transition:
+    transform 120ms var(--ease-config),
+    scale 150ms var(--ease-config),
+    outline-color 150ms;
+}
+</style>
