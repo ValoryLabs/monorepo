@@ -17,15 +17,15 @@ func setEnv(t *testing.T, env map[string]string) {
 
 func baseEnv(debug string) map[string]string {
 	return map[string]string{
-		"DEBUG":                     debug,
-		"SECRET_KEY":                "fixture-secret",
-		"ALGORITHM":                 "HS256",
-		"APP_FRONTEND":              "valory.su",
-		"APP_BACKEND":               "api.valory.su",
-		"TWITCH_CLIENT_ID":          "cid",
-		"TWITCH_CLIENT_SECRET":      "csec",
+		"DEBUG":                       debug,
+		"SECRET_KEY":                  "fixture-secret",
+		"ALGORITHM":                   "HS256",
+		"APP_FRONTEND":                "valory.su",
+		"APP_BACKEND":                 "api.valory.su",
+		"TWITCH_CLIENT_ID":            "cid",
+		"TWITCH_CLIENT_SECRET":        "csec",
 		"TWITCH_CLIENT_ID_FOR_CLIENT": "cid2",
-		"TWITCH_ACCESS_TOKEN":       "tok",
+		"TWITCH_ACCESS_TOKEN":         "tok",
 		// Production-safe non-default DB/Redis values.
 		"DATABASE_LOGIN":    "prod_user",
 		"DATABASE_PASSWORD": "prod_password",
@@ -79,9 +79,6 @@ func TestDevDefaultsWhenBlank(t *testing.T) {
 		cfg.RedisIP != DefaultRedisIP ||
 		cfg.RedisPort != DefaultRedisPort {
 		t.Fatalf("redis defaults wrong: %+v", cfg)
-	}
-	if cfg.CacheTTL != DefaultCacheTTL {
-		t.Fatalf("cache ttl default wrong: %d", cfg.CacheTTL)
 	}
 }
 

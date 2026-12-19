@@ -3,11 +3,11 @@ package store
 import (
 	"context"
 	"errors"
-	"fmt"
-	"time"
+	"maps"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 
 	"github.com/ValoryLabs/monorepo/apps/api/internal/model"
 )
@@ -53,44 +53,32 @@ func (s *Store) FindOverlayByUserID(ctx context.Context, userID int64) (*model.O
 }
 
 // SaveOverlaySettings applies a partial patch (column-name keys) to the user's
-// overlay, creating one with defaults when the user has none. The refreshed
-// overlay is returned; updated_at is refreshed by GORM automatically.
+// overlay. Read inside the same transaction, bypassing both cache keys.
 func (s *Store) SaveOverlaySettings(ctx context.Context, userID int64, patch map[string]any) (*model.Overlay, error) {
 	if len(patch) == 0 {
 		return nil, errors.New("no overlay settings provided")
 	}
 
-	existing, err := s.FindOverlayByUserID(ctx, userID)
-	switch {
-	case err == nil:
-		if err := s.DB.WithContext(ctx).
-			Model(&model.Overlay{}).
-			Where("id = ?", existing.ID).
-			Updates(patch).Error; err != nil {
-			return nil, err
+	values := maps.Clone(patch)
+	values["id"], values["user_id"] = uuid.New(), userID
+	updates := maps.Clone(patch)
+	updates["updated_at"] = gorm.Expr("statement_timestamp()")
+	var fresh model.Overlay
+	err := s.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		conflict := clause.OnConflict{
+			Columns:   []clause.Column{{Name: "user_id"}},
+			DoUpdates: clause.Assignments(updates),
 		}
-	case errors.Is(err, gorm.ErrRecordNotFound):
-		values := map[string]any{"id": uuid.New(), "user_id": userID}
-		for k, v := range patch {
-			values[k] = v
+		if err := tx.Model(&model.Overlay{}).Clauses(conflict).Create(values).Error; err != nil {
+			return err
 		}
-		if err := s.DB.WithContext(ctx).
-			Model(&model.Overlay{}).
-			Create(values).Error; err != nil {
-			return nil, err
-		}
-	case errors.Is(err, ErrMultipleOverlays):
-		return nil, err
-	default:
-		return nil, err
-	}
-
-	fresh, err := s.FindOverlayByUserID(ctx, userID)
+		return tx.Take(&fresh, "user_id = ?", userID).Error
+	})
 	if err != nil {
-		return nil, fmt.Errorf("reload overlay after save: %w", err)
+		return nil, err
 	}
-	s.invalidateOverlay(ctx, fresh)
-	return fresh, nil
+	s.invalidateOverlay(ctx, &fresh)
+	return &fresh, nil
 }
 
 // invalidateOverlay drops both cache entries for an overlay so the next read
@@ -101,23 +89,4 @@ func (s *Store) invalidateOverlay(ctx context.Context, overlay *model.Overlay) {
 		keys = append(keys, overlayCacheKeyByUser(overlay.UserID))
 	}
 	s.cacheDelete(ctx, keys...)
-}
-
-// DefaultOverlayValues returns the column values a new overlay receives when
-// the database defaults did not exist (used by tests and explicit creation).
-func DefaultOverlayValues() map[string]any {
-	return map[string]any{
-		"overlay_style":      "old",
-		"background_color":   "#07090E",
-		"text_color":         "#f2f2f2",
-		"primary_color":      "#f2f2f2",
-		"overlay_font":       "Inter",
-		"win_color":          "#00FFE3",
-		"lose_color":         "#FF7986",
-		"progress_color":     "#00FFE3",
-		"progress_bg_color":  "#f2f2f2",
-		"is_active":          true,
-		"created_at":         time.Now().UTC(),
-		"updated_at":         time.Now().UTC(),
-	}
 }

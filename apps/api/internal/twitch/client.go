@@ -10,7 +10,6 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"log/slog"
 	"net/url"
 	"strings"
 	"time"
@@ -22,11 +21,11 @@ const (
 	defaultOAuthBaseURL = "https://id.twitch.tv"
 	defaultHelixBaseURL = "https://api.twitch.tv"
 
-	defaultHTTPTimeout  = 30 * time.Second
-	defaultDialTimeout  = 10 * time.Second
-	chunkSize           = 100
-	chunkDelay          = 100 * time.Millisecond
-	followerDelay       = 50 * time.Millisecond
+	defaultHTTPTimeout = 30 * time.Second
+	defaultDialTimeout = 10 * time.Second
+	chunkSize          = 100
+	chunkDelay         = 100 * time.Millisecond
+	followerDelay      = 50 * time.Millisecond
 )
 
 // ErrTransport maps to the 502 "Failed to connect to external service"
@@ -39,20 +38,16 @@ var (
 
 // StreamInfo is one streamer's live state as used by the streamers cache.
 type StreamInfo struct {
-	Live      bool
-	Viewers   *int
-	Game      string
-	Title     string
-	StartedAt string
+	Live    bool
+	Viewers *int
+	Game    string
+	Title   string
 }
 
 // UserInfo is one streamer's profile as used by the streamers cache.
 type UserInfo struct {
 	ID              string
-	Login           string
-	DisplayName     string
 	ProfileImageURL string
-	BroadcasterType string
 	Verified        bool
 	Followers       int
 }
@@ -69,10 +64,10 @@ type AuthUser struct {
 // Client talks to Twitch over a shared HTTP client.
 type Client struct {
 	httpClient   *http.Client
-	clientID     string     // TWITCH_CLIENT_ID: OAuth client and user authorization
-	clientSecret string     // TWITCH_CLIENT_SECRET: token exchange
-	appClientID  string     // TWITCH_CLIENT_ID_FOR_CLIENT: Helix app requests
-	appToken     string     // TWITCH_ACCESS_TOKEN
+	clientID     string // TWITCH_CLIENT_ID: OAuth client and user authorization
+	clientSecret string // TWITCH_CLIENT_SECRET: token exchange
+	appClientID  string // TWITCH_CLIENT_ID_FOR_CLIENT: Helix app requests
+	appToken     string // TWITCH_ACCESS_TOKEN
 	oauthBaseURL string
 	helixBaseURL string
 }
@@ -82,12 +77,12 @@ type Client struct {
 func New(httpClient *http.Client, oauthBaseURL, helixBaseURL string, cfg config.Config) *Client {
 	if httpClient == nil {
 		transport := &http.Transport{
-			DialContext: (&net.Dialer{Timeout: defaultDialTimeout}).DialContext,
-			TLSHandshakeTimeout:   defaultDialTimeout,
-			MaxConnsPerHost:       5,
-			MaxIdleConns:          10,
-			MaxIdleConnsPerHost:   5,
-			IdleConnTimeout:       30 * time.Second,
+			DialContext:         (&net.Dialer{Timeout: defaultDialTimeout}).DialContext,
+			TLSHandshakeTimeout: defaultDialTimeout,
+			MaxConnsPerHost:     5,
+			MaxIdleConns:        10,
+			MaxIdleConnsPerHost: 5,
+			IdleConnTimeout:     30 * time.Second,
 		}
 		httpClient = &http.Client{Transport: transport, Timeout: defaultHTTPTimeout}
 	}
@@ -189,20 +184,18 @@ func (c *Client) GetAuthorizedUser(ctx context.Context, accessToken string) (*Au
 	}, nil
 }
 
-// GetStreamsStatus returns live-state data for the given usernames. Failures
-// are logged and reported through zero values so the caller can degrade the
-// same way the previous backend did.
-func (c *Client) GetStreamsStatus(ctx context.Context, usernames []string) map[string]StreamInfo {
+// GetStreamsStatus returns live-state data for the given usernames.
+func (c *Client) GetStreamsStatus(ctx context.Context, usernames []string) (map[string]StreamInfo, error) {
 	result := make(map[string]StreamInfo, len(usernames))
 	for _, name := range usernames {
 		result[name] = StreamInfo{}
 	}
 	if len(usernames) == 0 {
-		return result
+		return result, nil
 	}
 
 	headers := http.Header{
-		"Client-Id":    {c.appClientID},
+		"Client-Id":     {c.appClientID},
 		"Authorization": {"Bearer " + c.appToken},
 	}
 
@@ -219,8 +212,7 @@ func (c *Client) GetStreamsStatus(ctx context.Context, usernames []string) map[s
 		}
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.helixBaseURL+"/helix/streams?"+q.Encode(), nil)
 		if err != nil {
-			logTwitchFailure(err)
-			return result
+			return nil, err
 		}
 		req.Header = headers
 
@@ -230,43 +222,39 @@ func (c *Client) GetStreamsStatus(ctx context.Context, usernames []string) map[s
 				ViewerCount int    `json:"viewer_count"`
 				GameName    string `json:"game_name"`
 				Title       string `json:"title"`
-				StartedAt   string `json:"started_at"`
 			} `json:"data"`
 		}
 		if err := c.doJSON(req, &resp); err != nil {
-			logTwitchFailure(err)
-			return result
+			return nil, err
 		}
 
 		for _, stream := range resp.Data {
 			name := stream.UserLogin
 			v := stream.ViewerCount
 			result[name] = StreamInfo{
-				Live:      true,
-				Viewers:   &v,
-				Game:      stream.GameName,
-				Title:     stream.Title,
-				StartedAt: stream.StartedAt,
+				Live:    true,
+				Viewers: &v,
+				Game:    stream.GameName,
+				Title:   stream.Title,
 			}
 		}
 
 		if end < len(usernames) {
 			select {
 			case <-ctx.Done():
-				return result
+				return nil, ctx.Err()
 			case <-time.After(chunkDelay):
 			}
 		}
 	}
-	return result
+	return result, nil
 }
 
 // GetUsersInfo returns profile and follower data for the given usernames.
-// Failures are logged and reported through zero values.
-func (c *Client) GetUsersInfo(ctx context.Context, usernames []string) map[string]UserInfo {
+func (c *Client) GetUsersInfo(ctx context.Context, usernames []string) (map[string]UserInfo, error) {
 	result := make(map[string]UserInfo, len(usernames))
 	if len(usernames) == 0 {
-		return result
+		return result, nil
 	}
 
 	headers := http.Header{
@@ -287,8 +275,7 @@ func (c *Client) GetUsersInfo(ctx context.Context, usernames []string) map[strin
 		}
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.helixBaseURL+"/helix/users?"+q.Encode(), nil)
 		if err != nil {
-			logTwitchFailure(err)
-			return result
+			return nil, err
 		}
 		req.Header = headers
 
@@ -296,23 +283,18 @@ func (c *Client) GetUsersInfo(ctx context.Context, usernames []string) map[strin
 			Data []struct {
 				ID              string `json:"id"`
 				Login           string `json:"login"`
-				DisplayName     string `json:"display_name"`
 				ProfileImageURL string `json:"profile_image_url"`
 				BroadcasterType string `json:"broadcaster_type"`
 			} `json:"data"`
 		}
 		if err := c.doJSON(req, &resp); err != nil {
-			logTwitchFailure(err)
-			return result
+			return nil, err
 		}
 
 		for _, u := range resp.Data {
 			result[u.Login] = UserInfo{
 				ID:              u.ID,
-				Login:           u.Login,
-				DisplayName:     u.DisplayName,
 				ProfileImageURL: u.ProfileImageURL,
-				BroadcasterType: u.BroadcasterType,
 				Verified:        u.BroadcasterType == "partner",
 			}
 		}
@@ -320,17 +302,19 @@ func (c *Client) GetUsersInfo(ctx context.Context, usernames []string) map[strin
 		if end < len(usernames) {
 			select {
 			case <-ctx.Done():
-				return result
+				return nil, ctx.Err()
 			case <-time.After(chunkDelay):
 			}
 		}
 	}
 
-	c.getFollowerCounts(ctx, result, headers)
-	return result
+	if err := c.getFollowerCounts(ctx, result, headers); err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
-func (c *Client) getFollowerCounts(ctx context.Context, users map[string]UserInfo, headers http.Header) {
+func (c *Client) getFollowerCounts(ctx context.Context, users map[string]UserInfo, headers http.Header) error {
 	for name, user := range users {
 		if user.ID == "" {
 			continue
@@ -338,8 +322,7 @@ func (c *Client) getFollowerCounts(ctx context.Context, users map[string]UserInf
 		q := url.Values{"broadcaster_id": {user.ID}}
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.helixBaseURL+"/helix/channels/followers?"+q.Encode(), nil)
 		if err != nil {
-			logTwitchFailure(err)
-			return
+			return err
 		}
 		req.Header = headers
 
@@ -347,18 +330,18 @@ func (c *Client) getFollowerCounts(ctx context.Context, users map[string]UserInf
 			Total int `json:"total"`
 		}
 		if err := c.doJSON(req, &resp); err != nil {
-			logTwitchFailure(err)
-			return
+			return err
 		}
 		user.Followers = resp.Total
 		users[name] = user
 
 		select {
 		case <-ctx.Done():
-			return
+			return ctx.Err()
 		case <-time.After(followerDelay):
 		}
 	}
+	return nil
 }
 
 // doJSON performs the request and decodes a JSON body, mapping errors to the
@@ -395,10 +378,4 @@ func safeURL(u *url.URL) string {
 	cleared := *u
 	cleared.User = nil
 	return cleared.Redacted()
-}
-
-func logTwitchFailure(err error) {
-	// Failures degrade to zero values, mirroring the previous client; the
-	// scheduler keeps its own failure counter.
-	slog.Warn("twitch request failed", "error", err)
 }

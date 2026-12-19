@@ -4,13 +4,12 @@
 //
 //	api            serve HTTP on :8000 (default)
 //	api serve      same as the default
-//	api migrate    apply the baseline database schema
-//	api healthcheck  probe the local ping endpoint (container healthcheck)
+//	api migrate    apply database migrations
+//	api healthcheck  probe the local readiness endpoint (container healthcheck)
 package main
 
 import (
 	"context"
-	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -30,9 +29,6 @@ import (
 	"github.com/ValoryLabs/monorepo/apps/api/internal/store"
 	"github.com/ValoryLabs/monorepo/apps/api/internal/twitch"
 )
-
-//go:embed migrations/001_baseline.sql
-var baselineSQL string
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -72,8 +68,8 @@ func printUsage() {
 	fmt.Fprint(os.Stderr, `usage: api [serve|migrate|healthcheck]
 
   serve        run the HTTP server on :8000 (default)
-  migrate      apply the baseline database schema
-  healthcheck  probe http://127.0.0.1:8000/api/utils/ping
+  migrate      apply database migrations
+  healthcheck  probe http://127.0.0.1:8000/api/utils/ready
 `)
 }
 
@@ -88,7 +84,7 @@ func loadRedis(cfg config.Config) *redis.Client {
 	})
 }
 
-// migrate connects to the database and applies the baseline schema.
+// migrate applies pending upgrades without starting the HTTP server.
 func migrate(cfg config.Config) error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -99,7 +95,7 @@ func migrate(cfg config.Config) error {
 	}
 	defer func() { _ = db.Close() }()
 
-	if err := db.Migrate(ctx, baselineSQL); err != nil {
+	if err := db.Migrate(ctx); err != nil {
 		return err
 	}
 	fmt.Println("database schema is up to date")
@@ -118,21 +114,22 @@ func serve(cfg config.Config) error {
 	}
 
 	redisClient := loadRedis(cfg)
+	defer redisClient.Close()
 	cacheClient := cache.NewRedis(redisClient)
 
 	db, err := store.Open(ctx, cfg, cacheClient, log)
 	if err != nil {
-		_ = redisClient.Close()
 		return err
 	}
 	defer func() { _ = db.Close() }()
 
-	if err := db.EnsureTables(ctx); err != nil {
+	if err := db.Migrate(ctx); err != nil {
 		return err
 	}
 
 	twitchClient := twitch.New(nil, "", "", cfg)
-	streamersService := service.NewStreamers(twitchClient, cacheClient, log)
+	// Cache-only until periodic Twitch refresh is re-enabled.
+	streamersService := service.NewStreamers(twitchClient, cacheClient, log, nil)
 
 	app, err := httpapi.New(cfg, httpapi.Dependencies{
 		Store:     db,
@@ -141,7 +138,6 @@ func serve(cfg config.Config) error {
 		Streamers: streamersService,
 	}, log)
 	if err != nil {
-		_ = redisClient.Close()
 		return err
 	}
 
@@ -166,16 +162,15 @@ func serve(cfg config.Config) error {
 	defer cancel()
 	_ = app.ShutdownWithContext(shutdownCtx)
 
-	_ = redisClient.Close()
 	log.Info("server stopped")
 	return nil
 }
 
-// healthcheck probes the local ping endpoint; a non-200 status or an
+// healthcheck probes the local readiness endpoint; a non-200 status or an
 // unhealthy payload fails the container healthcheck.
 func healthcheck() error {
 	client := &http.Client{Timeout: 3 * time.Second}
-	resp, err := client.Get("http://127.0.0.1:8000/api/utils/ping")
+	resp, err := client.Get("http://127.0.0.1:8000/api/utils/ready")
 	if err != nil {
 		return fmt.Errorf("healthcheck request failed: %w", err)
 	}

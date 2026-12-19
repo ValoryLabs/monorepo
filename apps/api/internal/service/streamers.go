@@ -41,10 +41,10 @@ type Streamer struct {
 type SortBy string
 
 const (
-	SortFollowers   SortBy = "followers"
-	SortViewers     SortBy = "viewers"
-	SortUsername    SortBy = "username"
-	SortLiveStatus  SortBy = "live_status"
+	SortFollowers  SortBy = "followers"
+	SortViewers    SortBy = "viewers"
+	SortUsername   SortBy = "username"
+	SortLiveStatus SortBy = "live_status"
 )
 
 // SortOrder enumerates the sort directions.
@@ -58,8 +58,8 @@ const (
 // TwitchClient is the Helix surface the service consumes; *twitch.Client
 // satisfies it and tests inject fakes.
 type TwitchClient interface {
-	GetStreamsStatus(ctx context.Context, usernames []string) map[string]twitch.StreamInfo
-	GetUsersInfo(ctx context.Context, usernames []string) map[string]twitch.UserInfo
+	GetStreamsStatus(ctx context.Context, usernames []string) (map[string]twitch.StreamInfo, error)
+	GetUsersInfo(ctx context.Context, usernames []string) (map[string]twitch.UserInfo, error)
 }
 
 // StreamersService fetches, caches and sorts streamer data.
@@ -73,20 +73,16 @@ type StreamersService struct {
 }
 
 // NewStreamers builds the service. Callers pass the tracked usernames
-// explicitly; an empty (or absent) list disables the Twitch polling and the
+// explicitly; an empty list disables the Twitch polling and the
 // service serves only what is already in the cache.
-func NewStreamers(client TwitchClient, cacheClient cache.Client, log *slog.Logger, usernames ...[]string) *StreamersService {
+func NewStreamers(client TwitchClient, cacheClient cache.Client, log *slog.Logger, usernames []string) *StreamersService {
 	if log == nil {
 		log = slog.Default()
-	}
-	list := []string{}
-	if len(usernames) > 0 {
-		list = usernames[0]
 	}
 	return &StreamersService{
 		client:    client,
 		cache:     cacheClient,
-		usernames: list,
+		usernames: usernames,
 		log:       log,
 	}
 }
@@ -111,34 +107,44 @@ func (s *StreamersService) GetData(ctx context.Context, refresh bool) ([]Streame
 			s.log.Warn("streamers cache read error, refetching", "error", err)
 		}
 	}
-	return s.Update(ctx), nil
+	return s.Update(ctx)
 }
 
-// Update fetches fresh data from Twitch and rewrites the cache. Twitch
-// failures degrade to zero-value entries exactly like the previous client;
-// the returned slice is always the full configured list.
-func (s *StreamersService) Update(ctx context.Context) []Streamer {
-	result, _, _ := s.group.Do("update", func() (any, error) {
-		return s.update(ctx), nil
+// Update only publishes complete snapshots; a failed refresh leaves the cache intact.
+func (s *StreamersService) Update(ctx context.Context) ([]Streamer, error) {
+	result, err, _ := s.group.Do("update", func() (any, error) {
+		return s.update(ctx)
 	})
-	data, _ := result.([]Streamer)
-	return data
+	if err != nil {
+		return nil, err
+	}
+	return result.([]Streamer), nil
 }
 
-func (s *StreamersService) update(ctx context.Context) []Streamer {
+func (s *StreamersService) update(ctx context.Context) ([]Streamer, error) {
 	if len(s.usernames) == 0 {
-		return nil
+		return nil, nil
 	}
-
-	s.log.Info("Updating streamers cache from Twitch API")
-
-	streams := s.client.GetStreamsStatus(ctx, s.usernames)
-	users := s.client.GetUsersInfo(ctx, s.usernames)
+	streams, err := s.client.GetStreamsStatus(ctx, s.usernames)
+	if err != nil {
+		return nil, err
+	}
+	users, err := s.client.GetUsersInfo(ctx, s.usernames)
+	if err != nil {
+		return nil, err
+	}
 
 	combined := make([]Streamer, 0, len(s.usernames))
 	for _, name := range s.usernames {
-		stream := streams[name]
-		user := users[name]
+		login := strings.ToLower(name)
+		stream, ok := streams[login]
+		if !ok {
+			stream = streams[name]
+		}
+		user, ok := users[login]
+		if !ok {
+			user = users[name]
+		}
 
 		viewers := stream.Viewers
 		if !stream.Live {
@@ -167,7 +173,7 @@ func (s *StreamersService) update(ctx context.Context) []Streamer {
 			s.log.Warn("failed to serialize streamers cache", "error", err)
 		}
 	}
-	return combined
+	return combined, nil
 }
 
 func strPtr(v string) *string {
@@ -370,17 +376,17 @@ func RoundTo2(v float64) float64 {
 
 // StreamersStats is the payload of GET /api/streamers/stats.
 type StreamersStats struct {
-	TotalStreamers      int     `json:"total_streamers"`
-	OnlineStreamers     int     `json:"online_streamers"`
-	OfflineStreamers    int     `json:"offline_streamers"`
-	VerifiedStreamers   int     `json:"verified_streamers"`
-	VerifiedOnline      int     `json:"verified_online"`
-	TotalViewers        int     `json:"total_viewers"`
-	TotalFollowers      int     `json:"total_followers"`
-	OnlinePercentage    float64 `json:"online_percentage"`
-	VerifiedPercentage  float64 `json:"verified_percentage"`
-	LastUpdated         string  `json:"last_updated"`
-	CacheRefreshed      bool    `json:"cache_refreshed"`
+	TotalStreamers     int     `json:"total_streamers"`
+	OnlineStreamers    int     `json:"online_streamers"`
+	OfflineStreamers   int     `json:"offline_streamers"`
+	VerifiedStreamers  int     `json:"verified_streamers"`
+	VerifiedOnline     int     `json:"verified_online"`
+	TotalViewers       int     `json:"total_viewers"`
+	TotalFollowers     int     `json:"total_followers"`
+	OnlinePercentage   float64 `json:"online_percentage"`
+	VerifiedPercentage float64 `json:"verified_percentage"`
+	LastUpdated        string  `json:"last_updated"`
+	CacheRefreshed     bool    `json:"cache_refreshed"`
 }
 
 // BuildStats computes the statistics payload for the given data.
@@ -453,4 +459,3 @@ func ToResponse(data []Streamer) []Response {
 	}
 	return out
 }
-

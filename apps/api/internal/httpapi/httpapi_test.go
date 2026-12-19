@@ -65,6 +65,8 @@ func newFakeStore() *fakeStore {
 	return &fakeStore{users: map[int64]*model.User{}, overlays: map[string]*model.Overlay{}, nextID: 1}
 }
 
+func (*fakeStore) Ping(context.Context) error { return nil }
+
 func (s *fakeStore) putUser(u *model.User) *model.User {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -165,7 +167,6 @@ func (s *fakeStore) CreateTwitchUser(_ context.Context, info store.TwitchUser) (
 		TwitchID:          ptr(info.ID),
 		BroadcasterType:   ptr(info.BroadcasterType),
 		TwitchDisplayName: ptr(info.DisplayName),
-		IsActive:          true,
 	}
 	user.ID = s.nextID
 	s.nextID++
@@ -300,7 +301,7 @@ func ptr(v string) *string {
 
 func strPtr(v string) *string { return &v }
 
-// fakeCache implements CacheAPI and records writes.
+// fakeCache implements cache.Client and records writes.
 type fakeCache struct {
 	mu    sync.Mutex
 	store map[string]string
@@ -496,7 +497,6 @@ func seedUser(t *testing.T, ta *testAPI) (*model.User, *model.Overlay) {
 		Username:          "fixtureuser",
 		TwitchID:          strPtr("99123456"),
 		TwitchDisplayName: strPtr("FixtureUser"),
-		IsActive:          true,
 	})
 	overlay := &model.Overlay{ID: uuid.New(), UserID: user.ID, OverlayType: "valorant", OverlayStyle: "old"}
 	ta.st.putOverlay(overlay)
@@ -584,7 +584,7 @@ func TestUsersMeDeletedUser(t *testing.T) {
 
 func TestUsersMeMissingOverlayFails(t *testing.T) {
 	ta := newTestAPI(t, true, nil)
-	user := ta.st.putUser(&model.User{Username: "nooverlay", IsActive: true})
+	user := ta.st.putUser(&model.User{Username: "nooverlay"})
 	token := issueToken(t, ta.cfg, "HS256", user.ID, time.Now().Add(time.Hour))
 	resp := ta.do(t, "GET", "/api/users/me", nil, map[string]string{"Authorization": token})
 	if resp.StatusCode != 500 {
@@ -671,13 +671,47 @@ func TestOverlayPostPatchAndShape(t *testing.T) {
 	}
 }
 
-func TestOverlayPostEmptyBodyPreserves500(t *testing.T) {
+func TestOverlayAlphaRoundTrip(t *testing.T) {
+	ta := newTestAPI(t, true, nil)
+	user, overlay := seedUser(t, ta)
+	token := issueToken(t, ta.cfg, "HS256", user.ID, time.Now().Add(time.Hour))
+	authz := map[string]string{"Authorization": token}
+	resp := ta.do(t, "POST", "/api/users/me/overlay", []byte(`{
+        "backgroundColor":"#abcdef00", "primaryTextColor":"#112233ff",
+        "winColor":"#00ffe381", "progressBgColor":"#f2f2f24c"
+    }`), authz)
+	if resp.StatusCode != 200 {
+		t.Fatalf("save alpha: %d %s", resp.StatusCode, detail(t, resp))
+	}
+	settings := body(t, resp)["settings"].(map[string]any)
+	if settings["backgroundColor"] != "#abcdef00" || settings["winColor"] != "#00ffe381" {
+		t.Fatalf("alpha missing from settings: %+v", settings)
+	}
+	resp = ta.get(t, "/api/overlay/"+overlay.ID.String())
+	if resp.StatusCode != 200 {
+		t.Fatalf("read alpha: %d %s", resp.StatusCode, detail(t, resp))
+	}
+	data := body(t, resp)
+	if data["background_color"] != "#ABCDEF00" || data["primary_color"] != "#112233FF" ||
+		data["win_color"] != "#00FFE381" || data["progress_bg_color"] != "#F2F2F24C" ||
+		data["text_color"] != "#F2F2F2" {
+		t.Fatal("unexpected public overlay colors")
+	}
+	for _, color := range []string{"#abcdef0", "#abcdef000", "#abcdefgg", "#1234"} {
+		resp = ta.do(t, "POST", "/api/users/me/overlay", []byte(`{"loseColor":"`+color+`"}`), authz)
+		if resp.StatusCode != 422 {
+			t.Fatalf("invalid color %s: got status %d", color, resp.StatusCode)
+		}
+	}
+}
+
+func TestOverlayPostRejectsEmptyBody(t *testing.T) {
 	ta := newTestAPI(t, true, nil)
 	user, _ := seedUser(t, ta)
 	token := issueToken(t, ta.cfg, "HS256", user.ID, time.Now().Add(time.Hour))
 
 	resp := ta.do(t, "POST", "/api/users/me/overlay", []byte(`{}`), map[string]string{"Authorization": token})
-	if resp.StatusCode != 500 || detail(t, resp) != "Internal server error while saving overlay settings" {
+	if resp.StatusCode != 422 || detail(t, resp) != "No overlay settings provided" {
 		t.Fatalf("empty body contract: %d %s", resp.StatusCode, detail(t, resp))
 	}
 }

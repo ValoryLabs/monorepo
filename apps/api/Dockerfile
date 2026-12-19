@@ -1,6 +1,6 @@
 # Multi-stage build: compile a static binary, ship it on a minimal runtime.
 
-FROM golang:1.25.1-alpine AS builder
+FROM golang:1.27.5-alpine AS builder
 
 WORKDIR /src
 

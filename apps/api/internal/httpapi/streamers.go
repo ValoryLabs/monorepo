@@ -62,35 +62,8 @@ func registerStreamers(api huma.API, a *API) {
 	}, a.getMixedSortedStreamers)
 }
 
-// streamerItem is the wire shape of one streamer entry (the cache-only game
-// and title fields are stripped, matching the previous response model).
-type streamerItem struct {
-	Username  string `json:"username"`
-	Followers string `json:"followers"`
-	Img       string `json:"img"`
-	Live      bool   `json:"live"`
-	Verified  bool   `json:"verified"`
-	Viewers   *int   `json:"viewers"`
-}
-
-// streamerList renders a non-nil JSON array.
 type streamerList struct {
-	Body []streamerItem
-}
-
-func toItems(data []service.Streamer) []streamerItem {
-	out := make([]streamerItem, 0, len(data))
-	for _, s := range data {
-		out = append(out, streamerItem{
-			Username:  s.Username,
-			Followers: s.Followers,
-			Img:       s.Img,
-			Live:      s.Live,
-			Verified:  s.Verified,
-			Viewers:   s.Viewers,
-		})
-	}
-	return out
+	Body []service.Response
 }
 
 // loadStreamers fetches the shared cache/refresh data.
@@ -98,7 +71,12 @@ func (a *API) loadStreamers(ctx context.Context, refresh bool) ([]service.Stream
 	if a.deps.Streamers == nil {
 		return nil, service.ErrStreamersUnavailable
 	}
-	return a.deps.Streamers.GetData(ctx, refresh)
+	data, err := a.deps.Streamers.GetData(ctx, refresh)
+	if err != nil {
+		a.log.Warn("streamers refresh failed", "error", err)
+		return nil, apiErr(502, "Failed to fetch Twitch data")
+	}
+	return data, nil
 }
 
 func boolPtr(v bool) *bool { return &v }
@@ -160,7 +138,7 @@ func (a *API) getOnlineStreamers(ctx context.Context, input *struct {
 		return nil, err
 	}
 	online := service.SortOnline(service.FilterStreamers(data, boolPtr(input.VerifiedOnly), boolPtr(true)))
-	items := toItems(service.LimitStreamers(online, limit))
+	items := service.ToResponse(service.LimitStreamers(online, limit))
 	return &streamerList{Body: items}, nil
 }
 
@@ -182,7 +160,7 @@ func (a *API) getAllStreamers(ctx context.Context, input *struct {
 		return nil, err
 	}
 	filtered := service.FilterStreamers(data, boolPtr(input.VerifiedOnly), boolPtr(input.LiveOnly))
-	items := toItems(service.LimitStreamers(service.SortLiveFirst(filtered), limit))
+	items := service.ToResponse(service.LimitStreamers(service.SortLiveFirst(filtered), limit))
 	return &streamerList{Body: items}, nil
 }
 
@@ -225,7 +203,7 @@ func (a *API) getSortedStreamers(ctx context.Context, input *struct {
 	}
 	filtered := service.FilterStreamers(data, boolPtr(input.VerifiedOnly), boolPtr(input.LiveOnly))
 	sorted := service.SortByField(filtered, input.SortBy, input.SortOrder)
-	items := toItems(service.LimitStreamers(sorted, limit))
+	items := service.ToResponse(service.LimitStreamers(sorted, limit))
 	return &streamerList{Body: items}, nil
 }
 
@@ -251,7 +229,7 @@ func (a *API) getTopStreamers(ctx context.Context, input *struct {
 	// "top" is always descending regardless of an order parameter.
 	limit = withLimitDefault(limit, 10)
 	sorted := service.SortByField(filtered, input.By, service.SortDesc)
-	items := toItems(service.LimitStreamers(sorted, limit))
+	items := service.ToResponse(service.LimitStreamers(sorted, limit))
 	return &streamerList{Body: items}, nil
 }
 
@@ -276,6 +254,6 @@ func (a *API) getMixedSortedStreamers(ctx context.Context, input *struct {
 	}
 	filtered := service.FilterStreamers(data, boolPtr(input.VerifiedOnly), nil)
 	sorted := service.SortMixed(filtered, input.PrimarySort, input.SecondarySort, input.SortOrder)
-	items := toItems(service.LimitStreamers(sorted, limit))
+	items := service.ToResponse(service.LimitStreamers(sorted, limit))
 	return &streamerList{Body: items}, nil
 }

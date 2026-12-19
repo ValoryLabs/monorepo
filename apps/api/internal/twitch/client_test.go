@@ -145,7 +145,10 @@ func TestStreamsStatusDefaultsForMissing(t *testing.T) {
 		})
 	})
 
-	status := c.GetStreamsStatus(context.Background(), []string{"alice", "bob"})
+	status, err := c.GetStreamsStatus(context.Background(), []string{"alice", "bob"})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !status["alice"].Live || status["alice"].Viewers == nil || *status["alice"].Viewers != 42 {
 		t.Fatalf("alice stream wrong: %+v", status["alice"])
 	}
@@ -178,7 +181,10 @@ func TestUsersInfoFollowersAndVerified(t *testing.T) {
 		}
 	})
 
-	users := c.GetUsersInfo(context.Background(), []string{"partner", "plain"})
+	users, err := c.GetUsersInfo(context.Background(), []string{"partner", "plain"})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if followerCalls != 2 {
 		t.Fatalf("follower counts need one request per user, got %d", followerCalls)
 	}
@@ -224,7 +230,7 @@ func TestTransportFailureIs502Mapped(t *testing.T) {
 	}
 }
 
-func TestFollowerFailureDefaultsToZero(t *testing.T) {
+func TestFollowerFailureRejectsPartialSnapshot(t *testing.T) {
 	c, _, _ := newTestClient(t, nil, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/helix/users" {
 			_ = json.NewEncoder(w).Encode(map[string]any{
@@ -235,9 +241,9 @@ func TestFollowerFailureDefaultsToZero(t *testing.T) {
 		w.WriteHeader(http.StatusInternalServerError)
 	})
 
-	users := c.GetUsersInfo(context.Background(), []string{"one"})
-	if users["one"].Followers != 0 {
-		t.Fatalf("failed follower fetch must default to 0: %+v", users["one"])
+	_, err := c.GetUsersInfo(context.Background(), []string{"one"})
+	if !errors.Is(err, ErrExternal) {
+		t.Fatalf("expected follower request failure, got %v", err)
 	}
 }
 

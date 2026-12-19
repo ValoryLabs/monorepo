@@ -27,8 +27,6 @@ const (
 	DefaultRedisPassword = "valory_password"
 	DefaultRedisIP       = "localhost"
 	DefaultRedisPort     = 6379
-
-	DefaultCacheTTL = 60 * 60 * 24 * 31 // 31 days
 )
 
 // Environment variable names, kept identical to the Python backend.
@@ -69,7 +67,7 @@ type Config struct {
 	RedisIP       string
 	RedisPort     int
 
-	CacheTTL int
+	AuthCookieDomain string
 }
 
 // Load resolves the configuration. envPath optionally forces a specific .env
@@ -89,16 +87,18 @@ func Load(envPath string) (Config, error) {
 	}
 	cfg.Debug = debug
 
-	cacheTTL, err := getInt("CACHE_TTL", DefaultCacheTTL)
-	if err != nil {
-		return Config{}, err
-	}
-	cfg.CacheTTL = cacheTTL
+	cfg.AuthCookieDomain = strings.TrimSpace(os.Getenv("COOKIE_DOMAIN"))
 
 	cfg.SecretKey = getRequiredName(EnvSecretKey)
 	cfg.Algorithm = getRequiredName(EnvAlgorithm)
-	cfg.AppFrontend = getRequiredName(EnvAppFrontend)
-	cfg.AppBackend = getRequiredName(EnvAppBackend)
+	cfg.AppFrontend, err = appHost(EnvAppFrontend, cfg.oauthScheme())
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.AppBackend, err = appHost(EnvAppBackend, cfg.oauthScheme())
+	if err != nil {
+		return Config{}, err
+	}
 
 	cfg.TwitchClientID = getRequiredName(EnvTwitchClientID)
 	cfg.TwitchClientSecret = getRequiredName(EnvTwitchSecret)
@@ -192,6 +192,19 @@ func (c Config) validateProduction() error {
 	return nil
 }
 
+// appHost accepts either host[:port] or an origin matching the deployment mode.
+func appHost(name, scheme string) (string, error) {
+	raw := strings.TrimSpace(os.Getenv(name))
+	if raw == "" {
+		return "", nil
+	}
+	u, err := url.Parse(scheme + strings.TrimPrefix(raw, scheme))
+	if err != nil || u.Hostname() == "" || u.User != nil || (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" {
+		return "", fmt.Errorf("%s must be a host or a %s origin", name, scheme)
+	}
+	return u.Host, nil
+}
+
 // oauthScheme is https in production and http in DEBUG, where the backend is
 // exposed directly without a TLS-terminating reverse proxy.
 func (c Config) oauthScheme() string {
@@ -245,10 +258,18 @@ func (c Config) RedisUsername() string {
 
 // CookieDomain is the cookie domain used by the auth endpoints.
 func (c Config) CookieDomain() string {
+	if c.AuthCookieDomain != "" {
+		return c.AuthCookieDomain
+	}
 	if c.Debug {
 		return "localhost"
 	}
-	return ".valory.su"
+	frontend := (&url.URL{Host: c.AppFrontend}).Hostname()
+	backend := (&url.URL{Host: c.AppBackend}).Hostname()
+	if frontend != "" && strings.HasSuffix(backend, "."+frontend) {
+		return "." + frontend
+	}
+	return ""
 }
 
 // JWTKeys derives the signing and verification keys for the configured

@@ -26,7 +26,7 @@ const (
 
 // Cache key namespace. Versioned so stale entries from the Python DAO layer
 // (different serialization) are never read.
-func userCacheKeyByID(id int64) string          { return fmt.Sprintf("valory:go:v1:user:id:%d", id) }
+func userCacheKeyByID(id int64) string { return fmt.Sprintf("valory:go:v1:user:id:%d", id) }
 func userCacheKeyByTwitch(twitchID string) string {
 	return "valory:go:v1:user:twitch:" + twitchID
 }
@@ -38,11 +38,11 @@ func overlayCacheKeyByUser(userID int64) string {
 // TwitchUser carries the fields needed to create a local account from the
 // Twitch /helix/users response.
 type TwitchUser struct {
-	ID               string
-	Login            string
-	ProfileImageURL  string
-	BroadcasterType  string
-	DisplayName      string
+	ID              string
+	Login           string
+	ProfileImageURL string
+	BroadcasterType string
+	DisplayName     string
 }
 
 // ErrMultipleOverlays is returned when a user owns more than one overlay; the
@@ -101,7 +101,6 @@ func (s *Store) CreateTwitchUser(ctx context.Context, info TwitchUser) (*model.U
 		TwitchID:          strPtr(info.ID),
 		BroadcasterType:   strPtr(info.BroadcasterType),
 		TwitchDisplayName: strPtr(info.DisplayName),
-		IsActive:          true,
 	}
 
 	err := s.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

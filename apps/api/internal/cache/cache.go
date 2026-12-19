@@ -14,9 +14,6 @@ import (
 // ErrMiss reports a missing key.
 var ErrMiss = errors.New("cache miss")
 
-// ErrNotConnected reports an unusable cache backend.
-var ErrNotConnected = errors.New("cache not connected")
-
 // Client is the subset of cache operations the backend needs.
 type Client interface {
 	Get(ctx context.Context, key string) (string, error)
@@ -68,24 +65,3 @@ func (c *Redis) Incr(ctx context.Context, key string) (int64, error) {
 func (c *Redis) Expire(ctx context.Context, key string, ttl time.Duration) error {
 	return c.rdb.Expire(ctx, key, ttl).Err()
 }
-
-// Noop is a cache that never stores anything. Reads miss, writes are dropped.
-type Noop struct{}
-
-// Get always misses.
-func (Noop) Get(context.Context, string) (string, error) { return "", ErrMiss }
-
-// SetEx discards the value.
-func (Noop) SetEx(context.Context, string, string, time.Duration) error { return nil }
-
-// Del discards the keys.
-func (Noop) Del(context.Context, ...string) error { return nil }
-
-// Ping always fails: the no-op cache has no backend.
-func (Noop) Ping(context.Context) error { return ErrNotConnected }
-
-// Incr always fails: the no-op cache has no backend.
-func (Noop) Incr(context.Context, string) (int64, error) { return 0, ErrNotConnected }
-
-// Expire always fails: the no-op cache has no backend.
-func (Noop) Expire(context.Context, string, time.Duration) error { return ErrNotConnected }

@@ -12,6 +12,7 @@ import (
 	"github.com/danielgtaylor/huma/v2/adapters/humafiber"
 	"github.com/gofiber/fiber/v2"
 
+	"github.com/ValoryLabs/monorepo/apps/api/internal/cache"
 	"github.com/ValoryLabs/monorepo/apps/api/internal/config"
 	"github.com/ValoryLabs/monorepo/apps/api/internal/model"
 	"github.com/ValoryLabs/monorepo/apps/api/internal/scheduler"
@@ -30,6 +31,7 @@ const (
 
 // StoreAPI is the persistence surface used by the handlers.
 type StoreAPI interface {
+	Ping(context.Context) error
 	FindUserByID(ctx context.Context, id int64) (*model.User, error)
 	FindUserByTwitchID(ctx context.Context, twitchID string) (*model.User, error)
 	CreateTwitchUser(ctx context.Context, info store.TwitchUser) (*model.User, error)
@@ -40,21 +42,11 @@ type StoreAPI interface {
 	SaveOverlaySettings(ctx context.Context, userID int64, patch map[string]any) (*model.Overlay, error)
 }
 
-// CacheAPI is the optional cache used for OAuth state, tokens and counters.
-type CacheAPI interface {
-	Get(ctx context.Context, key string) (string, error)
-	SetEx(ctx context.Context, key, value string, ttl time.Duration) error
-	Del(ctx context.Context, keys ...string) error
-	Incr(ctx context.Context, key string) (int64, error)
-	Expire(ctx context.Context, key string, ttl time.Duration) error
-	Ping(ctx context.Context) error
-}
-
 // Dependencies carries everything the handlers need. The scheduler may be nil
 // (tests disable it); the cache may be nil (degrade to DB-only behavior).
 type Dependencies struct {
 	Store     StoreAPI
-	Cache     CacheAPI
+	Cache     cache.Client
 	Twitch    *twitch.Client
 	Streamers *service.StreamersService
 	Scheduler *scheduler.Scheduler
@@ -295,4 +287,3 @@ type redirectOutput struct {
 	Status   int    `json:"-"`
 	Location string `header:"Location"`
 }
-

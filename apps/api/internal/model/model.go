@@ -20,7 +20,6 @@ type User struct {
 	TwitchDisplayName *string   `gorm:"column:twitch_display_name;type:varchar(100)" json:"twitch_display_name"`
 	RiotID            *string   `gorm:"column:riot_id;type:varchar(100)" json:"riot_id"`
 	HdevAPIKey        *string   `gorm:"column:hdev_api_key;type:varchar(200)" json:"hdev_api_key"`
-	IsActive          bool      `gorm:"column:is_active;not null;default:true" json:"is_active"`
 	CreatedAt         time.Time `gorm:"column:created_at;not null" json:"created_at"`
 	UpdatedAt         time.Time `gorm:"column:updated_at;not null" json:"updated_at"`
 	Overlays          []Overlay `gorm:"foreignKey:UserID;references:ID;constraint:OnDelete:CASCADE" json:"overlays,omitempty"`
@@ -34,15 +33,17 @@ func (User) TableName() string { return "users" }
 type Overlay struct {
 	ID uuid.UUID `gorm:"column:id;type:uuid;primaryKey" json:"id"`
 
-	UserID int64 `gorm:"column:user_id;not null;index:ix_overlays_user_id" json:"user_id"`
+	UserID int64 `gorm:"column:user_id;not null;uniqueIndex:uq_overlays_user_id" json:"user_id"`
 
 	// OverlayType is the overlay category (valorant today; spotify, fortnite,
 	// pubg later). OverlayStyle is the style preset within one category.
 	OverlayType string `gorm:"column:overlay_type;type:varchar(20);not null;default:'valorant'" json:"overlay_type"`
 
+	GoalTier     int    `gorm:"column:goal_tier;not null;default:24" json:"goal_tier"`
+	TickerMask   int    `gorm:"column:ticker_mask;not null;default:31" json:"ticker_mask"`
 	OverlayStyle string `gorm:"column:overlay_style;type:varchar(20);not null;default:'old'" json:"overlay_style"`
 
-	BackgroundColor            string `gorm:"column:background_color;type:varchar(7);not null;default:'#07090E'" json:"background_color"`
+	BackgroundColor            string `gorm:"column:background_color;type:varchar(9);not null;default:'#07090E'" json:"background_color"`
 	DisabledBackground         bool   `gorm:"column:disabled_background;not null;default:false" json:"disabled_background"`
 	DisabledBorder             bool   `gorm:"column:disabled_border;not null;default:false" json:"disabled_border"`
 	DisabledBackgroundGradient bool   `gorm:"column:disabled_background_gradient;not null;default:false" json:"disabled_background_gradient"`
@@ -51,19 +52,19 @@ type Overlay struct {
 	DisabledLeaderboardPlace   bool   `gorm:"column:disabled_leaderboard_place;not null;default:false" json:"disabled_leaderboard_place"`
 	DisabledPeakRR             bool   `gorm:"column:disabled_peak_rr;not null;default:false" json:"disabled_peak_rr"`
 
-	TextColor    string `gorm:"column:text_color;type:varchar(7);not null;default:'#f2f2f2'" json:"text_color"`
-	PrimaryColor string `gorm:"column:primary_color;type:varchar(7);not null;default:'#f2f2f2'" json:"primary_color"`
+	TextColor    string `gorm:"column:text_color;type:varchar(9);not null;default:'#f2f2f2'" json:"text_color"`
+	PrimaryColor string `gorm:"column:primary_color;type:varchar(9);not null;default:'#f2f2f2'" json:"primary_color"`
 	OverlayFont  string `gorm:"column:overlay_font;type:varchar(50);not null;default:'Inter'" json:"overlay_font"`
 
-	WinColor  string `gorm:"column:win_color;type:varchar(7);not null;default:'#00FFE3'" json:"win_color"`
-	LoseColor string `gorm:"column:lose_color;type:varchar(7);not null;default:'#FF7986'" json:"lose_color"`
+	WinColor  string `gorm:"column:win_color;type:varchar(9);not null;default:'#00FFE3'" json:"win_color"`
+	LoseColor string `gorm:"column:lose_color;type:varchar(9);not null;default:'#FF7986'" json:"lose_color"`
 
 	DisabledWinLose         bool `gorm:"column:disabled_win_lose;not null;default:false" json:"disabled_win_lose"`
 	DisabledLastMatchPoints bool `gorm:"column:disabled_last_match_points;not null;default:false" json:"disabled_last_match_points"`
 
 	DisabledProgress bool   `gorm:"column:disabled_progress;not null;default:false" json:"disabled_progress"`
-	ProgressColor    string `gorm:"column:progress_color;type:varchar(7);not null;default:'#00FFE3'" json:"progress_color"`
-	ProgressBgColor  string `gorm:"column:progress_bg_color;type:varchar(7);not null;default:'#f2f2f2'" json:"progress_bg_color"`
+	ProgressColor    string `gorm:"column:progress_color;type:varchar(9);not null;default:'#00FFE3'" json:"progress_color"`
+	ProgressBgColor  string `gorm:"column:progress_bg_color;type:varchar(9);not null;default:'#f2f2f2'" json:"progress_bg_color"`
 
 	IsActive bool `gorm:"column:is_active;not null;default:true" json:"is_active"`
 

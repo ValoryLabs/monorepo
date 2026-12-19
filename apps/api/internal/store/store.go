@@ -5,6 +5,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -18,13 +19,13 @@ import (
 	"github.com/ValoryLabs/monorepo/apps/api/internal/cache"
 	"github.com/ValoryLabs/monorepo/apps/api/internal/config"
 	"github.com/ValoryLabs/monorepo/apps/api/internal/model"
+	"github.com/ValoryLabs/monorepo/apps/api/migrations"
 )
 
 // Store wraps the database connection and the optional Redis cache.
 type Store struct {
 	DB  *gorm.DB
 	rdb cache.Client
-	cfg config.Config
 	log *slog.Logger
 }
 
@@ -57,7 +58,7 @@ func Open(ctx context.Context, cfg config.Config, rdb cache.Client, log *slog.Lo
 		return nil, fmt.Errorf("ping database: %w", err)
 	}
 
-	return &Store{DB: db, rdb: rdb, cfg: cfg, log: log}, nil
+	return &Store{DB: db, rdb: rdb, log: log}, nil
 }
 
 // Close releases the database connection.
@@ -72,25 +73,19 @@ func (s *Store) Close() error {
 	return sqlDB.Close()
 }
 
-// Migrate applies the baseline SQL transactionally under an advisory lock.
-// It never drops, truncates or rewrites existing tables or data; an existing
-// schema that diverges from the expected columns is reported as an error.
-func (s *Store) Migrate(ctx context.Context, baselineSQL string) error {
-	return s.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		// Serialize concurrent migrations across processes.
-		if err := tx.Exec("SELECT pg_advisory_xact_lock(hashtext('valory-go-migrate'))").Error; err != nil {
-			return fmt.Errorf("acquire advisory lock: %w", err)
-		}
-
-		if err := tx.Exec(baselineSQL).Error; err != nil {
-			return fmt.Errorf("apply baseline schema: %w", err)
-		}
-
-		if err := verifySchema(tx); err != nil {
-			return fmt.Errorf("schema verification failed (no data was changed): %w", err)
-		}
-		return nil
-	})
+// Migrate applies pending migrations and checks the resulting schema before serving.
+func (s *Store) Migrate(ctx context.Context) error {
+	db, err := s.DB.DB()
+	if err != nil {
+		return err
+	}
+	if err := migrations.Up(ctx, db); err != nil {
+		return err
+	}
+	if err := verifySchema(s.DB.WithContext(ctx)); err != nil {
+		return fmt.Errorf("schema verification after migration: %w", err)
+	}
+	return nil
 }
 
 // expectedColumn describes a required column and its acceptable shape.
@@ -115,14 +110,15 @@ func buildExpectedColumns() []expectedColumn {
 		{"users", "twitch_display_name", "character varying", 100, tnt, false},
 		{"users", "riot_id", "character varying", 100, tnt, false},
 		{"users", "hdev_api_key", "character varying", 200, tnt, false},
-		{"users", "is_active", "boolean", 0, tnn, false},
 		{"users", "created_at", "timestamp with time zone", 0, tnn, false},
 		{"users", "updated_at", "timestamp with time zone", 0, tnn, false},
 		{"overlays", "id", "uuid", 0, tnn, false},
 		{"overlays", "user_id", "integer", 0, tnn, false},
 		{"overlays", "overlay_type", "character varying", 20, tnn, false},
+		{"overlays", "goal_tier", "integer", 0, tnn, false},
+		{"overlays", "ticker_mask", "integer", 0, tnn, false},
 		{"overlays", "overlay_style", "character varying", 20, tnn, false},
-		{"overlays", "background_color", "character varying", 7, tnn, false},
+		{"overlays", "background_color", "character varying", 9, tnn, false},
 		{"overlays", "disabled_background", "boolean", 0, tnn, false},
 		{"overlays", "disabled_border", "boolean", 0, tnn, false},
 		{"overlays", "disabled_background_gradient", "boolean", 0, tnn, false},
@@ -130,16 +126,16 @@ func buildExpectedColumns() []expectedColumn {
 		{"overlays", "disabled_peak_rank_icon", "boolean", 0, tnn, false},
 		{"overlays", "disabled_leaderboard_place", "boolean", 0, tnn, false},
 		{"overlays", "disabled_peak_rr", "boolean", 0, tnn, false},
-		{"overlays", "text_color", "character varying", 7, tnn, false},
-		{"overlays", "primary_color", "character varying", 7, tnn, false},
+		{"overlays", "text_color", "character varying", 9, tnn, false},
+		{"overlays", "primary_color", "character varying", 9, tnn, false},
 		{"overlays", "overlay_font", "character varying", 50, tnn, false},
-		{"overlays", "win_color", "character varying", 7, tnn, false},
-		{"overlays", "lose_color", "character varying", 7, tnn, false},
+		{"overlays", "win_color", "character varying", 9, tnn, false},
+		{"overlays", "lose_color", "character varying", 9, tnn, false},
 		{"overlays", "disabled_win_lose", "boolean", 0, tnn, false},
 		{"overlays", "disabled_last_match_points", "boolean", 0, tnn, false},
 		{"overlays", "disabled_progress", "boolean", 0, tnn, false},
-		{"overlays", "progress_color", "character varying", 7, tnn, false},
-		{"overlays", "progress_bg_color", "character varying", 7, tnn, false},
+		{"overlays", "progress_color", "character varying", 9, tnn, false},
+		{"overlays", "progress_bg_color", "character varying", 9, tnn, false},
 		{"overlays", "is_active", "boolean", 0, tnn, false},
 		{"overlays", "created_at", "timestamp with time zone", 0, tnn, false},
 		{"overlays", "updated_at", "timestamp with time zone", 0, tnn, false},
@@ -149,29 +145,28 @@ func buildExpectedColumns() []expectedColumn {
 
 // requiredConstraints must exist by name on the expected table.
 var requiredConstraints = map[string]string{ // constraint name -> table
-	"users_pkey":                   "users",
-	"uq_users_twitch_id":           "users",
-	"ck_users_username_format":     "users",
-	"ck_users_avatar_url_format":   "users",
-	"overlays_pkey":                "overlays",
-	"fk_overlays_user_id_users":    "overlays",
-	"ck_overlay_style_enum":        "overlays",
-	"ck_overlay_background_color_hex": "overlays",
-	"ck_overlay_text_color_hex":    "overlays",
-	"ck_overlay_primary_color_hex": "overlays",
-	"ck_overlay_win_color_hex":     "overlays",
-	"ck_overlay_lose_color_hex":    "overlays",
-	"ck_overlay_progress_color_hex": "overlays",
+	"users_pkey":                       "users",
+	"uq_users_twitch_id":               "users",
+	"ck_users_username_format":         "users",
+	"ck_users_avatar_url_format":       "users",
+	"overlays_pkey":                    "overlays",
+	"fk_overlays_user_id_users":        "overlays",
+	"ck_overlay_type_enum":             "overlays",
+	"ck_overlay_style_enum":            "overlays",
+	"ck_overlay_background_color_hex":  "overlays",
+	"ck_overlay_text_color_hex":        "overlays",
+	"ck_overlay_primary_color_hex":     "overlays",
+	"ck_overlay_win_color_hex":         "overlays",
+	"ck_overlay_lose_color_hex":        "overlays",
+	"ck_overlay_progress_color_hex":    "overlays",
 	"ck_overlay_progress_bg_color_hex": "overlays",
-	"ck_overlay_font_format":       "overlays",
+	"ck_overlay_font_format":           "overlays",
 }
 
 // requiredIndexes must exist by name.
 var requiredIndexes = []string{
 	"ix_users_username",
-	"ix_users_active_created",
 	"ix_users_twitch_lookup",
-	"ix_overlays_user_id",
 	"ix_overlays_user_active",
 	"ix_overlays_style_created",
 	"ix_overlays_updated_desc",
@@ -198,16 +193,11 @@ func verifySchema(tx *gorm.DB) error {
 			  WHERE table_schema = current_schema() AND table_name = ? AND column_name = ?`,
 			col.table, col.name,
 		).Row().Scan(&dataType, &charMaxLen, &nullable, &columnDef)
-		if errors.Is(err, gorm.ErrRecordNotFound) || dataType == "" {
+		if errors.Is(err, sql.ErrNoRows) {
 			problems = append(problems, fmt.Sprintf("%s.%s: column is missing", col.table, col.name))
 			continue
 		}
 		if err != nil {
-			// gorm Raw().Row().Scan returns sql.ErrNoRows wrapped; detect by message.
-			if strings.Contains(err.Error(), "no rows in result set") {
-				problems = append(problems, fmt.Sprintf("%s.%s: column is missing", col.table, col.name))
-				continue
-			}
 			return err
 		}
 		if dataType != col.dataType {
@@ -247,6 +237,19 @@ func verifySchema(tx *gorm.DB) error {
 	}
 
 	// Index checks.
+	var uniqueOwner bool
+	if err := tx.Raw(`SELECT EXISTS (
+		SELECT FROM pg_index i
+		JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0]
+		WHERE i.indrelid = to_regclass('overlays') AND a.attname = 'user_id'
+		  AND i.indisunique AND i.indisvalid AND i.indimmediate
+		  AND i.indnkeyatts = 1 AND i.indpred IS NULL
+	)`).Row().Scan(&uniqueOwner); err != nil {
+		return err
+	}
+	if !uniqueOwner {
+		problems = append(problems, "overlays.user_id needs a unique index")
+	}
 	for _, name := range requiredIndexes {
 		var count int64
 		if err := tx.Raw(
@@ -267,24 +270,12 @@ func verifySchema(tx *gorm.DB) error {
 	return nil
 }
 
-// EnsureTables reports a missing baseline schema so operators run the migrate
-// command; it performs no writes.
-func (s *Store) EnsureTables(ctx context.Context) error {
-	for _, table := range []string{"users", "overlays"} {
-		var count int64
-		err := s.DB.WithContext(ctx).Raw(
-			`SELECT count(*) FROM information_schema.tables
-			  WHERE table_schema = current_schema() AND table_name = ?`,
-			table,
-		).Scan(&count).Error
-		if err != nil {
-			return err
-		}
-		if count == 0 {
-			return fmt.Errorf("database schema is not initialized: table %q is missing; run the migrate command first", table)
-		}
+func (s *Store) Ping(ctx context.Context) error {
+	db, err := s.DB.DB()
+	if err != nil {
+		return err
 	}
-	return nil
+	return db.PingContext(ctx)
 }
 
 // DefaultOverlay returns the default overlay configuration created for new users.

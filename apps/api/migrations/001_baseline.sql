@@ -1,4 +1,4 @@
--- 001_baseline.sql
+-- +goose Up
 -- Full schema previously produced by the SQLAlchemy models (apps/api/app/models).
 -- Idempotent: CREATE ... IF NOT EXISTS. Never drops, truncates or rewrites
 -- existing tables, rows or identifiers.
@@ -12,7 +12,6 @@ CREATE TABLE IF NOT EXISTS users (
     twitch_display_name varchar(100) NULL,
     riot_id             varchar(100) NULL,
     hdev_api_key        varchar(200) NULL,
-    is_active           boolean      NOT NULL DEFAULT true,
     created_at          timestamptz  NOT NULL DEFAULT now(),
     updated_at          timestamptz  NOT NULL DEFAULT now(),
     CONSTRAINT users_pkey PRIMARY KEY (id),
@@ -24,13 +23,11 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE INDEX IF NOT EXISTS ix_users_username ON users USING btree (username);
-CREATE INDEX IF NOT EXISTS ix_users_active_created ON users USING btree (is_active, created_at);
 CREATE INDEX IF NOT EXISTS ix_users_twitch_lookup ON users USING btree (twitch_id, twitch_display_name);
 
 COMMENT ON TABLE users IS 'Users of the VALORY.SU application';
 COMMENT ON COLUMN users.id IS 'Unique identifier for the user';
 COMMENT ON COLUMN users.username IS 'Unique username for application login';
-COMMENT ON COLUMN users.is_active IS 'Account status flag - False for suspended/deleted accounts';
 COMMENT ON COLUMN users.created_at IS 'Account creation timestamp';
 COMMENT ON COLUMN users.updated_at IS 'Last account modification timestamp';
 
@@ -89,7 +86,6 @@ CREATE TABLE IF NOT EXISTS overlays (
 -- databases already have it from the CREATE TABLE above.
 ALTER TABLE overlays ADD COLUMN IF NOT EXISTS overlay_type varchar(20) NOT NULL DEFAULT 'valorant';
 
-CREATE INDEX IF NOT EXISTS ix_overlays_user_id ON overlays USING btree (user_id);
 CREATE INDEX IF NOT EXISTS ix_overlays_user_active ON overlays USING btree (user_id, is_active);
 CREATE INDEX IF NOT EXISTS ix_overlays_style_created ON overlays USING btree (overlay_style, created_at);
 CREATE INDEX IF NOT EXISTS ix_overlays_updated_desc ON overlays USING btree (updated_at DESC);

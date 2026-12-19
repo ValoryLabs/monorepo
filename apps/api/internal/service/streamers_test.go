@@ -16,11 +16,11 @@ import (
 
 func TestFormatFollowerCountMatchesPython(t *testing.T) {
 	cases := map[int]string{
-		999:      "999",
-		1000:     "1.0k",
-		1234:     "1.2k",
-		1500:     "1.5k",
-		999_999:  "1000.0k", // float formatting of the previous backend
+		999:       "999",
+		1000:      "1.0k",
+		1234:      "1.2k",
+		1500:      "1.5k",
+		999_999:   "1000.0k", // float formatting of the previous backend
 		1_000_000: "1.0M",
 		1_234_567: "1.2M",
 		2_500_000: "2.5M",
@@ -254,7 +254,7 @@ func (f *fakeTwitch) slow(ctx context.Context) {
 	}
 }
 
-func (f *fakeTwitch) GetStreamsStatus(ctx context.Context, names []string) map[string]twitch.StreamInfo {
+func (f *fakeTwitch) GetStreamsStatus(ctx context.Context, names []string) (map[string]twitch.StreamInfo, error) {
 	f.calls.Add(1)
 	f.slow(ctx)
 	out := map[string]twitch.StreamInfo{}
@@ -265,10 +265,10 @@ func (f *fakeTwitch) GetStreamsStatus(ctx context.Context, names []string) map[s
 			out[n] = twitch.StreamInfo{}
 		}
 	}
-	return out
+	return out, nil
 }
 
-func (f *fakeTwitch) GetUsersInfo(ctx context.Context, names []string) map[string]twitch.UserInfo {
+func (f *fakeTwitch) GetUsersInfo(ctx context.Context, names []string) (map[string]twitch.UserInfo, error) {
 	f.calls.Add(1)
 	f.slow(ctx)
 	out := map[string]twitch.UserInfo{}
@@ -277,7 +277,7 @@ func (f *fakeTwitch) GetUsersInfo(ctx context.Context, names []string) map[strin
 			out[n] = u
 		}
 	}
-	return out
+	return out, nil
 }
 
 func newTestService(client *fakeTwitch, cacheClient cache.Client) *StreamersService {
@@ -293,10 +293,10 @@ func newFakeTwitch() *fakeTwitch {
 			"livePlain":    {Live: true, Viewers: &v20},
 		},
 		users: map[string]twitch.UserInfo{
-			"liveVerified":     {ID: "1", Login: "liveVerified", Followers: 1234, Verified: true, ProfileImageURL: "https://img/1", BroadcasterType: "partner"},
-			"livePlain":        {ID: "2", Login: "livePlain", Followers: 900, ProfileImageURL: "https://img/2"},
-			"offlineVerified":  {ID: "3", Login: "offlineVerified", Followers: 1_000_000, Verified: true, ProfileImageURL: "https://img/3", BroadcasterType: "partner"},
-			"OfflinePlain":     {ID: "4", Login: "OfflinePlain", Followers: 999, ProfileImageURL: "https://img/4"},
+			"liveVerified":    {ID: "1", Followers: 1234, Verified: true, ProfileImageURL: "https://img/1"},
+			"livePlain":       {ID: "2", Followers: 900, ProfileImageURL: "https://img/2"},
+			"offlineVerified": {ID: "3", Followers: 1_000_000, Verified: true, ProfileImageURL: "https://img/3"},
+			"OfflinePlain":    {ID: "4", Followers: 999, ProfileImageURL: "https://img/4"},
 		},
 	}
 }
@@ -306,7 +306,10 @@ func TestServiceUpdateBuildsCacheShape(t *testing.T) {
 	mem := newFakeCache()
 	svc := newTestService(client, mem)
 
-	data := svc.Update(context.Background())
+	data, err := svc.Update(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(data) != 4 {
 		t.Fatalf("expected all usernames, got %d", len(data))
 	}

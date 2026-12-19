@@ -2,6 +2,8 @@ package httpapi
 
 import (
 	"context"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/gofiber/fiber/v2"
@@ -112,6 +114,10 @@ func (a *API) setRiotID(ctx context.Context, input *struct {
 		return nil, err
 	}
 
+	input.Body.RiotID = strings.TrimSpace(input.Body.RiotID)
+	if utf8.RuneCountInString(input.Body.RiotID) > 100 {
+		return nil, apiErr(422, "Riot ID exceeds 100 characters")
+	}
 	if input.Body.RiotID == "" {
 		a.log.Warn("Riot ID is empty")
 		return nil, apiErr(400, "Riot ID is empty")
@@ -140,6 +146,10 @@ func (a *API) setHdevAPIKey(ctx context.Context, input *struct {
 		return nil, err
 	}
 
+	input.Body.HdevAPIKey = strings.TrimSpace(input.Body.HdevAPIKey)
+	if utf8.RuneCountInString(input.Body.HdevAPIKey) > 200 {
+		return nil, apiErr(422, "HDEV API key exceeds 200 characters")
+	}
 	if input.Body.HdevAPIKey == "" {
 		a.log.Warn("HDEV API key is empty")
 		return nil, apiErr(400, "HDEV API key is empty")
@@ -169,6 +179,8 @@ type overlaySettingsRequest struct {
 	_ struct{} `additionalProperties:"true"`
 
 	OverlayType                *string `json:"overlayType,omitempty"`
+	GoalTier                   *int    `json:"goalTier,omitempty"`
+	TickerMask                 *int    `json:"tickerMask,omitempty"`
 	OverlayStyle               *string `json:"overlayStyle,omitempty"`
 	BackgroundColor            *string `json:"backgroundColor,omitempty"`
 	DisabledBackground         *bool   `json:"disabledBackground,omitempty"`
@@ -197,6 +209,12 @@ func (r *overlaySettingsRequest) patch() map[string]any {
 	set := func(column string, v any) { patch[column] = v }
 	if r.OverlayType != nil {
 		set("overlay_type", *r.OverlayType)
+	}
+	if r.GoalTier != nil {
+		set("goal_tier", *r.GoalTier)
+	}
+	if r.TickerMask != nil {
+		set("ticker_mask", *r.TickerMask)
 	}
 	if r.OverlayStyle != nil {
 		set("overlay_style", *r.OverlayStyle)
@@ -274,6 +292,8 @@ type overlaySettingsBody struct {
 func overlaySettingsMap(o *model.Overlay) map[string]any {
 	return map[string]any{
 		"overlayType":                o.OverlayType,
+		"goalTier":                   o.GoalTier,
+		"tickerMask":                 o.TickerMask,
 		"overlayStyle":               o.OverlayStyle,
 		"backgroundColor":            o.BackgroundColor,
 		"disabledBackground":         o.DisabledBackground,
@@ -285,7 +305,7 @@ func overlaySettingsMap(o *model.Overlay) map[string]any {
 		"disabledPeakRR":             o.DisabledPeakRR,
 		"textColor":                  o.TextColor,
 		"primaryTextColor":           o.PrimaryColor,
-		"overlayFont":                o.OverlayFont,
+		"overlayFont":                displayFont(o.OverlayFont),
 		"winColor":                   o.WinColor,
 		"loseColor":                  o.LoseColor,
 		"disabledWinLose":            o.DisabledWinLose,
@@ -311,12 +331,39 @@ func (a *API) saveOverlaySettings(ctx context.Context, input *struct {
 		return nil, err
 	}
 
-	patch := input.Body.patch()
+	r := &input.Body
+	if r.OverlayFont != nil && !allowedFonts[*r.OverlayFont] {
+		return nil, apiErr(422, "Unsupported overlay font")
+	}
+	if r.OverlayType != nil && *r.OverlayType != "valorant" {
+		return nil, apiErr(422, "Unsupported overlay type")
+	}
+	if r.GoalTier != nil && (*r.GoalTier < 3 || *r.GoalTier > 27) {
+		return nil, apiErr(422, "Invalid goal tier")
+	}
+	if r.TickerMask != nil && (*r.TickerMask < 1 || *r.TickerMask > 31) {
+		return nil, apiErr(422, "Invalid ticker fields")
+	}
+	if r.OverlayStyle != nil {
+		switch *r.OverlayStyle {
+		case "old", "new", "minimal", "session", "history", "form", "last_match", "ticker", "rank_goal", "alerts", "new_v2",
+			"chip", "corner_tag", "vertical_totem", "pure_type", "pixel_badge",
+			"vct_lower_third", "tactical_bracket", "split_capsule", "broadcast_ticker",
+			"match_scorestrip", "radial_gauge", "road_to_next_tier", "rr_sparkline",
+			"session_grid", "peak_vs_now", "frost_glass", "cam_frame_bar", "agent_card":
+		default:
+			return nil, apiErr(422, "Unsupported overlay style")
+		}
+	}
+	for _, color := range []*string{r.BackgroundColor, r.TextColor, r.PrimaryTextColor,
+		r.WinColor, r.LoseColor, r.ProgressColor, r.ProgressBgColor} {
+		if color != nil && !hexColorPattern.MatchString(*color) {
+			return nil, apiErr(422, "Expected overlay color in #RRGGBB or #RRGGBBAA format")
+		}
+	}
+	patch := r.patch()
 	if len(patch) == 0 {
-		// The previous route caught its own 400 in a blanket except and
-		// surfaced it as this 500; the contract is preserved.
-		a.log.Warn("No overlay settings provided")
-		return nil, apiErr(500, "Internal server error while saving overlay settings")
+		return nil, apiErr(422, "No overlay settings provided")
 	}
 
 	saved, err := a.deps.Store.SaveOverlaySettings(ctx, user.ID, patch)

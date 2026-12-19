@@ -17,6 +17,30 @@ func registerUtils(api huma.API, a *API) {
 		Summary:     "Проверить работоспособность сервиса",
 		Tags:        []string{"Utilities"},
 	}, a.ping)
+	huma.Register(api, huma.Operation{
+		OperationID: "ready",
+		Method:      fiber.MethodGet,
+		Path:        "/api/utils/ready",
+		Summary:     "Проверить доступность PostgreSQL",
+		Tags:        []string{"Utilities"},
+	}, a.ready)
+}
+
+type readyBody struct {
+	Body struct {
+		Status string `json:"status"`
+	}
+}
+
+func (a *API) ready(ctx context.Context, _ *struct{}) (*readyBody, error) {
+	ctx, cancel := context.WithTimeout(ctx, time.Second)
+	defer cancel()
+	if a.deps.Store == nil || a.deps.Store.Ping(ctx) != nil {
+		return nil, apiErr(503, "Database unavailable")
+	}
+	out := &readyBody{}
+	out.Body.Status = "healthy"
+	return out, nil
 }
 
 // pingOutput mirrors the previous /utils/ping payload. uptime stays the epoch

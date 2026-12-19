@@ -2,12 +2,14 @@ package httpapi
 
 import (
 	"context"
+	"errors"
 	"regexp"
 	"strings"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 // registerOverlay registers the public overlay endpoint.
@@ -27,6 +29,8 @@ func registerOverlay(api huma.API, a *API) {
 type overlayResponse struct {
 	ID                         uuid.UUID `json:"id"`
 	OverlayType                string    `json:"overlay_type"`
+	GoalTier                   int       `json:"goal_tier"`
+	TickerMask                 int       `json:"ticker_mask"`
 	OverlayStyle               string    `json:"overlay_style"`
 	BackgroundColor            string    `json:"background_color"`
 	DisabledBackground         bool      `json:"disabled_background"`
@@ -56,7 +60,7 @@ type overlayBody struct {
 }
 
 // hexColorPattern validates the color fields of a serialized overlay.
-var hexColorPattern = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
+var hexColorPattern = regexp.MustCompile(`^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$`)
 
 // allowedFonts is the whitelist of the previous SOverlay response validator.
 var allowedFonts = map[string]bool{
@@ -68,18 +72,28 @@ var allowedFonts = map[string]bool{
 	"Oxanium": true, "Russo one": true, "Bricolage Grotesque": true, "Onest": true,
 }
 
+// Older records could contain arbitrary font names.
+func displayFont(font string) string {
+	if !allowedFonts[font] {
+		return "Inter"
+	}
+	return font
+}
+
 func (a *API) getOverlay(ctx context.Context, input *struct {
 	OverlayID uuid.UUID `path:"overlay_id"`
 }) (out *overlayBody, err error) {
 	defer catch(&err, "Internal server error")
 
 	overlay, err := a.deps.Store.FindOverlayByID(ctx, input.OverlayID)
-	if err != nil {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, apiErr(404, "Overlay not found")
 	}
+	if err != nil {
+		a.log.Error("overlay lookup failed", "error", err)
+		return nil, apiErr(500, "Internal server error")
+	}
 
-	// Response validation of the previous schema: colors must be hex and the
-	// font must be whitelisted, otherwise the route surfaced a 500.
 	for _, color := range []string{
 		overlay.BackgroundColor, overlay.TextColor, overlay.PrimaryColor,
 		overlay.WinColor, overlay.LoseColor, overlay.ProgressColor, overlay.ProgressBgColor,
@@ -89,14 +103,14 @@ func (a *API) getOverlay(ctx context.Context, input *struct {
 			return nil, apiErr(500, "Internal server error")
 		}
 	}
-	if !allowedFonts[overlay.OverlayFont] {
-		a.log.Error("overlay response validation failed", "reason", "invalid font", "value", overlay.OverlayFont)
-		return nil, apiErr(500, "Internal server error")
-	}
 
 	var riotID, hdevAPIKey *string
 	user, userErr := a.deps.Store.FindUserByID(ctx, overlay.UserID)
-	if userErr == nil && user != nil {
+	if userErr != nil {
+		a.log.Error("overlay owner lookup failed", "error", userErr)
+		return nil, apiErr(500, "Internal server error")
+	}
+	if user != nil {
 		riotID = user.RiotID
 		hdevAPIKey = user.HdevAPIKey
 	}
@@ -104,6 +118,8 @@ func (a *API) getOverlay(ctx context.Context, input *struct {
 	return &overlayBody{Body: overlayResponse{
 		ID:                         overlay.ID,
 		OverlayType:                overlay.OverlayType,
+		GoalTier:                   overlay.GoalTier,
+		TickerMask:                 overlay.TickerMask,
 		OverlayStyle:               overlay.OverlayStyle,
 		BackgroundColor:            strings.ToUpper(overlay.BackgroundColor),
 		DisabledBackground:         overlay.DisabledBackground,
@@ -115,7 +131,7 @@ func (a *API) getOverlay(ctx context.Context, input *struct {
 		DisabledPeakRR:             overlay.DisabledPeakRR,
 		TextColor:                  strings.ToUpper(overlay.TextColor),
 		PrimaryColor:               strings.ToUpper(overlay.PrimaryColor),
-		OverlayFont:                overlay.OverlayFont,
+		OverlayFont:                displayFont(overlay.OverlayFont),
 		WinColor:                   strings.ToUpper(overlay.WinColor),
 		LoseColor:                  strings.ToUpper(overlay.LoseColor),
 		DisabledWinLose:            overlay.DisabledWinLose,
