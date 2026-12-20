@@ -24,8 +24,15 @@ export interface MessageResponse {
 
 export interface OverlayResponse {
   background_color: string;
+  /** @format int64 */
+  cam_bar_width: number;
+  capsule_color: string;
+  capsule_color_mode: string;
+  corner_position: string;
+  disabled_accent_bar: boolean;
   disabled_background: boolean;
   disabled_background_gradient: boolean;
+  disabled_blur: boolean;
   disabled_border: boolean;
   disabled_glow_effect: boolean;
   disabled_last_match_points: boolean;
@@ -33,6 +40,8 @@ export interface OverlayResponse {
   disabled_peak_rank_icon: boolean;
   disabled_peak_rr: boolean;
   disabled_progress: boolean;
+  disabled_shadow: boolean;
+  disabled_slot_underline: boolean;
   disabled_win_lose: boolean;
   /** @format int64 */
   goal_tier: number;
@@ -40,6 +49,7 @@ export interface OverlayResponse {
   id: string;
   lose_color: string;
   overlay_font: string;
+  overlay_language: string;
   overlay_style: string;
   overlay_type: string;
   primary_color: string;
@@ -54,8 +64,15 @@ export interface OverlayResponse {
 
 export interface OverlaySettingsRequest {
   backgroundColor?: string;
+  /** @format int64 */
+  camBarWidth?: number;
+  capsuleColor?: string;
+  capsuleColorMode?: string;
+  cornerPosition?: string;
+  disabledAccentBar?: boolean;
   disabledBackground?: boolean;
   disabledBackgroundGradient?: boolean;
+  disabledBlur?: boolean;
   disabledBorder?: boolean;
   disabledGlowEffect?: boolean;
   disabledLastMatchPoints?: boolean;
@@ -63,11 +80,14 @@ export interface OverlaySettingsRequest {
   disabledPeakRR?: boolean;
   disabledPeakRankIcon?: boolean;
   disabledProgress?: boolean;
+  disabledShadow?: boolean;
+  disabledSlotUnderline?: boolean;
   disabledWinLose?: boolean;
   /** @format int64 */
   goalTier?: number;
   loseColor?: string;
   overlayFont?: string;
+  overlayLanguage?: string;
   overlayStyle?: string;
   overlayType?: string;
   primaryTextColor?: string;
