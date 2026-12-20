@@ -10,14 +10,14 @@
 
 <br/>Открытый, мощный и настраиваемый оверлей отображения рангов для стримеров Valorant 🎮✨<br/>
 
-[English](./README.md) · **Русский** · [Обратная связь](https://github.com/ValoryLabs/Valory/issues/new)
+[English](./README.md) · **Русский** · [Español](./README.es.md) · [Deutsch](./README.de.md) · [Обратная связь](https://github.com/ValoryLabs/Valory/issues/new)
 
 [![Better Stack Badge](https://uptime.betterstack.com/status-badges/v1/monitor/1suhk.svg)](https://uptime.betterstack.com/?utm_source=status_badge)
-[![GitHub License](https://img.shields.io/github/license/ValoryLabs/Valory?color=green)](https://github.com/ValoryLabs/Valory/blob/main/LICENSE)
-[![Stars](https://img.shields.io/github/stars/ValoryLabs/Valory?style=flat&color=green)](https://github.com/ValoryLabs/Valory/stargazers)
-[![Forks](https://img.shields.io/github/forks/ValoryLabs/Valory?style=flat&color=green)](https://github.com/ValoryLabs/Valory/forks)
-[![Issues](https://img.shields.io/github/issues/ValoryLabs/Valory?style=flat)](https://github.com/ValoryLabs/Valory/issues)
-![GitHub last commit](https://img.shields.io/github/last-commit/ValoryLabs/Valory)
+[![GitHub License](https://shieldcn.dev/github/license/ValoryLabs/Valory.svg)](https://github.com/ValoryLabs/Valory/blob/main/LICENSE)
+[![Stars](https://shieldcn.dev/github/stars/ValoryLabs/Valory.svg)](https://github.com/ValoryLabs/Valory/stargazers)
+[![Forks](https://shieldcn.dev/github/forks/ValoryLabs/Valory.svg)](https://github.com/ValoryLabs/Valory/forks)
+[![Issues](https://shieldcn.dev/github/issues/ValoryLabs/Valory.svg)](https://github.com/ValoryLabs/Valory/issues)
+![GitHub last commit](https://shieldcn.dev/github/last-commit/ValoryLabs/Valory.svg)
 
 </div>
 
