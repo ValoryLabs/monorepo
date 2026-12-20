@@ -5,7 +5,9 @@ import { describe, it } from 'node:test'
 import {
   OVERLAY_LANGUAGES,
   getOverlayCopy,
+  getOverlayEventCopy,
   localizeRank,
+  localizeRole,
   localizeShortRank,
   resolveOverlayLocale,
 } from '../app/utils/overlayI18n'
@@ -51,5 +53,25 @@ describe('overlayI18n', () => {
     assert.equal(localizeShortRank('Ascendant 3', 'en'), 'ASC 3')
     assert.equal(localizeShortRank('Immortal 1', 'ru'), 'БЕС 1')
     assert.equal(localizeRank('Custom Tier', 'en'), 'Custom Tier')
+  })
+
+  it('localizes agent roles and live event copy for every overlay language', () => {
+    for (const lang of OVERLAY_LANGUAGES) {
+      for (const role of ['duelist', 'controller', 'initiator', 'sentinel'] as const) {
+        assert.ok(localizeRole(role, lang.code).length > 0, `empty role ${role} for ${lang.code}`)
+      }
+      const events = getOverlayEventCopy(lang.code)
+      assert.ok(events.rankUp.length > 0)
+      assert.ok(events.derank.length > 0)
+      assert.ok(events.victory.length > 0)
+      assert.ok(events.defeat.length > 0)
+      assert.ok(events.winStreak.length > 0)
+      assert.ok(events.onFire.length > 0)
+      assert.ok(events.shieldTitle(2).includes('2'))
+    }
+    assert.equal(localizeRole('controller', 'ru'), 'Специалист')
+    assert.equal(localizeRole('sentinel', 'ru'), 'Страж')
+    assert.equal(getOverlayEventCopy('ru').victory, 'ПОБЕДА')
+    assert.equal(getOverlayEventCopy('ru').defeat, 'ПОРАЖЕНИЕ')
   })
 })
