@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { getRandomPlayerName } from '@/services/henrik/leaderboard'
-import { getAccountInformation, getMMRInformation } from '@/services/henrik/playerInformation'
+import { getRandomPlayerName, warmRandomPlayerPool } from '@/services/henrik/leaderboard'
+import {
+  getAccountInformation,
+  getMatchHistory,
+  getMMRInformation,
+} from '@/services/henrik/playerInformation'
 import { useSettingsStore, useValorantStore } from '@/stores'
 import { CircleHelp, Dices, Search } from 'lucide-vue-next'
 import { storeToRefs } from 'pinia'
@@ -21,21 +25,33 @@ const { riotID, apiKey } = storeToRefs(valorantStore)
 const { configuratorActive } = storeToRefs(settingsStore)
 
 async function validateData() {
-  return new Promise((resolve, reject) => {
-    loading.value = true
-    setTimeout(async () => {
-      const validationResult = await validate()
-      if (!validationResult.success) {
-        reject({ message: validationResult.message })
-      } else {
-        configuratorActive.value = true
-        getAccountInformation()
-        getMMRInformation()
-        resolve({ message: 'toasts.dataVerifying.validationSuccess' })
-      }
-      loading.value = false
-    }, 1000)
-  })
+  loading.value = true
+  try {
+    const previousPuuid = valorantStore.puuid
+    const validationResult = await validate()
+    if (!validationResult.success) {
+      throw { message: validationResult.message }
+    }
+
+    if (valorantStore.puuid !== previousPuuid) {
+      valorantStore.sessionMatches = []
+      valorantStore.winCount = 0
+      valorantStore.loseCount = 0
+      valorantStore.lastMatches = ['-', '-', '-', '-', '-']
+      valorantStore.seasonWinrate = 0
+    }
+
+    configuratorActive.value = true
+    const loadedAccount = await getAccountInformation()
+    if (loadedAccount) {
+      await Promise.all([getMMRInformation(), getMatchHistory({ preview: true })])
+    } else {
+      await getMMRInformation()
+    }
+    return { message: 'toasts.dataVerifying.validationSuccess' }
+  } finally {
+    loading.value = false
+  }
 }
 
 const search = () => {
@@ -49,11 +65,24 @@ const search = () => {
 }
 
 const getRandomPlayer = async () => {
-  const name = await getRandomPlayerName()
+  if (loading.value) return
+  const name = await getRandomPlayerName(riotID.value)
   if (name) {
     riotID.value = name
   }
 }
+
+onMounted(() => {
+  if (configuratorActive.value) {
+    void warmRandomPlayerPool()
+  }
+})
+
+watch(configuratorActive, (active) => {
+  if (active) {
+    void warmRandomPlayerPool()
+  }
+})
 </script>
 
 <template>

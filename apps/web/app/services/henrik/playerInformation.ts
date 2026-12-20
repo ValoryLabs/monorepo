@@ -122,7 +122,7 @@ const MATCH_HISTORY_WINDOW = 50
 
 const LAST_MATCH_SLOTS = 5
 
-export const getMatchHistory = async (): Promise<boolean> => {
+export const getMatchHistory = async (options?: { preview?: boolean }): Promise<boolean> => {
   const valorantStore = useValorantStore()
   const account = valorantStore.AccountInformation
 
@@ -132,7 +132,7 @@ export const getMatchHistory = async (): Promise<boolean> => {
     }
 
     const response = await apiClient.get<MatchesV4HistoryResponse>(
-      `/v4/matches/${account.region}/pc/${account.name}/${account.tag}`,
+      `/v4/matches/${account.region}/pc/${encodeURIComponent(account.name)}/${encodeURIComponent(account.tag)}`,
       {
         params: {
           mode: 'competitive',
@@ -150,11 +150,13 @@ export const getMatchHistory = async (): Promise<boolean> => {
       throw new Error('PUUID is not set')
     }
 
-    // Count from the stream start: the first run records the moment this
-    // browser source loaded, later refreshes only count the matches that
-    // started after it.
-    const sessionStart =
-      valorantStore.streamStartedAt || (valorantStore.streamStartedAt = new Date().toISOString())
+    // In the live OBS overlay, count from the moment the browser source loaded.
+    // In the configurator preview, show the player's recent completed matches
+    // instead of filtering everything out into an empty session.
+    const isPreview = options?.preview === true
+    const sessionStart = isPreview
+      ? null
+      : valorantStore.streamStartedAt || (valorantStore.streamStartedAt = new Date().toISOString())
 
     const games: SessionMatch[] = []
     let winCount = 0
@@ -163,9 +165,11 @@ export const getMatchHistory = async (): Promise<boolean> => {
     const recent = response.data.data
       .filter(
         ({ metadata }) =>
-          metadata.is_completed && Date.parse(metadata.started_at) >= Date.parse(sessionStart),
+          metadata.is_completed &&
+          (sessionStart == null || Date.parse(metadata.started_at) >= Date.parse(sessionStart)),
       )
       .sort((a, b) => Date.parse(b.metadata.started_at) - Date.parse(a.metadata.started_at))
+      .slice(0, isPreview ? 10 : undefined)
     for (const match of recent) {
       const player = match.players.find((entry) => entry.puuid === puuid)
       if (!player) continue
