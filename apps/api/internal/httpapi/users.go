@@ -2,14 +2,19 @@ package httpapi
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/gofiber/fiber/v2"
+	"github.com/google/uuid"
+	"gorm.io/gorm"
 
 	"github.com/ValoryLabs/monorepo/apps/api/internal/model"
 )
+
+const maxOverlaysPerUser = 10
 
 // registerUsers registers the authenticated /users endpoints.
 func registerUsers(api huma.API, a *API) {
@@ -44,6 +49,38 @@ func registerUsers(api huma.API, a *API) {
 		Summary:     "Сохранить настройки оверлея",
 		Tags:        []string{"Users"},
 	}, a.saveOverlaySettings)
+
+	huma.Register(api, huma.Operation{
+		OperationID: "list-user-overlays",
+		Method:      fiber.MethodGet,
+		Path:        "/api/users/me/overlays",
+		Summary:     "Список оверлеев пользователя",
+		Tags:        []string{"Users"},
+	}, a.listUserOverlays)
+
+	huma.Register(api, huma.Operation{
+		OperationID: "create-user-overlay",
+		Method:      fiber.MethodPost,
+		Path:        "/api/users/me/overlays",
+		Summary:     "Создать новый оверлей",
+		Tags:        []string{"Users"},
+	}, a.createUserOverlay)
+
+	huma.Register(api, huma.Operation{
+		OperationID: "update-user-overlay",
+		Method:      fiber.MethodPatch,
+		Path:        "/api/users/me/overlays/{overlay_id}",
+		Summary:     "Обновить настройки конкретного оверлея",
+		Tags:        []string{"Users"},
+	}, a.updateUserOverlay)
+
+	huma.Register(api, huma.Operation{
+		OperationID: "delete-user-overlay",
+		Method:      fiber.MethodDelete,
+		Path:        "/api/users/me/overlays/{overlay_id}",
+		Summary:     "Удалить оверлей",
+		Tags:        []string{"Users"},
+	}, a.deleteUserOverlay)
 }
 
 type riotIDRequest struct {
@@ -178,11 +215,16 @@ type messageResponse struct {
 type overlaySettingsRequest struct {
 	_ struct{} `additionalProperties:"true"`
 
+	Name                       *string `json:"name,omitempty"`
 	OverlayType                *string `json:"overlayType,omitempty"`
 	GoalTier                   *int    `json:"goalTier,omitempty"`
 	TickerMask                 *int    `json:"tickerMask,omitempty"`
 	CapsuleColorMode           *string `json:"capsuleColorMode,omitempty"`
 	CapsuleColor               *string `json:"capsuleColor,omitempty"`
+	AutoAccentMode             *string `json:"autoAccentMode,omitempty"`
+	AnimationsEnabled          *bool   `json:"animationsEnabled,omitempty"`
+	DisabledShieldIndicator    *bool   `json:"disabledShieldIndicator,omitempty"`
+	AgentRoleOverride          *string `json:"agentRoleOverride,omitempty"`
 	CamBarWidth                *int    `json:"camBarWidth,omitempty"`
 	CornerPosition             *string `json:"cornerPosition,omitempty"`
 	DisabledAccentBar          *bool   `json:"disabledAccentBar,omitempty"`
@@ -216,6 +258,9 @@ type overlaySettingsRequest struct {
 func (r *overlaySettingsRequest) patch() map[string]any {
 	patch := make(map[string]any, 20)
 	set := func(column string, v any) { patch[column] = v }
+	if r.Name != nil {
+		set("name", strings.TrimSpace(*r.Name))
+	}
 	if r.OverlayType != nil {
 		set("overlay_type", *r.OverlayType)
 	}
@@ -230,6 +275,18 @@ func (r *overlaySettingsRequest) patch() map[string]any {
 	}
 	if r.CapsuleColor != nil {
 		set("capsule_color", *r.CapsuleColor)
+	}
+	if r.AutoAccentMode != nil {
+		set("auto_accent_mode", *r.AutoAccentMode)
+	}
+	if r.AnimationsEnabled != nil {
+		set("animations_enabled", *r.AnimationsEnabled)
+	}
+	if r.DisabledShieldIndicator != nil {
+		set("disabled_shield_indicator", *r.DisabledShieldIndicator)
+	}
+	if r.AgentRoleOverride != nil {
+		set("agent_role_override", *r.AgentRoleOverride)
 	}
 	if r.CamBarWidth != nil {
 		set("cam_bar_width", *r.CamBarWidth)
@@ -327,11 +384,16 @@ type overlaySettingsBody struct {
 // overlaySettingsMap converts an overlay into the camelCase settings object.
 func overlaySettingsMap(o *model.Overlay) map[string]any {
 	return map[string]any{
+		"name":                       o.Name,
 		"overlayType":                o.OverlayType,
 		"goalTier":                   o.GoalTier,
 		"tickerMask":                 o.TickerMask,
 		"capsuleColorMode":           o.CapsuleColorMode,
 		"capsuleColor":               o.CapsuleColor,
+		"autoAccentMode":             o.AutoAccentMode,
+		"animationsEnabled":          o.AnimationsEnabled,
+		"disabledShieldIndicator":    o.DisabledShieldIndicator,
+		"agentRoleOverride":          o.AgentRoleOverride,
 		"camBarWidth":                o.CamBarWidth,
 		"cornerPosition":             o.CornerPosition,
 		"disabledAccentBar":          o.DisabledAccentBar,
@@ -365,6 +427,85 @@ func overlaySettingsMap(o *model.Overlay) map[string]any {
 	}
 }
 
+func validateOverlaySettingsRequest(r *overlaySettingsRequest) error {
+	if r.Name != nil {
+		trimmed := strings.TrimSpace(*r.Name)
+		if trimmed == "" || utf8.RuneCountInString(trimmed) > 60 {
+			return apiErr(422, "Overlay name must be 1 to 60 characters")
+		}
+	}
+	if r.OverlayFont != nil && !allowedFonts[*r.OverlayFont] {
+		return apiErr(422, "Unsupported overlay font")
+	}
+	if r.OverlayLanguage != nil {
+		switch *r.OverlayLanguage {
+		case "auto", "en", "ru", "es", "de", "pt", "fr", "tr", "zh", "ja", "ko":
+		default:
+			return apiErr(422, "Unsupported overlay language")
+		}
+	}
+	if r.OverlayType != nil && *r.OverlayType != "valorant" {
+		return apiErr(422, "Unsupported overlay type")
+	}
+	if r.GoalTier != nil && (*r.GoalTier < 3 || *r.GoalTier > 27) {
+		return apiErr(422, "Invalid goal tier")
+	}
+	if r.TickerMask != nil && (*r.TickerMask < 1 || *r.TickerMask > 31) {
+		return apiErr(422, "Invalid ticker fields")
+	}
+	if r.CamBarWidth != nil && (*r.CamBarWidth < 240 || *r.CamBarWidth > 800) {
+		return apiErr(422, "Invalid cam bar width")
+	}
+	if r.CornerPosition != nil {
+		switch *r.CornerPosition {
+		case "top_right", "top_left", "bottom_right", "bottom_left", "none":
+		default:
+			return apiErr(422, "Invalid corner position")
+		}
+	}
+	if r.CapsuleColorMode != nil {
+		switch *r.CapsuleColorMode {
+		case "static", "rank", "accent", "last_match", "session", "streak", "agent":
+		default:
+			return apiErr(422, "Invalid capsule color mode")
+		}
+	}
+	if r.AutoAccentMode != nil {
+		switch *r.AutoAccentMode {
+		case "off", "rank", "agent":
+		default:
+			return apiErr(422, "Invalid auto accent mode")
+		}
+	}
+	if r.AgentRoleOverride != nil {
+		switch *r.AgentRoleOverride {
+		case "auto", "duelist", "controller", "initiator", "sentinel":
+		default:
+			return apiErr(422, "Invalid agent role override")
+		}
+	}
+	if r.OverlayStyle != nil {
+		switch *r.OverlayStyle {
+		case "old", "new", "minimal", "session", "history", "form", "last_match", "ticker", "rank_goal", "alerts", "new_v2",
+			"chip", "corner_tag", "vertical_totem", "pure_type", "pixel_badge",
+			"vct_lower_third", "tactical_bracket", "split_capsule", "broadcast_ticker",
+			"match_scorestrip", "radial_gauge", "road_to_next_tier", "rr_sparkline",
+			"session_grid", "peak_vs_now", "frost_glass", "cam_frame_bar", "agent_card",
+			"delta_split", "act_triangle",
+			"map_winrate_strip", "agent_role_badge", "dual_team_scoreboard":
+		default:
+			return apiErr(422, "Unsupported overlay style")
+		}
+	}
+	for _, color := range []*string{r.BackgroundColor, r.TextColor, r.PrimaryTextColor,
+		r.WinColor, r.LoseColor, r.ProgressColor, r.ProgressBgColor, r.CapsuleColor} {
+		if color != nil && !hexColorPattern.MatchString(*color) {
+			return apiErr(422, "Expected overlay color in #RRGGBB or #RRGGBBAA format")
+		}
+	}
+	return nil
+}
+
 func (a *API) saveOverlaySettings(ctx context.Context, input *struct {
 	Body overlaySettingsRequest
 }) (out *overlaySettingsBody, err error) {
@@ -377,59 +518,8 @@ func (a *API) saveOverlaySettings(ctx context.Context, input *struct {
 	}
 
 	r := &input.Body
-	if r.OverlayFont != nil && !allowedFonts[*r.OverlayFont] {
-		return nil, apiErr(422, "Unsupported overlay font")
-	}
-	if r.OverlayLanguage != nil {
-		switch *r.OverlayLanguage {
-		case "auto", "en", "ru", "es", "de", "pt", "fr", "tr", "zh", "ja", "ko":
-		default:
-			return nil, apiErr(422, "Unsupported overlay language")
-		}
-	}
-	if r.OverlayType != nil && *r.OverlayType != "valorant" {
-		return nil, apiErr(422, "Unsupported overlay type")
-	}
-	if r.GoalTier != nil && (*r.GoalTier < 3 || *r.GoalTier > 27) {
-		return nil, apiErr(422, "Invalid goal tier")
-	}
-	if r.TickerMask != nil && (*r.TickerMask < 1 || *r.TickerMask > 31) {
-		return nil, apiErr(422, "Invalid ticker fields")
-	}
-	if r.CamBarWidth != nil && (*r.CamBarWidth < 240 || *r.CamBarWidth > 800) {
-		return nil, apiErr(422, "Invalid cam bar width")
-	}
-	if r.CornerPosition != nil {
-		switch *r.CornerPosition {
-		case "top_right", "top_left", "bottom_right", "bottom_left", "none":
-		default:
-			return nil, apiErr(422, "Invalid corner position")
-		}
-	}
-	if r.CapsuleColorMode != nil {
-		switch *r.CapsuleColorMode {
-		case "static", "rank", "accent", "last_match", "session", "streak", "agent":
-		default:
-			return nil, apiErr(422, "Invalid capsule color mode")
-		}
-	}
-	if r.OverlayStyle != nil {
-		switch *r.OverlayStyle {
-		case "old", "new", "minimal", "session", "history", "form", "last_match", "ticker", "rank_goal", "alerts", "new_v2",
-			"chip", "corner_tag", "vertical_totem", "pure_type", "pixel_badge",
-			"vct_lower_third", "tactical_bracket", "split_capsule", "broadcast_ticker",
-			"match_scorestrip", "radial_gauge", "road_to_next_tier", "rr_sparkline",
-			"session_grid", "peak_vs_now", "frost_glass", "cam_frame_bar", "agent_card",
-			"delta_split", "act_triangle":
-		default:
-			return nil, apiErr(422, "Unsupported overlay style")
-		}
-	}
-	for _, color := range []*string{r.BackgroundColor, r.TextColor, r.PrimaryTextColor,
-		r.WinColor, r.LoseColor, r.ProgressColor, r.ProgressBgColor, r.CapsuleColor} {
-		if color != nil && !hexColorPattern.MatchString(*color) {
-			return nil, apiErr(422, "Expected overlay color in #RRGGBB or #RRGGBBAA format")
-		}
+	if err := validateOverlaySettingsRequest(r); err != nil {
+		return nil, err
 	}
 	patch := r.patch()
 	if len(patch) == 0 {
@@ -447,4 +537,140 @@ func (a *API) saveOverlaySettings(ctx context.Context, input *struct {
 		Message:  "Overlay settings saved successfully",
 		Settings: overlaySettingsMap(saved),
 	}}, nil
+}
+
+type overlaysListBody struct {
+	Body struct {
+		Overlays []map[string]any `json:"overlays"`
+	}
+}
+
+func (a *API) listUserOverlays(ctx context.Context, _ *struct{}) (out *overlaysListBody, err error) {
+	defer catch(&err, "Internal server error while loading overlays")
+
+	fiberCtx := fiberFromCtx(ctx)
+	user, err := a.currentUser(ctx, fiberCtx)
+	if err != nil {
+		return nil, err
+	}
+
+	rows, err := a.deps.Store.FindOverlaysByUserID(ctx, user.ID)
+	if err != nil {
+		a.log.Error("failed to list user overlays", "error", err)
+		return nil, apiErr(500, "Internal server error while loading overlays")
+	}
+
+	items := make([]map[string]any, 0, len(rows))
+	for _, row := range rows {
+		items = append(items, overlaySettingsMap(row))
+	}
+	res := &overlaysListBody{}
+	res.Body.Overlays = items
+	return res, nil
+}
+
+func (a *API) createUserOverlay(ctx context.Context, input *struct {
+	Body overlaySettingsRequest
+}) (out *overlaySettingsBody, err error) {
+	defer catch(&err, "Internal server error while creating overlay")
+
+	fiberCtx := fiberFromCtx(ctx)
+	user, err := a.currentUser(ctx, fiberCtx)
+	if err != nil {
+		return nil, err
+	}
+
+	existing, err := a.deps.Store.FindOverlaysByUserID(ctx, user.ID)
+	if err != nil {
+		a.log.Error("failed to count user overlays", "error", err)
+		return nil, apiErr(500, "Internal server error while creating overlay")
+	}
+	if len(existing) >= maxOverlaysPerUser {
+		return nil, apiErr(422, "Maximum number of overlays reached")
+	}
+
+	r := &input.Body
+	if err := validateOverlaySettingsRequest(r); err != nil {
+		return nil, err
+	}
+	patch := r.patch()
+	if _, ok := patch["name"]; !ok {
+		patch["name"] = "Overlay"
+	}
+
+	created, err := a.deps.Store.CreateOverlayForUser(ctx, user.ID, patch)
+	if err != nil {
+		a.log.Error("failed to create user overlay", "error", err)
+		return nil, apiErr(500, "Internal server error while creating overlay")
+	}
+	return &overlaySettingsBody{Body: overlaySettingsResponse{
+		Message:  "Overlay created successfully",
+		Settings: overlaySettingsMap(created),
+	}}, nil
+}
+
+func (a *API) updateUserOverlay(ctx context.Context, input *struct {
+	OverlayID uuid.UUID `path:"overlay_id"`
+	Body      overlaySettingsRequest
+}) (out *overlaySettingsBody, err error) {
+	defer catch(&err, "Internal server error while saving overlay settings")
+
+	fiberCtx := fiberFromCtx(ctx)
+	user, err := a.currentUser(ctx, fiberCtx)
+	if err != nil {
+		return nil, err
+	}
+
+	r := &input.Body
+	if err := validateOverlaySettingsRequest(r); err != nil {
+		return nil, err
+	}
+	patch := r.patch()
+	if len(patch) == 0 {
+		return nil, apiErr(422, "No overlay settings provided")
+	}
+
+	saved, err := a.deps.Store.SaveOverlaySettingsByID(ctx, user.ID, input.OverlayID, patch)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, apiErr(404, "Overlay not found")
+	}
+	if err != nil {
+		a.log.Error("failed to update user overlay", "error", err)
+		return nil, apiErr(500, "Internal server error while saving overlay settings")
+	}
+	return &overlaySettingsBody{Body: overlaySettingsResponse{
+		Message:  "Overlay settings saved successfully",
+		Settings: overlaySettingsMap(saved),
+	}}, nil
+}
+
+func (a *API) deleteUserOverlay(ctx context.Context, input *struct {
+	OverlayID uuid.UUID `path:"overlay_id"`
+}) (out *messageBody, err error) {
+	defer catch(&err, "Internal server error while deleting overlay")
+
+	fiberCtx := fiberFromCtx(ctx)
+	user, err := a.currentUser(ctx, fiberCtx)
+	if err != nil {
+		return nil, err
+	}
+
+	existing, err := a.deps.Store.FindOverlaysByUserID(ctx, user.ID)
+	if err != nil {
+		a.log.Error("failed to list user overlays", "error", err)
+		return nil, apiErr(500, "Internal server error while deleting overlay")
+	}
+	if len(existing) <= 1 {
+		return nil, apiErr(422, "Cannot delete the last overlay")
+	}
+
+	err = a.deps.Store.DeleteOverlayByID(ctx, user.ID, input.OverlayID)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, apiErr(404, "Overlay not found")
+	}
+	if err != nil {
+		a.log.Error("failed to delete user overlay", "error", err)
+		return nil, apiErr(500, "Internal server error while deleting overlay")
+	}
+	return &messageBody{Body: messageResponse{Message: "Overlay deleted successfully"}}, nil
 }

@@ -39,7 +39,11 @@ type StoreAPI interface {
 	SetHdevAPIKey(ctx context.Context, userID int64, key string) (bool, error)
 	FindOverlayByID(ctx context.Context, id uuid.UUID) (*model.Overlay, error)
 	FindOverlayByUserID(ctx context.Context, userID int64) (*model.Overlay, error)
+	FindOverlaysByUserID(ctx context.Context, userID int64) ([]*model.Overlay, error)
+	CreateOverlayForUser(ctx context.Context, userID int64, patch map[string]any) (*model.Overlay, error)
 	SaveOverlaySettings(ctx context.Context, userID int64, patch map[string]any) (*model.Overlay, error)
+	SaveOverlaySettingsByID(ctx context.Context, userID int64, id uuid.UUID, patch map[string]any) (*model.Overlay, error)
+	DeleteOverlayByID(ctx context.Context, userID int64, id uuid.UUID) error
 }
 
 // Dependencies carries everything the handlers need. The scheduler may be nil

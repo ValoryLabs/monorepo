@@ -28,11 +28,16 @@ func registerOverlay(api huma.API, a *API) {
 // previous SOverlayResponse.
 type overlayResponse struct {
 	ID                         uuid.UUID `json:"id"`
+	Name                       string    `json:"name"`
 	OverlayType                string    `json:"overlay_type"`
 	GoalTier                   int       `json:"goal_tier"`
 	TickerMask                 int       `json:"ticker_mask"`
 	CapsuleColorMode           string    `json:"capsule_color_mode"`
 	CapsuleColor               string    `json:"capsule_color"`
+	AutoAccentMode             string    `json:"auto_accent_mode"`
+	AnimationsEnabled          bool      `json:"animations_enabled"`
+	DisabledShieldIndicator    bool      `json:"disabled_shield_indicator"`
+	AgentRoleOverride          string    `json:"agent_role_override"`
 	CamBarWidth                int       `json:"cam_bar_width"`
 	CornerPosition             string    `json:"corner_position"`
 	DisabledAccentBar          bool      `json:"disabled_accent_bar"`
@@ -127,11 +132,16 @@ func (a *API) getOverlay(ctx context.Context, input *struct {
 
 	return &overlayBody{Body: overlayResponse{
 		ID:                         overlay.ID,
+		Name:                       overlay.Name,
 		OverlayType:                overlay.OverlayType,
 		GoalTier:                   overlay.GoalTier,
 		TickerMask:                 overlay.TickerMask,
 		CapsuleColorMode:           overlay.CapsuleColorMode,
 		CapsuleColor:               strings.ToUpper(overlay.CapsuleColor),
+		AutoAccentMode:             overlay.AutoAccentMode,
+		AnimationsEnabled:          overlay.AnimationsEnabled,
+		DisabledShieldIndicator:    overlay.DisabledShieldIndicator,
+		AgentRoleOverride:          overlay.AgentRoleOverride,
 		CamBarWidth:                overlay.CamBarWidth,
 		CornerPosition:             overlay.CornerPosition,
 		DisabledAccentBar:          overlay.DisabledAccentBar,

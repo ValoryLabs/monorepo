@@ -33,7 +33,8 @@ func (User) TableName() string { return "users" }
 type Overlay struct {
 	ID uuid.UUID `gorm:"column:id;type:uuid;primaryKey" json:"id"`
 
-	UserID int64 `gorm:"column:user_id;not null;uniqueIndex:uq_overlays_user_id" json:"user_id"`
+	UserID int64  `gorm:"column:user_id;not null;index:ix_overlays_user_id" json:"user_id"`
+	Name   string `gorm:"column:name;type:varchar(60);not null;default:'Main'" json:"name"`
 
 	// OverlayType is the overlay category (valorant today; spotify, fortnite,
 	// pubg later). OverlayStyle is the style preset within one category.
@@ -43,6 +44,10 @@ type Overlay struct {
 	TickerMask       int    `gorm:"column:ticker_mask;not null;default:31" json:"ticker_mask"`
 	CapsuleColorMode string `gorm:"column:capsule_color_mode;type:varchar(20);not null;default:'static'" json:"capsule_color_mode"`
 	CapsuleColor     string `gorm:"column:capsule_color;type:varchar(9);not null;default:'#f4f4f6'" json:"capsule_color"`
+	AutoAccentMode   string `gorm:"column:auto_accent_mode;type:varchar(20);not null;default:'off'" json:"auto_accent_mode"`
+	AnimationsEnabled bool  `gorm:"column:animations_enabled;not null;default:true" json:"animations_enabled"`
+	DisabledShieldIndicator bool `gorm:"column:disabled_shield_indicator;not null;default:false" json:"disabled_shield_indicator"`
+	AgentRoleOverride string `gorm:"column:agent_role_override;type:varchar(20);not null;default:'auto'" json:"agent_role_override"`
 	CamBarWidth      int    `gorm:"column:cam_bar_width;not null;default:360" json:"cam_bar_width"`
 	CornerPosition   string `gorm:"column:corner_position;type:varchar(20);not null;default:'top_right'" json:"corner_position"`
 	DisabledAccentBar bool  `gorm:"column:disabled_accent_bar;not null;default:false" json:"disabled_accent_bar"`

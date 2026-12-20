@@ -114,11 +114,16 @@ func buildExpectedColumns() []expectedColumn {
 		{"users", "updated_at", "timestamp with time zone", 0, tnn, false},
 		{"overlays", "id", "uuid", 0, tnn, false},
 		{"overlays", "user_id", "integer", 0, tnn, false},
+		{"overlays", "name", "character varying", 60, tnn, false},
 		{"overlays", "overlay_type", "character varying", 20, tnn, false},
 		{"overlays", "goal_tier", "integer", 0, tnn, false},
 		{"overlays", "ticker_mask", "integer", 0, tnn, false},
 		{"overlays", "capsule_color_mode", "character varying", 20, tnn, false},
 		{"overlays", "capsule_color", "character varying", 9, tnn, false},
+		{"overlays", "auto_accent_mode", "character varying", 20, tnn, false},
+		{"overlays", "animations_enabled", "boolean", 0, tnn, false},
+		{"overlays", "disabled_shield_indicator", "boolean", 0, tnn, false},
+		{"overlays", "agent_role_override", "character varying", 20, tnn, false},
 		{"overlays", "cam_bar_width", "integer", 0, tnn, false},
 		{"overlays", "corner_position", "character varying", 20, tnn, false},
 		{"overlays", "disabled_accent_bar", "boolean", 0, tnn, false},
@@ -246,18 +251,17 @@ func verifySchema(tx *gorm.DB) error {
 	}
 
 	// Index checks.
-	var uniqueOwner bool
+	var ownerIndex bool
 	if err := tx.Raw(`SELECT EXISTS (
 		SELECT FROM pg_index i
 		JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0]
 		WHERE i.indrelid = to_regclass('overlays') AND a.attname = 'user_id'
-		  AND i.indisunique AND i.indisvalid AND i.indimmediate
-		  AND i.indnkeyatts = 1 AND i.indpred IS NULL
-	)`).Row().Scan(&uniqueOwner); err != nil {
+		  AND i.indisvalid
+	)`).Row().Scan(&ownerIndex); err != nil {
 		return err
 	}
-	if !uniqueOwner {
-		problems = append(problems, "overlays.user_id needs a unique index")
+	if !ownerIndex {
+		problems = append(problems, "overlays.user_id needs an index")
 	}
 	for _, name := range requiredIndexes {
 		var count int64
