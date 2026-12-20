@@ -77,8 +77,8 @@
             },
             "preview": {
               "title": "Preview background",
-              "description": "Choose a map to see how your overlay looks in game.",
-              "none": "No background"
+              "description": "Choose a map, solid backdrop, or upload a screenshot of your OBS scene.",
+              "none": "Dot grid"
             }
           }
         },
@@ -224,10 +224,74 @@
     "drag": {
       "continue": "Continue",
       "description": "Click and drag with your mouse\n to adjust the position.",
-      "title": "Position the overlay as you like\n for the perfect broadcast layout."
+      "title": "Position the overlay as you like\n for the perfect broadcast layout.",
+      "hint": "Drag the overlay to reposition it",
+      "gotIt": "Got it"
     },
     "imageBy": "Image by",
-    "main": "Your preview will be located here.\nPlease enter your profile to see it."
+    "main": "Your preview will be located here.\nPlease enter your profile to see it.",
+    "demoBanner": "Demo data — connect your Riot ID to load your stats",
+    "dropImage": "Drop an image to use as background",
+    "copiedSize": "Dimensions copied for OBS",
+    "copySize": "Click to copy dimensions for OBS",
+    "camPlaceholder": "Webcam 16:9",
+    "simulatedBadge": "Test",
+    "backToLive": "Back to live",
+    "backgrounds": {
+      "label": "Background",
+      "maps": "Maps",
+      "upload": "Upload screenshot",
+      "removeCustom": "Remove",
+      "none": "Dot grid",
+      "checker": "Transparent",
+      "dark": "Dark",
+      "light": "Light",
+      "chroma": "Chroma key",
+      "custom": "Custom"
+    },
+    "zoom": {
+      "label": "Zoom",
+      "fit": "Fit",
+      "tooltip": "Zoom (fit overlay to preview)"
+    },
+    "simulation": {
+      "label": "Test data",
+      "scenario": "Scenario",
+      "rank": "Rank",
+      "agent": "Agent",
+      "defaultOption": "Default",
+      "reset": "Reset test",
+      "scenarios": {
+        "live": "Live data",
+        "win": "Win (+24 RR)",
+        "lose": "Loss (−18 RR)",
+        "draw": "Draw (0 RR)",
+        "win_streak": "Win streak (4)",
+        "lose_streak": "Lose streak (4)",
+        "empty": "Empty session",
+        "long_id": "Long Riot ID"
+      }
+    },
+    "align": {
+      "label": "Position",
+      "center": "Center",
+      "top_left": "Top left",
+      "top_right": "Top right",
+      "bottom_left": "Bottom left",
+      "bottom_right": "Bottom right"
+    },
+    "tools": {
+      "frame16x9": "16:9 stage",
+      "grid": "Grid & snapping",
+      "camMockup": "Webcam frame",
+      "resetStyle": "Reset style",
+      "resetConfirmTitle": "Reset all style settings?",
+      "resetConfirmDesc": "Preset, colors, and toggles will return to their defaults.",
+      "resetConfirmAction": "Reset",
+      "cancel": "Cancel",
+      "styleResetToast": "Style settings reset",
+      "undo": "Undo"
+    }
   },
   "profile_menu": {
     "error": "Error",

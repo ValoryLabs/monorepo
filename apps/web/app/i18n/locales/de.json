@@ -77,8 +77,8 @@
             },
             "preview": {
               "title": "Vorschauhintergrund",
-              "description": "Wähle eine Karte aus, um dein Overlay im Spiel zu sehen.",
-              "none": "Ohne Hintergrund"
+              "description": "Wähle eine Karte, einen neutralen Hintergrund oder lade einen OBS-Screenshot hoch.",
+              "none": "Raster"
             }
           }
         },
@@ -224,10 +224,74 @@
     "drag": {
       "continue": "Weiter",
       "description": "Halte die Maustaste gedrückt und ziehe das Overlay\nan die gewünschte Stelle.",
-      "title": "Platziere das Overlay dort,\nwo es am besten in deinen Stream passt."
+      "title": "Platziere das Overlay dort,\nwo es am besten in deinen Stream passt.",
+      "hint": "Overlay ziehen, um die Position anzupassen",
+      "gotIt": "Verstanden"
     },
     "imageBy": "Bild von",
-    "main": "Hier erscheint deine Vorschau.\nGib dazu deine Profildaten ein."
+    "main": "Hier erscheint deine Vorschau.\nGib dazu deine Profildaten ein.",
+    "demoBanner": "Demodaten — Riot ID verbinden, um eigene Werte zu laden",
+    "dropImage": "Bild als Hintergrund ablegen",
+    "copiedSize": "Größe für OBS kopiert",
+    "copySize": "Klicken, um die Größe für OBS zu kopieren",
+    "camPlaceholder": "Webcam 16:9",
+    "simulatedBadge": "Test",
+    "backToLive": "Live-Daten",
+    "backgrounds": {
+      "label": "Hintergrund",
+      "maps": "Karten",
+      "upload": "Screenshot hochladen",
+      "removeCustom": "Entfernen",
+      "none": "Raster",
+      "checker": "Transparent",
+      "dark": "Dunkel",
+      "light": "Hell",
+      "chroma": "Chroma Key",
+      "custom": "Eigenes Bild"
+    },
+    "zoom": {
+      "label": "Zoom",
+      "fit": "Einpassen",
+      "tooltip": "Zoom (Overlay einpassen)"
+    },
+    "simulation": {
+      "label": "Testdaten",
+      "scenario": "Szenario",
+      "rank": "Rang",
+      "agent": "Agent",
+      "defaultOption": "Standard",
+      "reset": "Test zurücksetzen",
+      "scenarios": {
+        "live": "Live-Daten",
+        "win": "Sieg (+24 RR)",
+        "lose": "Niederlage (−18 RR)",
+        "draw": "Unentschieden (0 RR)",
+        "win_streak": "Siegesserie (4)",
+        "lose_streak": "Niederlagenserie (4)",
+        "empty": "Leere Session",
+        "long_id": "Lange Riot ID"
+      }
+    },
+    "align": {
+      "label": "Position",
+      "center": "Zentriert",
+      "top_left": "Oben links",
+      "top_right": "Oben rechts",
+      "bottom_left": "Unten links",
+      "bottom_right": "Unten rechts"
+    },
+    "tools": {
+      "frame16x9": "16:9-Szene",
+      "grid": "Raster & Einrasten",
+      "camMockup": "Webcam-Rahmen",
+      "resetStyle": "Stil zurücksetzen",
+      "resetConfirmTitle": "Alle Stileinstellungen zurücksetzen?",
+      "resetConfirmDesc": "Preset, Farben und Schalter werden auf Standardwerte gesetzt.",
+      "resetConfirmAction": "Zurücksetzen",
+      "cancel": "Abbrechen",
+      "styleResetToast": "Stileinstellungen zurückgesetzt",
+      "undo": "Rückgängig"
+    }
   },
   "profile_menu": {
     "error": "Fehler",
