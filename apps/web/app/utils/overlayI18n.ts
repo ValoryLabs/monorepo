@@ -1,4 +1,4 @@
-import { resolveLocale } from '@/i18n'
+import { resolveLocale } from '../i18n'
 
 export type OverlayLocaleCode =
   | 'en'
