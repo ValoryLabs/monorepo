@@ -17,6 +17,8 @@ export const customPresetStyles = [
   'frost_glass',
   'cam_frame_bar',
   'agent_card',
+  'delta_split',
+  'act_triangle',
 ] as const
 
 export type CustomPresetStyle = (typeof customPresetStyles)[number]
@@ -51,6 +53,51 @@ export const lastMatchCustomPresets: readonly CustomPresetStyle[] = [
   'peak_vs_now',
   'frost_glass',
   'cam_frame_bar',
+  'act_triangle',
+]
+
+export const blurCapableCustomPresets: readonly CustomPresetStyle[] = [
+  'chip',
+  'corner_tag',
+  'vertical_totem',
+  'pixel_badge',
+  'vct_lower_third',
+  'tactical_bracket',
+  'split_capsule',
+  'broadcast_ticker',
+  'match_scorestrip',
+  'radial_gauge',
+  'road_to_next_tier',
+  'rr_sparkline',
+  'session_grid',
+  'peak_vs_now',
+  'frost_glass',
+  'cam_frame_bar',
+  'agent_card',
+  'delta_split',
+  'act_triangle',
+]
+
+export const shadowCapableCustomPresets: readonly CustomPresetStyle[] = [
+  'chip',
+  'corner_tag',
+  'vertical_totem',
+  'pure_type',
+  'pixel_badge',
+  'vct_lower_third',
+  'split_capsule',
+  'broadcast_ticker',
+  'match_scorestrip',
+  'radial_gauge',
+  'road_to_next_tier',
+  'rr_sparkline',
+  'session_grid',
+  'peak_vs_now',
+  'frost_glass',
+  'cam_frame_bar',
+  'agent_card',
+  'delta_split',
+  'act_triangle',
 ]
 
 export const presetPreviewZoom: Record<CustomPresetStyle, number> = {
@@ -72,6 +119,8 @@ export const presetPreviewZoom: Record<CustomPresetStyle, number> = {
   frost_glass: 0.31,
   cam_frame_bar: 0.31,
   agent_card: 0.28,
+  delta_split: 0.32,
+  act_triangle: 0.28,
 }
 
 export const defaultPresetFont: Record<CustomPresetStyle, string> = {
@@ -93,4 +142,6 @@ export const defaultPresetFont: Record<CustomPresetStyle, string> = {
   frost_glass: 'Geist',
   cam_frame_bar: 'Space Grotesk',
   agent_card: 'Outfit',
+  delta_split: 'Space Grotesk',
+  act_triangle: 'Space Grotesk',
 }

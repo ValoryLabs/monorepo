@@ -14,6 +14,8 @@ export const useValorantOverlayStore = defineStore(
     const backgroundColor = ref(valorantOverlayDefaults.backgroundColor)
     const disabledBackground = ref(valorantOverlayDefaults.disabledBackground)
     const disabledBorder = ref(valorantOverlayDefaults.disabledBorder)
+    const disabledBlur = ref(valorantOverlayDefaults.disabledBlur)
+    const disabledShadow = ref(valorantOverlayDefaults.disabledShadow)
     const disabledBackgroundGradient = ref(valorantOverlayDefaults.disabledBackgroundGradient)
     const disabledGlowEffect = ref(valorantOverlayDefaults.disabledGlowEffect)
     const disabledPeakRankIcon = ref(valorantOverlayDefaults.disabledPeakRankIcon)
@@ -22,13 +24,20 @@ export const useValorantOverlayStore = defineStore(
     const textColor = ref(valorantOverlayDefaults.textColor)
     const primaryTextColor = ref(valorantOverlayDefaults.primaryTextColor)
     const overlayFont = ref(valorantOverlayDefaults.overlayFont)
+    const overlayLanguage = ref(valorantOverlayDefaults.overlayLanguage)
     const winColor = ref(valorantOverlayDefaults.winColor)
     const loseColor = ref(valorantOverlayDefaults.loseColor)
     const disabledWinLose = ref(valorantOverlayDefaults.disabledWinLose)
     const disabledLastMatchPoints = ref(valorantOverlayDefaults.disabledLastMatchPoints)
+    const disabledSlotUnderline = ref(valorantOverlayDefaults.disabledSlotUnderline)
     const disabledProgress = ref(valorantOverlayDefaults.disabledProgress)
     const progressColor = ref(valorantOverlayDefaults.progressColor)
     const progressBgColor = ref(valorantOverlayDefaults.progressBgColor)
+    const capsuleColorMode = ref(valorantOverlayDefaults.capsuleColorMode)
+    const capsuleColor = ref(valorantOverlayDefaults.capsuleColor)
+    const camBarWidth = ref(valorantOverlayDefaults.camBarWidth)
+    const cornerPosition = ref(valorantOverlayDefaults.cornerPosition)
+    const disabledAccentBar = ref(valorantOverlayDefaults.disabledAccentBar)
 
     const isInitialized = ref(false)
     let saveTimeout: NodeJS.Timeout | null = null
@@ -45,6 +54,8 @@ export const useValorantOverlayStore = defineStore(
           backgroundColor: backgroundColor.value,
           disabledBackground: disabledBackground.value,
           disabledBorder: disabledBorder.value,
+          disabledBlur: disabledBlur.value,
+          disabledShadow: disabledShadow.value,
           disabledBackgroundGradient: disabledBackgroundGradient.value,
           disabledGlowEffect: disabledGlowEffect.value,
           disabledPeakRankIcon: disabledPeakRankIcon.value,
@@ -53,13 +64,20 @@ export const useValorantOverlayStore = defineStore(
           textColor: textColor.value,
           primaryTextColor: primaryTextColor.value,
           overlayFont: overlayFont.value,
+          overlayLanguage: overlayLanguage.value,
           winColor: winColor.value,
           loseColor: loseColor.value,
           disabledWinLose: disabledWinLose.value,
           disabledLastMatchPoints: disabledLastMatchPoints.value,
+          disabledSlotUnderline: disabledSlotUnderline.value,
           disabledProgress: disabledProgress.value,
           progressColor: progressColor.value,
           progressBgColor: progressBgColor.value,
+          capsuleColorMode: capsuleColorMode.value,
+          capsuleColor: capsuleColor.value,
+          camBarWidth: camBarWidth.value,
+          cornerPosition: cornerPosition.value,
+          disabledAccentBar: disabledAccentBar.value,
         }
 
         await axios.post(`${backendUrl}/api/users/me/overlay`, settings, {
@@ -94,6 +112,8 @@ export const useValorantOverlayStore = defineStore(
         backgroundColor,
         disabledBackground,
         disabledBorder,
+        disabledBlur,
+        disabledShadow,
         disabledBackgroundGradient,
         disabledGlowEffect,
         disabledPeakRankIcon,
@@ -102,13 +122,20 @@ export const useValorantOverlayStore = defineStore(
         textColor,
         primaryTextColor,
         overlayFont,
+        overlayLanguage,
         winColor,
         loseColor,
         disabledWinLose,
         disabledLastMatchPoints,
+        disabledSlotUnderline,
         disabledProgress,
         progressColor,
         progressBgColor,
+        capsuleColorMode,
+        capsuleColor,
+        camBarWidth,
+        cornerPosition,
+        disabledAccentBar,
       ]
 
       settingsToWatch.forEach((setting) => {
@@ -185,9 +212,15 @@ export const useValorantOverlayStore = defineStore(
       primaryTextColor.value = '#f2f2f2'
       progressColor.value = '#00FFE3'
       progressBgColor.value = '#f2f2f2'
+      capsuleColorMode.value = valorantOverlayDefaults.capsuleColorMode
+      capsuleColor.value = valorantOverlayDefaults.capsuleColor
+      camBarWidth.value = valorantOverlayDefaults.camBarWidth
+      cornerPosition.value = valorantOverlayDefaults.cornerPosition
+      disabledAccentBar.value = valorantOverlayDefaults.disabledAccentBar
       winColor.value = '#00FFE3'
       loseColor.value = '#FF7986'
       overlayFont.value = 'Inter'
+      overlayLanguage.value = valorantOverlayDefaults.overlayLanguage
 
       disabledPeakRR.value = false
       disabledLeaderboardPlace.value = false
@@ -195,8 +228,11 @@ export const useValorantOverlayStore = defineStore(
       disabledBackground.value = false
       disabledBackgroundGradient.value = false
       disabledBorder.value = false
+      disabledBlur.value = false
+      disabledShadow.value = false
       disabledGlowEffect.value = false
       disabledLastMatchPoints.value = false
+      disabledSlotUnderline.value = false
       disabledWinLose.value = false
       disabledProgress.value = false
 
@@ -220,19 +256,28 @@ export const useValorantOverlayStore = defineStore(
         primaryTextColor: primaryTextColor.value,
         progressColor: progressColor.value,
         progressBgColor: progressBgColor.value,
+        capsuleColorMode: capsuleColorMode.value,
+        capsuleColor: capsuleColor.value,
+        camBarWidth: camBarWidth.value,
+        cornerPosition: cornerPosition.value,
+        disabledAccentBar: disabledAccentBar.value,
         winColor: winColor.value,
         loseColor: loseColor.value,
         goalTier: goalTier.value,
         tickerMask: tickerMask.value,
         overlayStyle: overlayStyle.value,
         overlayFont: overlayFont.value,
+        overlayLanguage: overlayLanguage.value,
         disabledPeakRR: disabledPeakRR.value,
         disabledLeaderboardPlace: disabledLeaderboardPlace.value,
         disabledPeakRankIcon: disabledPeakRankIcon.value,
         disabledBackground: disabledBackground.value,
         disabledBackgroundGradient: disabledBackgroundGradient.value,
         disabledBorder: disabledBorder.value,
+        disabledBlur: disabledBlur.value,
+        disabledShadow: disabledShadow.value,
         disabledLastMatchPoints: disabledLastMatchPoints.value,
+        disabledSlotUnderline: disabledSlotUnderline.value,
         disabledWinLose: disabledWinLose.value,
         disabledProgress: disabledProgress.value,
         disabledGlowEffect: disabledGlowEffect.value,
@@ -264,7 +309,7 @@ export const useValorantOverlayStore = defineStore(
 
       Object.entries(params).forEach(([key, value]) => {
         if (key in this) {
-          if (key === 'goalTier' || key === 'tickerMask') {
+          if (key === 'goalTier' || key === 'tickerMask' || key === 'camBarWidth') {
             this[key] = Number(value)
           } else if (value === 'true' || value === 'false') {
             this[key] = value === 'true'
@@ -293,20 +338,29 @@ export const useValorantOverlayStore = defineStore(
       primaryTextColor,
       progressColor,
       progressBgColor,
+      capsuleColorMode,
+      capsuleColor,
+      camBarWidth,
+      cornerPosition,
+      disabledAccentBar,
       winColor,
       loseColor,
       goalTier,
       tickerMask,
       overlayStyle,
       overlayFont,
+      overlayLanguage,
       disabledPeakRR,
       disabledLeaderboardPlace,
       disabledPeakRankIcon,
       disabledBackground,
       disabledBackgroundGradient,
       disabledBorder,
+      disabledBlur,
+      disabledShadow,
       disabledGlowEffect,
       disabledLastMatchPoints,
+      disabledSlotUnderline,
       disabledWinLose,
       disabledProgress,
 
