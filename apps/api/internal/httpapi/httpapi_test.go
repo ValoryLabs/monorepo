@@ -1283,7 +1283,7 @@ func TestOpenAPIAndDocs(t *testing.T) {
 		"/api/auth/login/twitch", "/api/auth/callback",
 		"/api/users/me", "/api/users/me/riotid", "/api/users/me/hdev_api_key", "/api/users/me/overlay",
 		"/api/overlay/{overlay_id}",
-		"/api/utils/ping",
+		"/api/utils/ping", "/api/utils/ready",
 		"/api/streamers/online", "/api/streamers/", "/api/streamers/stats",
 		"/api/streamers/sorted", "/api/streamers/top", "/api/streamers/mixed-sort",
 	} {
@@ -1291,8 +1291,8 @@ func TestOpenAPIAndDocs(t *testing.T) {
 			t.Fatalf("openapi missing %s", p)
 		}
 	}
-	if len(paths) != 14 {
-		t.Fatalf("expected 14 operations, got %d", len(paths))
+	if len(paths) != 15 {
+		t.Fatalf("expected 15 operations, got %d", len(paths))
 	}
 
 	if resp = ta.get(t, "/sdocs"); resp.StatusCode != 200 {
