@@ -132,6 +132,21 @@ func applyOverlayDefaults(o *model.Overlay) {
 	if o.ProgressBgColor == "" {
 		o.ProgressBgColor = "#f2f2f2"
 	}
+	if o.CapsuleColorMode == "" {
+		o.CapsuleColorMode = "static"
+	}
+	if o.CapsuleColor == "" {
+		o.CapsuleColor = "#f4f4f6"
+	}
+	if o.CamBarWidth == 0 {
+		o.CamBarWidth = 360
+	}
+	if o.CornerPosition == "" {
+		o.CornerPosition = "top_right"
+	}
+	if o.OverlayLanguage == "" {
+		o.OverlayLanguage = "auto"
+	}
 }
 
 func (s *fakeStore) FindUserByID(_ context.Context, id int64) (*model.User, error) {
@@ -252,12 +267,26 @@ func applyOverlayPatch(o *model.Overlay, patch map[string]any) {
 		switch k {
 		case "overlay_style":
 			o.OverlayStyle = v.(string)
+		case "capsule_color_mode":
+			o.CapsuleColorMode = v.(string)
+		case "capsule_color":
+			o.CapsuleColor = v.(string)
+		case "cam_bar_width":
+			o.CamBarWidth = v.(int)
+		case "corner_position":
+			o.CornerPosition = v.(string)
+		case "disabled_accent_bar":
+			o.DisabledAccentBar = v.(bool)
 		case "background_color":
 			o.BackgroundColor = v.(string)
 		case "disabled_background":
 			o.DisabledBackground = v.(bool)
 		case "disabled_border":
 			o.DisabledBorder = v.(bool)
+		case "disabled_blur":
+			o.DisabledBlur = v.(bool)
+		case "disabled_shadow":
+			o.DisabledShadow = v.(bool)
 		case "disabled_background_gradient":
 			o.DisabledBackgroundGradient = v.(bool)
 		case "disabled_glow_effect":
@@ -274,6 +303,8 @@ func applyOverlayPatch(o *model.Overlay, patch map[string]any) {
 			o.PrimaryColor = v.(string)
 		case "overlay_font":
 			o.OverlayFont = v.(string)
+		case "overlay_language":
+			o.OverlayLanguage = v.(string)
 		case "win_color":
 			o.WinColor = v.(string)
 		case "lose_color":
@@ -282,6 +313,8 @@ func applyOverlayPatch(o *model.Overlay, patch map[string]any) {
 			o.DisabledWinLose = v.(bool)
 		case "disabled_last_match_points":
 			o.DisabledLastMatchPoints = v.(bool)
+		case "disabled_slot_underline":
+			o.DisabledSlotUnderline = v.(bool)
 		case "disabled_progress":
 			o.DisabledProgress = v.(bool)
 		case "progress_color":
@@ -701,6 +734,119 @@ func TestOverlayAlphaRoundTrip(t *testing.T) {
 		resp = ta.do(t, "POST", "/api/users/me/overlay", []byte(`{"loseColor":"`+color+`"}`), authz)
 		if resp.StatusCode != 422 {
 			t.Fatalf("invalid color %s: got status %d", color, resp.StatusCode)
+		}
+	}
+}
+
+func TestOverlayNewSettingsValidationAndRoundTrip(t *testing.T) {
+	ta := newTestAPI(t, true, nil)
+	user, overlay := seedUser(t, ta)
+	token := issueToken(t, ta.cfg, "HS256", user.ID, time.Now().Add(time.Hour))
+	authz := map[string]string{"Authorization": token}
+
+	// Verify defaults on public GET.
+	resp := ta.get(t, "/api/overlay/"+overlay.ID.String())
+	if resp.StatusCode != 200 {
+		t.Fatalf("overlay get defaults: %d %s", resp.StatusCode, detail(t, resp))
+	}
+	defaults := body(t, resp)
+	if defaults["capsule_color_mode"] != "static" || defaults["capsule_color"] != "#F4F4F6" ||
+		defaults["cam_bar_width"].(float64) != 360 || defaults["corner_position"] != "top_right" ||
+		defaults["disabled_accent_bar"] != false || defaults["disabled_blur"] != false ||
+		defaults["disabled_shadow"] != false || defaults["disabled_slot_underline"] != false ||
+		defaults["overlay_language"] != "auto" {
+		t.Fatalf("unexpected defaults: %+v", defaults)
+	}
+
+	// Save all new fields with valid values.
+	resp = ta.do(t, "POST", "/api/users/me/overlay", []byte(`{
+		"overlayStyle": "act_triangle",
+		"capsuleColorMode": "streak",
+		"capsuleColor": "#12abef80",
+		"camBarWidth": 520,
+		"cornerPosition": "bottom_left",
+		"disabledAccentBar": true,
+		"disabledBlur": true,
+		"disabledShadow": true,
+		"disabledSlotUnderline": true,
+		"overlayLanguage": "ru"
+	}`), authz)
+	if resp.StatusCode != 200 {
+		t.Fatalf("save new settings: %d %s", resp.StatusCode, detail(t, resp))
+	}
+	settings := body(t, resp)["settings"].(map[string]any)
+	if settings["overlayStyle"] != "act_triangle" || settings["capsuleColorMode"] != "streak" ||
+		settings["capsuleColor"] != "#12abef80" || settings["camBarWidth"].(float64) != 520 ||
+		settings["cornerPosition"] != "bottom_left" || settings["disabledAccentBar"] != true ||
+		settings["disabledBlur"] != true || settings["disabledShadow"] != true ||
+		settings["disabledSlotUnderline"] != true || settings["overlayLanguage"] != "ru" {
+		t.Fatalf("unexpected saved settings: %+v", settings)
+	}
+
+	// Verify public GET reflects saved values and uppercases capsule_color.
+	resp = ta.get(t, "/api/overlay/"+overlay.ID.String())
+	if resp.StatusCode != 200 {
+		t.Fatalf("get saved settings: %d %s", resp.StatusCode, detail(t, resp))
+	}
+	data := body(t, resp)
+	if data["overlay_style"] != "act_triangle" || data["capsule_color_mode"] != "streak" ||
+		data["capsule_color"] != "#12ABEF80" || data["cam_bar_width"].(float64) != 520 ||
+		data["corner_position"] != "bottom_left" || data["disabled_accent_bar"] != true ||
+		data["disabled_blur"] != true || data["disabled_shadow"] != true ||
+		data["disabled_slot_underline"] != true || data["overlay_language"] != "ru" {
+		t.Fatalf("unexpected public overlay data: %+v", data)
+	}
+
+	// Verify all newly added languages, corner positions, capsule modes, styles, and width bounds.
+	for _, lang := range []string{"auto", "en", "ru", "es", "de", "pt", "fr", "tr", "zh", "ja", "ko"} {
+		resp = ta.do(t, "POST", "/api/users/me/overlay", []byte(`{"overlayLanguage":"`+lang+`"}`), authz)
+		if resp.StatusCode != 200 {
+			t.Fatalf("language %s: got %d %s", lang, resp.StatusCode, detail(t, resp))
+		}
+	}
+	for _, pos := range []string{"top_right", "top_left", "bottom_right", "bottom_left", "none"} {
+		resp = ta.do(t, "POST", "/api/users/me/overlay", []byte(`{"cornerPosition":"`+pos+`"}`), authz)
+		if resp.StatusCode != 200 {
+			t.Fatalf("cornerPosition %s: got %d %s", pos, resp.StatusCode, detail(t, resp))
+		}
+	}
+	for _, mode := range []string{"static", "rank", "accent", "last_match", "session", "streak", "agent"} {
+		resp = ta.do(t, "POST", "/api/users/me/overlay", []byte(`{"capsuleColorMode":"`+mode+`"}`), authz)
+		if resp.StatusCode != 200 {
+			t.Fatalf("capsuleColorMode %s: got %d %s", mode, resp.StatusCode, detail(t, resp))
+		}
+	}
+	for _, style := range []string{"delta_split", "act_triangle"} {
+		resp = ta.do(t, "POST", "/api/users/me/overlay", []byte(`{"overlayStyle":"`+style+`"}`), authz)
+		if resp.StatusCode != 200 {
+			t.Fatalf("overlayStyle %s: got %d %s", style, resp.StatusCode, detail(t, resp))
+		}
+	}
+	for _, w := range []string{"240", "800"} {
+		resp = ta.do(t, "POST", "/api/users/me/overlay", []byte(`{"camBarWidth":`+w+`}`), authz)
+		if resp.StatusCode != 200 {
+			t.Fatalf("camBarWidth %s: got %d %s", w, resp.StatusCode, detail(t, resp))
+		}
+	}
+
+	// Invalid values must return 422.
+	invalidCases := []struct {
+		name string
+		body string
+		msg  string
+	}{
+		{"unsupported language", `{"overlayLanguage":"it"}`, "Unsupported overlay language"},
+		{"camBarWidth below min", `{"camBarWidth":239}`, "Invalid cam bar width"},
+		{"camBarWidth above max", `{"camBarWidth":801}`, "Invalid cam bar width"},
+		{"invalid cornerPosition", `{"cornerPosition":"center"}`, "Invalid corner position"},
+		{"invalid capsuleColorMode", `{"capsuleColorMode":"rainbow"}`, "Invalid capsule color mode"},
+		{"invalid capsuleColor", `{"capsuleColor":"not-a-hex"}`, "Expected overlay color in #RRGGBB or #RRGGBBAA format"},
+		{"unsupported style", `{"overlayStyle":"unknown_preset"}`, "Unsupported overlay style"},
+	}
+	for _, tc := range invalidCases {
+		resp = ta.do(t, "POST", "/api/users/me/overlay", []byte(tc.body), authz)
+		if resp.StatusCode != 422 || detail(t, resp) != tc.msg {
+			t.Fatalf("%s: got %d %q, want 422 %q", tc.name, resp.StatusCode, detail(t, resp), tc.msg)
 		}
 	}
 }
