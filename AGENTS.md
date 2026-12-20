@@ -1,14 +1,14 @@
 # AGENTS.md
 
-Правила работы агентов в этом репозитории.
+Guidelines for agents working in this repository.
 
-## Тесты
+## Tests
 
-- НЕ запускать тесты во время работы над кодом и НЕ итерировать «правка → прогон тестов» циклами.
-- Тесты выполняются только **после коммитов** и **только когда пользователь попросит**.
-- Пока код пишется: компиляция допустима только в пределах одной быстрой проверки после последней правки (`go build ./...`, `go vet ./...`) без запуска `go test`.
-- Контрактные/интеграционные тесты (docker-харнесс с postgres/valkey) — отдельно, по явной просьбе пользователя.
+- Do NOT run tests while writing code, and do NOT iterate in "edit → run tests" loops.
+- Run tests only **after commits** and **only when the user asks**.
+- While writing code, only a single quick compilation/type check after the last edit is allowed (`go build ./...`, `go vet ./...`, `nuxt typecheck`) without running `go test`.
+- Contract/integration tests (Docker harness with Postgres/Valkey) are run separately, only when explicitly requested by the user.
 
-## Коммиты
+## Commits
 
-- Все сообщения коммитов пишем **на английском языке**.
+- Write all commit messages **in English**.
