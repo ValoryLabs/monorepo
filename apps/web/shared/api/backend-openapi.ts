@@ -23,6 +23,9 @@ export interface MessageResponse {
 }
 
 export interface OverlayResponse {
+  agent_role_override: string;
+  animations_enabled: boolean;
+  auto_accent_mode: string;
   background_color: string;
   /** @format int64 */
   cam_bar_width: number;
@@ -41,6 +44,7 @@ export interface OverlayResponse {
   disabled_peak_rr: boolean;
   disabled_progress: boolean;
   disabled_shadow: boolean;
+  disabled_shield_indicator: boolean;
   disabled_slot_underline: boolean;
   disabled_win_lose: boolean;
   /** @format int64 */
@@ -48,6 +52,7 @@ export interface OverlayResponse {
   hdev_api_key: string | null;
   id: string;
   lose_color: string;
+  name: string;
   overlay_font: string;
   overlay_language: string;
   overlay_style: string;
@@ -63,6 +68,9 @@ export interface OverlayResponse {
 }
 
 export interface OverlaySettingsRequest {
+  agentRoleOverride?: string;
+  animationsEnabled?: boolean;
+  autoAccentMode?: string;
   backgroundColor?: string;
   /** @format int64 */
   camBarWidth?: number;
@@ -81,11 +89,13 @@ export interface OverlaySettingsRequest {
   disabledPeakRankIcon?: boolean;
   disabledProgress?: boolean;
   disabledShadow?: boolean;
+  disabledShieldIndicator?: boolean;
   disabledSlotUnderline?: boolean;
   disabledWinLose?: boolean;
   /** @format int64 */
   goalTier?: number;
   loseColor?: string;
+  name?: string;
   overlayFont?: string;
   overlayLanguage?: string;
   overlayStyle?: string;
@@ -103,6 +113,10 @@ export interface OverlaySettingsRequest {
 export interface OverlaySettingsResponse {
   message: string;
   settings: Record<string, any>;
+}
+
+export interface OverlaysListBodyBody {
+  overlays: any[] | null;
 }
 
 export interface PingOutput {
@@ -763,6 +777,89 @@ export class Api<SecurityDataType extends unknown> {
       this.http.request<OverlaySettingsResponse, any>({
         path: `/api/users/me/overlay`,
         method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Users
+     * @name ListUserOverlays
+     * @summary Список оверлеев пользователя
+     * @request GET:/api/users/me/overlays
+     * @response `200` `OverlaysListBodyBody` OK
+     * @response `default` `DetailError` Error
+     */
+    listUserOverlays: (params: RequestParams = {}) =>
+      this.http.request<OverlaysListBodyBody, any>({
+        path: `/api/users/me/overlays`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Users
+     * @name CreateUserOverlay
+     * @summary Создать новый оверлей
+     * @request POST:/api/users/me/overlays
+     * @response `200` `OverlaySettingsResponse` OK
+     * @response `default` `DetailError` Error
+     */
+    createUserOverlay: (
+      data: OverlaySettingsRequest,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<OverlaySettingsResponse, any>({
+        path: `/api/users/me/overlays`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Users
+     * @name DeleteUserOverlay
+     * @summary Удалить оверлей
+     * @request DELETE:/api/users/me/overlays/{overlay_id}
+     * @response `200` `MessageResponse` OK
+     * @response `default` `DetailError` Error
+     */
+    deleteUserOverlay: (overlayId: string, params: RequestParams = {}) =>
+      this.http.request<MessageResponse, any>({
+        path: `/api/users/me/overlays/${overlayId}`,
+        method: "DELETE",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Users
+     * @name UpdateUserOverlay
+     * @summary Обновить настройки конкретного оверлея
+     * @request PATCH:/api/users/me/overlays/{overlay_id}
+     * @response `200` `OverlaySettingsResponse` OK
+     * @response `default` `DetailError` Error
+     */
+    updateUserOverlay: (
+      overlayId: string,
+      data: OverlaySettingsRequest,
+      params: RequestParams = {},
+    ) =>
+      this.http.request<OverlaySettingsResponse, any>({
+        path: `/api/users/me/overlays/${overlayId}`,
+        method: "PATCH",
         body: data,
         type: ContentType.Json,
         format: "json",

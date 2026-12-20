@@ -57,6 +57,9 @@
       "agent_card": "Agentenkarte",
       "delta_split": "Delta-Karte",
       "act_triangle": "Akt-Dreieck",
+      "map_winrate_strip": "Karten-Siegrate",
+      "agent_role_badge": "Rollen-Abzeichen",
+      "dual_team_scoreboard": "Scoreboard-Leiste",
       "title": "Vorlagen"
     },
     "settings": {
@@ -290,7 +293,10 @@
       "resetConfirmAction": "Zurücksetzen",
       "cancel": "Abbrechen",
       "styleResetToast": "Stileinstellungen zurückgesetzt",
-      "undo": "Rückgängig"
+      "undo": "Rückgängig",
+      "exportPng": "PNG exportieren",
+      "exportedPng": "PNG-Vorschau gespeichert",
+      "exportPngError": "PNG-Export fehlgeschlagen"
     }
   },
   "profile_menu": {
@@ -403,7 +409,68 @@
       "description": "Kopiere die URL und füge sie in deine Streaming-App ein. Wähle in OBS Studio „Quellen → Browser“.",
       "dimensions": "Abmessungen",
       "title": "Overlay-URL",
-      "tooltip": "URL kopieren"
+      "tooltip": "URL kopieren",
+      "overlays": {
+        "title": "Meine Overlays",
+        "newPlaceholder": "Name, z. B. In-Game",
+        "add": "Erstellen",
+        "rename": "Umbenennen",
+        "delete": "Löschen",
+        "created": "Overlay erstellt",
+        "renamed": "Name aktualisiert",
+        "deleted": "Overlay gelöscht",
+        "error": "Overlay konnte nicht erstellt werden"
+      },
+      "share": {
+        "title": "Stil teilen",
+        "description": "Farben, Schrift und Preset mit einem Klick teilen",
+        "copyCode": "Stilcode",
+        "copyLink": "Link",
+        "copiedCode": "Stilcode kopiert",
+        "copiedLink": "Stil-Link kopiert",
+        "copiedShort": "Kopiert",
+        "importPlaceholder": "Code oder Stil-Link",
+        "importButton": "Import",
+        "imported": "Stil übernommen",
+        "invalidCode": "Ungültiger Stilcode oder Link"
+      },
+      "css": {
+        "title": "OBS Custom CSS",
+        "description": "In „Benutzerdefiniertes CSS“ deiner OBS-Browserquelle einfügen",
+        "copy": "Kopieren",
+        "copied": "Custom CSS kopiert"
+      }
+    },
+    "studio": {
+      "themes": "Farbthemen",
+      "lowContrast": "Schwacher Kontrast",
+      "fixContrast": "Beheben",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "compare": "Vorher / Nachher",
+      "comparing": "Original",
+      "autoAccent": "Auto-Akzentfarbe",
+      "autoAccentModes": {
+        "off": "Aus",
+        "rank": "Nach Rang",
+        "agent": "Nach Agent"
+      },
+      "liveAnimations": "Ereignis-Popups",
+      "shieldIndicator": "Rangschutz-Schild",
+      "testAnimations": "Ereignisse testen",
+      "animRankUp": "Rank Up",
+      "animDerank": "Derank",
+      "animRrGain": "+24 RR",
+      "animRrLoss": "−18 RR",
+      "animStreak": "Serie",
+      "agentRole": "Agentenrolle",
+      "agentRoles": {
+        "auto": "Auto (aus Matches)",
+        "duelist": "Duellant",
+        "controller": "Taktiker",
+        "initiator": "Initiator",
+        "sentinel": "Wächter"
+      }
     },
     "header": {
       "badge": "STREAM-OVERLAY",

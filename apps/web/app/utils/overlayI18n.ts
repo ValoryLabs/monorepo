@@ -773,3 +773,187 @@ export function localizeShortRank(
   const abbr = shortRankNames[locale][key]
   return num ? `${abbr} ${num}` : abbr
 }
+
+export type RoleKey = 'duelist' | 'controller' | 'initiator' | 'sentinel'
+
+const roleNames: Record<OverlayLocaleCode, Record<RoleKey, string>> = {
+  en: {
+    duelist: 'Duelist',
+    controller: 'Controller',
+    initiator: 'Initiator',
+    sentinel: 'Sentinel',
+  },
+  ru: {
+    duelist: 'Дуэлянт',
+    controller: 'Специалист',
+    initiator: 'Зачинщик',
+    sentinel: 'Страж',
+  },
+  es: {
+    duelist: 'Duelista',
+    controller: 'Controlador',
+    initiator: 'Iniciador',
+    sentinel: 'Centinela',
+  },
+  de: {
+    duelist: 'Duellant',
+    controller: 'Taktiker',
+    initiator: 'Initiator',
+    sentinel: 'Wächter',
+  },
+  pt: {
+    duelist: 'Duelista',
+    controller: 'Controlador',
+    initiator: 'Iniciador',
+    sentinel: 'Sentinela',
+  },
+  fr: {
+    duelist: 'Duelliste',
+    controller: 'Contrôleur',
+    initiator: 'Initiateur',
+    sentinel: 'Sentinelle',
+  },
+  tr: {
+    duelist: 'Düellocu',
+    controller: 'Kontrol Uzmanı',
+    initiator: 'Öncü',
+    sentinel: 'Gözcü',
+  },
+  zh: {
+    duelist: '决斗',
+    controller: '控场',
+    initiator: '先锋',
+    sentinel: '哨卫',
+  },
+  ja: {
+    duelist: 'デュエリスト',
+    controller: 'コントローラー',
+    initiator: 'イニシエーター',
+    sentinel: 'センチネル',
+  },
+  ko: {
+    duelist: '타격대',
+    controller: '전략가',
+    initiator: '척후대',
+    sentinel: '감시자',
+  },
+}
+
+export function localizeRole(
+  role: RoleKey,
+  setting?: string | null,
+  fallback?: string | null,
+): string {
+  const locale = resolveOverlayLocale(setting, fallback)
+  return roleNames[locale][role]
+}
+
+export interface OverlayEventCopy {
+  rankUp: string
+  derank: string
+  victory: string
+  defeat: string
+  winStreak: string
+  onFire: string
+  shieldTitle: (count: number) => string
+}
+
+const eventCopies: Record<OverlayLocaleCode, OverlayEventCopy> = {
+  en: {
+    rankUp: 'RANK UP',
+    derank: 'DERANK',
+    victory: 'VICTORY',
+    defeat: 'DEFEAT',
+    winStreak: 'WIN STREAK',
+    onFire: 'ON FIRE',
+    shieldTitle: (n) => `Rank Protection Shield ×${n}`,
+  },
+  ru: {
+    rankUp: 'ПОВЫШЕНИЕ',
+    derank: 'ПОНИЖЕНИЕ',
+    victory: 'ПОБЕДА',
+    defeat: 'ПОРАЖЕНИЕ',
+    winStreak: 'СЕРИЯ ПОБЕД',
+    onFire: 'В УДАРЕ',
+    shieldTitle: (n) => `Щит защиты ранга ×${n}`,
+  },
+  es: {
+    rankUp: 'ASCENSO',
+    derank: 'DESCENSO',
+    victory: 'VICTORIA',
+    defeat: 'DERROTA',
+    winStreak: 'RACHA',
+    onFire: 'EN RACHA',
+    shieldTitle: (n) => `Escudo de protección ×${n}`,
+  },
+  de: {
+    rankUp: 'AUFSTIEG',
+    derank: 'ABSTIEG',
+    victory: 'SIEG',
+    defeat: 'NIEDERLAGE',
+    winStreak: 'SIEGESSERIE',
+    onFire: 'IN FORM',
+    shieldTitle: (n) => `Rangschutz-Schild ×${n}`,
+  },
+  pt: {
+    rankUp: 'SUBIU',
+    derank: 'CAIU',
+    victory: 'VITÓRIA',
+    defeat: 'DERROTA',
+    winStreak: 'SEQUÊNCIA',
+    onFire: 'EM CHAMAS',
+    shieldTitle: (n) => `Escudo de proteção ×${n}`,
+  },
+  fr: {
+    rankUp: 'PROMOTION',
+    derank: 'RÉTROGRADATION',
+    victory: 'VICTOIRE',
+    defeat: 'DÉFAITE',
+    winStreak: 'SÉRIE',
+    onFire: 'EN FEU',
+    shieldTitle: (n) => `Bouclier de protection ×${n}`,
+  },
+  tr: {
+    rankUp: 'YÜKSELME',
+    derank: 'DÜŞME',
+    victory: 'ZAFER',
+    defeat: 'YENİLGİ',
+    winStreak: 'GALİBİYET SERİSİ',
+    onFire: 'FORMDA',
+    shieldTitle: (n) => `Derece koruma kalkanı ×${n}`,
+  },
+  zh: {
+    rankUp: '段位提升',
+    derank: '段位下降',
+    victory: '胜利',
+    defeat: '失败',
+    winStreak: '连胜',
+    onFire: '势不可挡',
+    shieldTitle: (n) => `段位保护盾 ×${n}`,
+  },
+  ja: {
+    rankUp: 'ランクアップ',
+    derank: 'ランクダウン',
+    victory: '勝利',
+    defeat: '敗北',
+    winStreak: '連勝',
+    onFire: '絶好調',
+    shieldTitle: (n) => `ランク保護シールド ×${n}`,
+  },
+  ko: {
+    rankUp: '승급',
+    derank: '강등',
+    victory: '승리',
+    defeat: '패배',
+    winStreak: '연승',
+    onFire: '기세 상승',
+    shieldTitle: (n) => `티어 보호 방패 ×${n}`,
+  },
+}
+
+export function getOverlayEventCopy(
+  setting?: string | null,
+  fallback?: string | null,
+): OverlayEventCopy {
+  return eventCopies[resolveOverlayLocale(setting, fallback)]
+}

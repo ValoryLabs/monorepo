@@ -1,6 +1,7 @@
 export { default as CS2 } from './games/CS2.vue'
 export { default as Fortnite } from './games/Fortnite.vue'
 export { default as Valorant } from './games/Valorant.vue'
+export { default as ValorantRoleIcon } from './valorant/ValorantRoleIcon.vue'
 export { default as Hearts } from './other/Hearts.vue'
 export { default as TwitchVerify } from './other/TwitchVerify.vue'
 export { default as Valory } from './other/Valory.vue'

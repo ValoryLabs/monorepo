@@ -57,6 +57,9 @@
       "agent_card": "Agent Card",
       "delta_split": "Delta Split",
       "act_triangle": "Act Triangle",
+      "map_winrate_strip": "Map Winrate Strip",
+      "agent_role_badge": "Agent Role Badge",
+      "dual_team_scoreboard": "Scoreboard Strip",
       "title": "Presets"
     },
     "settings": {
@@ -290,7 +293,10 @@
       "resetConfirmAction": "Reset",
       "cancel": "Cancel",
       "styleResetToast": "Style settings reset",
-      "undo": "Undo"
+      "undo": "Undo",
+      "exportPng": "Export PNG",
+      "exportedPng": "PNG preview downloaded",
+      "exportPngError": "Failed to export PNG"
     }
   },
   "profile_menu": {
@@ -403,7 +409,68 @@
       "description": "Copy the URL below and paste it into your streaming app (in OBS Studio: Sources → Browser).",
       "dimensions": "Dimensions:",
       "title": "Overlay URL",
-      "tooltip": "Copy URL"
+      "tooltip": "Copy URL",
+      "overlays": {
+        "title": "My overlays",
+        "newPlaceholder": "Name, e.g. In-Game",
+        "add": "Create",
+        "rename": "Rename",
+        "delete": "Delete",
+        "created": "Overlay created",
+        "renamed": "Overlay renamed",
+        "deleted": "Overlay deleted",
+        "error": "Failed to create overlay"
+      },
+      "share": {
+        "title": "Share style",
+        "description": "Export and import colors, font, and preset in one click",
+        "copyCode": "Style code",
+        "copyLink": "Link",
+        "copiedCode": "Style code copied",
+        "copiedLink": "Share link copied",
+        "copiedShort": "Copied",
+        "importPlaceholder": "Code or share link",
+        "importButton": "Import",
+        "imported": "Style imported",
+        "invalidCode": "Invalid style code or link"
+      },
+      "css": {
+        "title": "OBS Custom CSS",
+        "description": "Paste into Custom CSS in your OBS Browser Source settings",
+        "copy": "Copy",
+        "copied": "Custom CSS copied"
+      }
+    },
+    "studio": {
+      "themes": "Color themes",
+      "lowContrast": "Low contrast",
+      "fixContrast": "Fix",
+      "undo": "Undo",
+      "redo": "Redo",
+      "compare": "Before / After",
+      "comparing": "Original",
+      "autoAccent": "Auto accent palette",
+      "autoAccentModes": {
+        "off": "Off",
+        "rank": "By rank",
+        "agent": "By agent"
+      },
+      "liveAnimations": "Event popups",
+      "shieldIndicator": "Rank shield badge",
+      "testAnimations": "Test events",
+      "animRankUp": "Rank Up",
+      "animDerank": "Derank",
+      "animRrGain": "+24 RR",
+      "animRrLoss": "−18 RR",
+      "animStreak": "Streak",
+      "agentRole": "Agent role",
+      "agentRoles": {
+        "auto": "Auto (from matches)",
+        "duelist": "Duelist",
+        "controller": "Controller",
+        "initiator": "Initiator",
+        "sentinel": "Sentinel"
+      }
     },
     "header": {
       "badge": "STREAM OVERLAY",

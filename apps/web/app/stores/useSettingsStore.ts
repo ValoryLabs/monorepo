@@ -21,7 +21,12 @@ export const useSettingsStore = defineStore(
     const customPreviewUrl: Ref<string | null> = ref(null)
     const isPreviewFullscreen: Ref<boolean> = ref(false)
     const previewAlignRequest: Ref<{ target: PreviewAlignTarget; seq: number } | null> = ref(null)
+    const previewAnimationEvent: Ref<{
+      type: 'rank_up' | 'derank' | 'rr_gain' | 'rr_loss' | 'streak'
+      seq: number
+    } | null> = ref(null)
     let alignSeq = 0
+    let animationSeq = 0
     let customObjectUrl: string | null = null
     const overlayDimensions: Ref<string | null> = ref('0 x 0')
     const showLeftSidebar: Ref<boolean> = ref(true)
@@ -103,6 +108,13 @@ export const useSettingsStore = defineStore(
       previewAlignRequest.value = { target, seq: alignSeq }
     }
 
+    const triggerPreviewAnimation = (
+      type: 'rank_up' | 'derank' | 'rr_gain' | 'rr_loss' | 'streak',
+    ): void => {
+      animationSeq += 1
+      previewAnimationEvent.value = { type, seq: animationSeq }
+    }
+
     const resetPreviewSimulation = (): void => {
       previewScenario.value = 'live'
       previewRankOverride.value = null
@@ -133,6 +145,7 @@ export const useSettingsStore = defineStore(
       customPreviewUrl,
       isPreviewFullscreen,
       previewAlignRequest,
+      previewAnimationEvent,
       isPreviewSimulated,
       overlayDimensions,
       showLeftSidebar,
@@ -145,6 +158,7 @@ export const useSettingsStore = defineStore(
       setCustomPreviewFile,
       clearCustomPreview,
       requestPreviewAlign,
+      triggerPreviewAnimation,
       resetPreviewSimulation,
       betaModalActive,
     }

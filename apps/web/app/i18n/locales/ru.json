@@ -57,6 +57,9 @@
       "agent_card": "Карточка агента",
       "delta_split": "Дельта-карточка",
       "act_triangle": "Треугольник акта",
+      "map_winrate_strip": "Винрейт карт",
+      "agent_role_badge": "Бейдж роли",
+      "dual_team_scoreboard": "Лента счетов",
       "title": "Пресеты"
     },
     "settings": {
@@ -290,7 +293,10 @@
       "resetConfirmAction": "Сбросить",
       "cancel": "Отмена",
       "styleResetToast": "Настройки стиля сброшены",
-      "undo": "Вернуть"
+      "undo": "Вернуть",
+      "exportPng": "Экспорт PNG",
+      "exportedPng": "PNG-превью сохранено",
+      "exportPngError": "Не удалось экспортировать PNG"
     }
   },
   "profile_menu": {
@@ -396,7 +402,68 @@
       "description": "Скопируйте URL ниже и вставьте его в ваше стриминговое приложение (в OBS Studio: Источники → Браузер)",
       "dimensions": "Размеры:",
       "title": "Ссылка на оверлей",
-      "tooltip": "Скопировать URL"
+      "tooltip": "Скопировать URL",
+      "overlays": {
+        "title": "Мои оверлеи",
+        "newPlaceholder": "Название, например In-Game",
+        "add": "Создать",
+        "rename": "Переименовать",
+        "delete": "Удалить",
+        "created": "Оверлей создан",
+        "renamed": "Название обновлено",
+        "deleted": "Оверлей удалён",
+        "error": "Не удалось создать оверлей"
+      },
+      "share": {
+        "title": "Поделиться стилем",
+        "description": "Экспорт и импорт цветов, шрифта и пресета в один клик",
+        "copyCode": "Код стиля",
+        "copyLink": "Ссылка",
+        "copiedCode": "Код стиля скопирован",
+        "copiedLink": "Ссылка на стиль скопирована",
+        "copiedShort": "Готово",
+        "importPlaceholder": "Код или ссылка стиля",
+        "importButton": "Импорт",
+        "imported": "Стиль применён",
+        "invalidCode": "Неверный код или ссылка стиля"
+      },
+      "css": {
+        "title": "OBS Custom CSS",
+        "description": "Вставьте в «Пользовательский CSS» в свойствах Browser Source",
+        "copy": "Копировать",
+        "copied": "Custom CSS скопирован"
+      }
+    },
+    "studio": {
+      "themes": "Цветовые темы",
+      "lowContrast": "Низкий контраст",
+      "fixContrast": "Исправить",
+      "undo": "Отменить",
+      "redo": "Повторить",
+      "compare": "До / После",
+      "comparing": "Исходный",
+      "autoAccent": "Автопалитра акцента",
+      "autoAccentModes": {
+        "off": "Выкл",
+        "rank": "Под ранг",
+        "agent": "Под агента"
+      },
+      "liveAnimations": "Всплывающие события",
+      "shieldIndicator": "Щит защиты ранга",
+      "testAnimations": "Тест событий",
+      "animRankUp": "Rank Up",
+      "animDerank": "Derank",
+      "animRrGain": "+24 RR",
+      "animRrLoss": "−18 RR",
+      "animStreak": "Стрик",
+      "agentRole": "Роль агента",
+      "agentRoles": {
+        "auto": "Авто (по матчам)",
+        "duelist": "Дуэлянт",
+        "controller": "Специалист",
+        "initiator": "Зачинщик",
+        "sentinel": "Страж"
+      }
     },
     "header": {
       "badge": "СТРИМ ОВЕРЛЕЙ",

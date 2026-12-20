@@ -19,6 +19,9 @@ export const customPresetStyles = [
   'agent_card',
   'delta_split',
   'act_triangle',
+  'map_winrate_strip',
+  'agent_role_badge',
+  'dual_team_scoreboard',
 ] as const
 
 export type CustomPresetStyle = (typeof customPresetStyles)[number]
@@ -76,6 +79,9 @@ export const blurCapableCustomPresets: readonly CustomPresetStyle[] = [
   'agent_card',
   'delta_split',
   'act_triangle',
+  'map_winrate_strip',
+  'agent_role_badge',
+  'dual_team_scoreboard',
 ]
 
 export const shadowCapableCustomPresets: readonly CustomPresetStyle[] = [
@@ -98,6 +104,9 @@ export const shadowCapableCustomPresets: readonly CustomPresetStyle[] = [
   'agent_card',
   'delta_split',
   'act_triangle',
+  'map_winrate_strip',
+  'agent_role_badge',
+  'dual_team_scoreboard',
 ]
 
 export const presetPreviewZoom: Record<CustomPresetStyle, number> = {
@@ -121,6 +130,9 @@ export const presetPreviewZoom: Record<CustomPresetStyle, number> = {
   agent_card: 0.28,
   delta_split: 0.32,
   act_triangle: 0.28,
+  map_winrate_strip: 0.25,
+  agent_role_badge: 0.31,
+  dual_team_scoreboard: 0.24,
 }
 
 export const defaultPresetFont: Record<CustomPresetStyle, string> = {
@@ -144,4 +156,7 @@ export const defaultPresetFont: Record<CustomPresetStyle, string> = {
   agent_card: 'Outfit',
   delta_split: 'Space Grotesk',
   act_triangle: 'Space Grotesk',
+  map_winrate_strip: 'Geist',
+  agent_role_badge: 'Oxanium',
+  dual_team_scoreboard: 'Geist Mono',
 }
