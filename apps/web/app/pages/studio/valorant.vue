@@ -2,6 +2,7 @@
 import { Content, RightSidebar } from '@/components/configurator/valorant'
 import { PREVIEW_QUICK_CYCLE } from '@/constants/valorantPreview'
 import { useSettingsStore, useValorantOverlayStore } from '@/stores'
+import { decodeOverlayStyleCode } from '@/utils/overlayShareCode'
 import { onKeyStroke } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
@@ -9,6 +10,7 @@ import { toast } from 'vue-sonner'
 definePageMeta({ name: 'studio-valorant' })
 
 const { t } = useI18n()
+const route = useRoute()
 
 useHead({
   title: t('pages.configurator.valorant'),
@@ -27,45 +29,47 @@ const shouldIgnoreKey = (event: KeyboardEvent): boolean => {
   )
 }
 
+const isEditingField = (event: KeyboardEvent): boolean =>
+  event.target instanceof HTMLElement &&
+  Boolean(event.target.closest('input, textarea, select, [contenteditable]'))
+
+onMounted(() => {
+  const shared = route.query.style
+  if (typeof shared === 'string') {
+    const decoded = decodeOverlayStyleCode(shared)
+    if (decoded) {
+      overlay.applySnapshot(decoded, { recordHistory: true, save: true })
+      toast.success(t('sidebar.generate.share.imported'))
+    }
+  }
+})
+
+onKeyStroke('z', (event) => {
+  if (settings.settingsActive || settings.betaModalActive || isEditingField(event)) return
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return
+  event.preventDefault()
+  if (event.shiftKey) {
+    overlay.redo()
+  } else {
+    overlay.undo()
+  }
+})
+
+onKeyStroke('y', (event) => {
+  if (settings.settingsActive || settings.betaModalActive || isEditingField(event)) return
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return
+  event.preventDefault()
+  overlay.redo()
+})
+
 onKeyStroke('r', (event) => {
   if (!settings.configuratorActive || shouldIgnoreKey(event) || event.repeat) return
-  const snapshot = {
-    goalTier: overlay.goalTier,
-    tickerMask: overlay.tickerMask,
-    overlayStyle: overlay.overlayStyle,
-    backgroundColor: overlay.backgroundColor,
-    disabledBackground: overlay.disabledBackground,
-    disabledBorder: overlay.disabledBorder,
-    disabledBlur: overlay.disabledBlur,
-    disabledShadow: overlay.disabledShadow,
-    disabledBackgroundGradient: overlay.disabledBackgroundGradient,
-    disabledGlowEffect: overlay.disabledGlowEffect,
-    disabledPeakRankIcon: overlay.disabledPeakRankIcon,
-    disabledLeaderboardPlace: overlay.disabledLeaderboardPlace,
-    disabledPeakRR: overlay.disabledPeakRR,
-    textColor: overlay.textColor,
-    primaryTextColor: overlay.primaryTextColor,
-    overlayFont: overlay.overlayFont,
-    overlayLanguage: overlay.overlayLanguage,
-    winColor: overlay.winColor,
-    loseColor: overlay.loseColor,
-    disabledWinLose: overlay.disabledWinLose,
-    disabledLastMatchPoints: overlay.disabledLastMatchPoints,
-    disabledSlotUnderline: overlay.disabledSlotUnderline,
-    disabledProgress: overlay.disabledProgress,
-    progressColor: overlay.progressColor,
-    progressBgColor: overlay.progressBgColor,
-    capsuleColorMode: overlay.capsuleColorMode,
-    capsuleColor: overlay.capsuleColor,
-    camBarWidth: overlay.camBarWidth,
-    cornerPosition: overlay.cornerPosition,
-    disabledAccentBar: overlay.disabledAccentBar,
-  }
+  const snapshot = overlay.getSnapshot()
   overlay.reset()
   toast(t('preview.tools.styleResetToast'), {
     action: {
       label: t('preview.tools.undo'),
-      onClick: () => Object.assign(overlay, snapshot),
+      onClick: () => overlay.applySnapshot(snapshot, { recordHistory: true, save: true }),
     },
   })
 })

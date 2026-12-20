@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { getContrastRatio, suggestLegibleTextColor } from '@/utils/colorContrast'
 import { createReusableTemplate, useMediaQuery } from '@vueuse/core'
-import { X } from 'lucide-vue-next'
+import { AlertTriangle, CheckCircle2, X } from 'lucide-vue-next'
 import {
   DialogClose,
   DialogContent,
@@ -34,6 +35,7 @@ const props = withDefaults(
     showCopy?: boolean
     allowAlpha?: boolean
     showValue?: boolean
+    contrastAgainst?: string
     outputFormat?: 'hex8' | 'hex' | 'rgb' | 'hsl' | 'auto'
   }>(),
   {
@@ -149,6 +151,30 @@ function change(parsed: tinycolor.Instance, requestedHue?: number, includeAlpha 
 function pick(value: string) {
   change(tinycolor(value))
 }
+
+const contrastRatio = computed(() => {
+  if (!props.contrastAgainst) return null
+  return getContrastRatio(hexValue.value, props.contrastAgainst)
+})
+
+const contrastLevel = computed(() => {
+  const ratio = contrastRatio.value
+  if (ratio === null) return null
+  if (ratio >= 7) return { label: 'AAA', tone: 'emerald' as const }
+  if (ratio >= 4.5) return { label: 'AA', tone: 'emerald' as const }
+  if (ratio >= 3) return { label: 'AA Large', tone: 'amber' as const }
+  return { label: 'Low', tone: 'rose' as const }
+})
+
+const contrastBarPercent = computed(() => {
+  const ratio = contrastRatio.value ?? 0
+  return Math.min(100, Math.round((ratio / 12) * 100))
+})
+
+function fixContrast() {
+  if (!props.contrastAgainst) return
+  pick(suggestLegibleTextColor(props.contrastAgainst))
+}
 </script>
 <template>
   <DefineTrigger>
@@ -204,6 +230,78 @@ function pick(value: string) {
         @update:alpha="updateAlpha"
       />
       <ColorPickerPresets v-if="showPresets" :selected-color="hex" @select="pick" />
+      <div
+        v-if="contrastRatio !== null && contrastLevel && contrastAgainst"
+        class="flex flex-col gap-2 rounded-lg border p-2.5 transition-colors duration-150"
+        :class="
+          contrastLevel.tone === 'emerald'
+            ? 'border-emerald-400/20 bg-emerald-400/[0.06]'
+            : contrastLevel.tone === 'amber'
+              ? 'border-amber-400/25 bg-amber-400/[0.08]'
+              : 'border-rose-400/25 bg-rose-400/[0.08]'
+        "
+      >
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span
+              class="grid h-7 w-10 shrink-0 place-items-center rounded-md border border-white/15 text-xs font-bold tracking-tight"
+              :style="{ backgroundColor: contrastAgainst, color: hexValue }"
+            >
+              Aa
+            </span>
+            <div class="flex flex-col leading-tight">
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold">
+                <CheckCircle2
+                  v-if="contrastLevel.tone === 'emerald'"
+                  class="size-3.5 text-emerald-400"
+                  aria-hidden="true"
+                />
+                <AlertTriangle
+                  v-else
+                  class="size-3.5"
+                  :class="contrastLevel.tone === 'amber' ? 'text-amber-300' : 'text-rose-300'"
+                  aria-hidden="true"
+                />
+                <span class="font-mono tabular-nums">{{ contrastRatio.toFixed(1) }}:1</span>
+                <span
+                  class="rounded px-1 py-px text-[9px] font-bold uppercase tracking-wider"
+                  :class="
+                    contrastLevel.tone === 'emerald'
+                      ? 'bg-emerald-400/15 text-emerald-300'
+                      : contrastLevel.tone === 'amber'
+                        ? 'bg-amber-400/15 text-amber-200'
+                        : 'bg-rose-400/15 text-rose-200'
+                  "
+                >
+                  {{ contrastLevel.label }}
+                </span>
+              </span>
+              <span class="text-[10px] text-zinc-400">WCAG 2.1</span>
+            </div>
+          </div>
+          <button
+            v-if="contrastRatio < 4.5"
+            type="button"
+            class="cursor-pointer rounded-md bg-white/12 px-2 py-1 text-[11px] font-medium text-white transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-white/20 active:scale-[0.96]"
+            @click="fixContrast"
+          >
+            {{ t('sidebar.studio.fixContrast') }}
+          </button>
+        </div>
+        <div class="h-1 w-full overflow-hidden rounded-full bg-white/10">
+          <div
+            class="h-full rounded-full transition-[width,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+            :class="
+              contrastLevel.tone === 'emerald'
+                ? 'bg-emerald-400'
+                : contrastLevel.tone === 'amber'
+                  ? 'bg-amber-300'
+                  : 'bg-rose-400'
+            "
+            :style="{ width: `${contrastBarPercent}%` }"
+          />
+        </div>
+      </div>
     </div>
   </DefinePanel>
   <DialogRoot v-if="mobile" v-model:open="sheetOpen">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { SelectFont, SelectLayout, SelectRank } from '@/components/ui'
+import { ValorantRoleIcon } from '@/components/icons'
 import SelectOverlayLanguage from '@/components/ui/SelectOverlayLanguage.vue'
 import { ColorPicker } from '@/components/ui/color-picker'
 import { Label } from '@/components/ui/label'
@@ -23,8 +24,12 @@ import {
 } from '@/constants/valorantCustomPresets'
 import type { valorantOverlayDefaults } from '@/constants/valorantOverlayDefaults'
 import { tickerFields } from '@/constants/valorantSession'
+import { valorantColorThemes, type ValorantColorTheme } from '@/constants/valorantThemes'
+import { AGENT_ROLE_COLOR } from '@/utils/agentRoles'
 import { capsuleColorModes } from '@/utils/capsuleColor'
+import { getContrastRatio, suggestLegibleTextColor } from '@/utils/colorContrast'
 import { overlayBackground, progressBackground } from '@/utils/overlayColor'
+import { AlertTriangle } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { ConfigurationContent, ConfigurationRoot, ConfigurationSection } from '.'
 
@@ -39,6 +44,10 @@ const {
   progressBgColor,
   capsuleColorMode,
   capsuleColor,
+  autoAccentMode,
+  animationsEnabled,
+  disabledShieldIndicator,
+  agentRoleOverride,
   camBarWidth,
   cornerPosition,
   disabledAccentBar,
@@ -63,6 +72,57 @@ const {
   disabledProgress,
   disabledWinLose,
 } = toRefs(props.settings)
+
+const applyTheme = (theme: ValorantColorTheme) => {
+  backgroundColor.value = theme.backgroundColor
+  textColor.value = theme.textColor
+  primaryTextColor.value = theme.primaryTextColor
+  progressColor.value = theme.progressColor
+  progressBgColor.value = theme.progressBgColor
+  winColor.value = theme.winColor
+  loseColor.value = theme.loseColor
+  if (theme.capsuleColor) capsuleColor.value = theme.capsuleColor
+  if (theme.disabledBackground !== undefined) disabledBackground.value = theme.disabledBackground
+  if (theme.disabledBorder !== undefined) disabledBorder.value = theme.disabledBorder
+  if (theme.disabledBlur !== undefined) disabledBlur.value = theme.disabledBlur
+  if (theme.disabledShadow !== undefined) disabledShadow.value = theme.disabledShadow
+  if (theme.disabledGlowEffect !== undefined) disabledGlowEffect.value = theme.disabledGlowEffect
+}
+
+const isThemeActive = (theme: ValorantColorTheme) =>
+  backgroundColor.value.toUpperCase() === theme.backgroundColor.toUpperCase() &&
+  primaryTextColor.value.toUpperCase() === theme.primaryTextColor.toUpperCase() &&
+  textColor.value.toUpperCase() === theme.textColor.toUpperCase()
+
+const textContrastRatio = computed(() => {
+  if (disabledBackground.value || overlayStyle.value === 'minimal') return null
+  const bg = overlayBackground(backgroundColor.value, overlayStyle.value)
+  return getContrastRatio(textColor.value, bg)
+})
+
+const primaryContrastRatio = computed(() => {
+  if (disabledBackground.value) return null
+  const bg = overlayBackground(backgroundColor.value, overlayStyle.value)
+  return getContrastRatio(primaryTextColor.value, bg)
+})
+
+const capsuleContrastRatio = computed(() => {
+  if (overlayStyle.value !== 'split_capsule' || capsuleColorMode.value !== 'static') return null
+  return getContrastRatio(textColor.value, capsuleColor.value)
+})
+
+const fixTextContrast = () => {
+  const bg =
+    overlayStyle.value === 'split_capsule' && capsuleColorMode.value === 'static'
+      ? capsuleColor.value
+      : overlayBackground(backgroundColor.value, overlayStyle.value)
+  textColor.value = suggestLegibleTextColor(bg)
+}
+
+const fixPrimaryContrast = () => {
+  const bg = overlayBackground(backgroundColor.value, overlayStyle.value)
+  primaryTextColor.value = suggestLegibleTextColor(bg)
+}
 </script>
 
 <template>
@@ -75,6 +135,92 @@ const {
       :summary="t(`components.selectLayout.${overlayStyle}`)"
     >
       <SelectLayout v-model="overlayStyle" />
+    </ConfigurationSection>
+
+    <!-- 1-click Color Themes -->
+    <ConfigurationSection
+      accordion
+      accordion-value="Themes"
+      :label="t('sidebar.studio.themes')"
+    >
+      <div class="grid grid-cols-2 gap-1.5">
+        <button
+          v-for="theme in valorantColorThemes"
+          :key="theme.id"
+          type="button"
+          class="flex cursor-pointer items-center gap-2 rounded-lg border px-2 py-1.5 text-left text-xs transition-[border-color,background-color,transform] duration-150 active:scale-[0.97]"
+          :class="
+            isThemeActive(theme)
+              ? 'border-white/70 bg-white/10 text-white'
+              : 'border-white/10 bg-white/[0.02] text-zinc-300 hover:border-white/25 hover:bg-white/5'
+          "
+          @click="applyTheme(theme)"
+        >
+          <span
+            class="flex shrink-0 -space-x-1"
+            aria-hidden="true"
+          >
+            <span
+              class="size-3.5 rounded-full border border-white/20"
+              :style="{ backgroundColor: theme.backgroundColor }"
+            />
+            <span
+              class="size-3.5 rounded-full border border-white/20"
+              :style="{ backgroundColor: theme.primaryTextColor }"
+            />
+            <span
+              class="size-3.5 rounded-full border border-white/20"
+              :style="{ backgroundColor: theme.winColor }"
+            />
+          </span>
+          <span class="truncate">{{ theme.name }}</span>
+        </button>
+      </div>
+      <div class="mt-2 flex flex-col gap-2 border-t border-white/10 pt-2.5">
+        <ConfigurationContent>
+          <Label :for="`${fieldId}-autoAccentMode`">
+            {{ t('sidebar.studio.autoAccent') }}
+          </Label>
+          <Select v-model="autoAccentMode">
+            <SelectTrigger :id="`${fieldId}-autoAccentMode`" class="w-full cursor-pointer">
+              <SelectValue class="flex-1">
+                {{ t(`sidebar.studio.autoAccentModes.${autoAccentMode}`) }}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent class="w-[var(--reka-select-trigger-width)]">
+              <SelectGroup>
+                <SelectItem
+                  v-for="mode in ['off', 'rank', 'agent']"
+                  :key="mode"
+                  :value="mode"
+                  class="cursor-pointer data-[state=checked]:bg-white/10"
+                >
+                  {{ t(`sidebar.studio.autoAccentModes.${mode}`) }}
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </ConfigurationContent>
+        <ConfigurationContent>
+          <Label :for="`${fieldId}-animationsEnabled`">
+            {{ t('sidebar.studio.liveAnimations') }}
+          </Label>
+          <SwitchToggle
+            :id="`${fieldId}-animationsEnabled`"
+            :model-value="!animationsEnabled"
+            @update:model-value="animationsEnabled = !$event"
+          />
+        </ConfigurationContent>
+        <ConfigurationContent>
+          <Label :for="`${fieldId}-shieldIndicator`">
+            {{ t('sidebar.studio.shieldIndicator') }}
+          </Label>
+          <SwitchToggle
+            :id="`${fieldId}-shieldIndicator`"
+            v-model="disabledShieldIndicator"
+          />
+        </ConfigurationContent>
+      </div>
     </ConfigurationSection>
 
     <ConfigurationSection v-if="overlayStyle === 'rank_goal'">
@@ -96,6 +242,43 @@ const {
           @update:model-value="tickerMask = tickerMask ^ field.bit"
         />
       </ConfigurationContent>
+    </ConfigurationSection>
+
+    <ConfigurationSection
+      v-if="overlayStyle === 'agent_role_badge'"
+      accordion
+      accordion-value="AgentRole"
+      :label="t('sidebar.studio.agentRole')"
+      :summary="t(`sidebar.studio.agentRoles.${agentRoleOverride}`)"
+    >
+      <div class="grid grid-cols-2 gap-1.5">
+        <button
+          v-for="role in ['auto', 'duelist', 'controller', 'initiator', 'sentinel'] as const"
+          :key="role"
+          type="button"
+          class="flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition-[border-color,background-color,transform] duration-150 active:scale-[0.97]"
+          :class="[
+            role === 'auto' && 'col-span-2',
+            agentRoleOverride === role
+              ? 'border-white/70 bg-white/10 font-medium text-white'
+              : 'border-white/10 bg-white/[0.02] text-zinc-300 hover:border-white/25 hover:bg-white/5',
+          ]"
+          @click="agentRoleOverride = role"
+        >
+          <span
+            v-if="role === 'auto'"
+            class="size-3.5 shrink-0 rounded-full border border-white/25 bg-zinc-500/40"
+            aria-hidden="true"
+          />
+          <ValorantRoleIcon
+            v-else
+            :role="role"
+            class="size-3.5 shrink-0"
+            :style="{ color: AGENT_ROLE_COLOR[role] }"
+          />
+          <span class="truncate">{{ t(`sidebar.studio.agentRoles.${role}`) }}</span>
+        </button>
+      </div>
     </ConfigurationSection>
 
     <ConfigurationSection
@@ -372,10 +555,46 @@ const {
         <ColorPicker
           :id="`${fieldId}-textColor`"
           v-model="textColor"
+          :contrast-against="
+            disabledBackground
+              ? undefined
+              : overlayStyle === 'split_capsule' && capsuleColorMode === 'static'
+                ? capsuleColor
+                : overlayBackground(backgroundColor, overlayStyle)
+          "
           show-value
           output-format="hex8"
         />
       </ConfigurationContent>
+      <div
+        v-if="
+          (textContrastRatio !== null && textContrastRatio < 4.5) ||
+          (capsuleContrastRatio !== null && capsuleContrastRatio < 4.5)
+        "
+        class="flex items-center justify-between gap-2 rounded-lg border border-amber-400/25 bg-amber-400/10 px-2.5 py-1.5 text-[11px] text-amber-200"
+      >
+        <span class="inline-flex items-center gap-1.5">
+          <AlertTriangle class="size-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+          {{ t('sidebar.studio.lowContrast') }}
+          <span class="font-mono tabular-nums">
+            {{
+              (
+                Math.min(
+                  textContrastRatio ?? 21,
+                  capsuleContrastRatio ?? 21,
+                )
+              ).toFixed(1)
+            }}:1
+          </span>
+        </span>
+        <button
+          type="button"
+          class="cursor-pointer rounded bg-amber-300/20 px-1.5 py-0.5 font-medium text-amber-100 transition-colors hover:bg-amber-300/30"
+          @click="fixTextContrast"
+        >
+          {{ t('sidebar.studio.fixContrast') }}
+        </button>
+      </div>
       <ConfigurationContent>
         <Label :for="`${fieldId}-primaryTextColor`">
           {{ t('sidebar.configuration.settings.primary') }}
@@ -383,10 +602,30 @@ const {
         <ColorPicker
           :id="`${fieldId}-primaryTextColor`"
           v-model="primaryTextColor"
+          :contrast-against="
+            disabledBackground ? undefined : overlayBackground(backgroundColor, overlayStyle)
+          "
           show-value
           output-format="hex8"
         />
       </ConfigurationContent>
+      <div
+        v-if="primaryContrastRatio !== null && primaryContrastRatio < 4.5"
+        class="flex items-center justify-between gap-2 rounded-lg border border-amber-400/25 bg-amber-400/10 px-2.5 py-1.5 text-[11px] text-amber-200"
+      >
+        <span class="inline-flex items-center gap-1.5">
+          <AlertTriangle class="size-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+          {{ t('sidebar.studio.lowContrast') }}
+          <span class="font-mono tabular-nums">{{ primaryContrastRatio.toFixed(1) }}:1</span>
+        </span>
+        <button
+          type="button"
+          class="cursor-pointer rounded bg-amber-300/20 px-1.5 py-0.5 font-medium text-amber-100 transition-colors hover:bg-amber-300/30"
+          @click="fixPrimaryContrast"
+        >
+          {{ t('sidebar.studio.fixContrast') }}
+        </button>
+      </div>
     </ConfigurationSection>
 
     <!-- Win/lose section -->

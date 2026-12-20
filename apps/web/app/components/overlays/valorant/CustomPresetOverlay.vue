@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { MMRV3Seasonal } from '#shared/api/henrikdev-openapi'
+import { ValorantRoleIcon } from '@/components/icons'
 import type { CustomPresetStyle } from '@/constants/valorantCustomPresets'
 import { demoMatches, tiers, type SessionMatch } from '@/constants/valorantSession'
+import { AGENT_ROLE_COLOR, getAgentRole } from '@/utils/agentRoles'
 import { capsuleTextPalette, resolveCapsuleColor } from '@/utils/capsuleColor'
 import { overlayBackground, progressBackground } from '@/utils/overlayColor'
-import { getOverlayCopy, localizeRank, localizeShortRank } from '@/utils/overlayI18n'
+import { getOverlayCopy, localizeRank, localizeRole, localizeShortRank } from '@/utils/overlayI18n'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Globe } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 
@@ -24,6 +26,7 @@ interface Props {
   loseColor?: string
   capsuleColorMode?: string
   capsuleColor?: string
+  agentRoleOverride?: string
   camBarWidth?: number
   cornerPosition?: string
   disabledAccentBar?: boolean
@@ -71,6 +74,7 @@ const props = withDefaults(defineProps<Props>(), {
   loseColor: '#f87171',
   capsuleColorMode: 'static',
   capsuleColor: '#f4f4f6',
+  agentRoleOverride: 'auto',
   camBarWidth: 360,
   cornerPosition: 'top_right',
   disabledAccentBar: false,
@@ -233,6 +237,108 @@ const sparkPositive = computed(() => netSessionRR.value >= 0)
 
 const scorestripMatches = computed(() => games.value.slice(0, 5))
 const pixelLastMatches = computed(() => props.lastMatches.slice(0, 5))
+
+// Map Winrate Strip aggregation
+const mapWinrateStats = computed(() => {
+  const mapCounts = new Map<string, { map: string; wins: number; losses: number }>()
+  for (const g of games.value) {
+    const key = g.map.trim()
+    if (!key) continue
+    const entry = mapCounts.get(key) ?? { map: key, wins: 0, losses: 0 }
+    if (g.result === 'Win') entry.wins += 1
+    else if (g.result === 'Lose') entry.losses += 1
+    mapCounts.set(key, entry)
+  }
+  return Array.from(mapCounts.values())
+    .map((entry) => {
+      const total = entry.wins + entry.losses
+      return {
+        ...entry,
+        total,
+        winrate: total > 0 ? Math.round((entry.wins / total) * 100) : 0,
+      }
+    })
+    .slice(0, 4)
+})
+
+// Agent Role Badge aggregation
+const defaultAgentByRole: Record<string, { name: string; id: string }> = {
+  duelist: { name: 'Jett', id: 'add6443a-41bd-e414-f6ad-e58d267f4e95' },
+  controller: { name: 'Omen', id: '8e253930-4c05-31dd-1b6c-968525494517' },
+  initiator: { name: 'Sova', id: '320b2a48-4d9b-a075-30f1-1f93a9b638fa' },
+  sentinel: { name: 'Sage', id: '569fdd95-4d10-43ab-ca70-79becc718b46' },
+}
+
+const primaryAgentInfo = computed(() => {
+  const counts = new Map<string, { name: string; agentId: string; role: ReturnType<typeof getAgentRole>; count: number; kills: number; deaths: number; wins: number; losses: number }>()
+  for (const g of games.value) {
+    const key = g.agent.toLowerCase()
+    const entry = counts.get(key) ?? {
+      name: g.agent,
+      agentId: g.agentId,
+      role: getAgentRole(g.agent),
+      count: 0,
+      kills: 0,
+      deaths: 0,
+      wins: 0,
+      losses: 0,
+    }
+    entry.count += 1
+    entry.kills += g.kills
+    entry.deaths += g.deaths
+    if (g.result === 'Win') entry.wins += 1
+    else if (g.result === 'Lose') entry.losses += 1
+    counts.set(key, entry)
+  }
+
+  const forcedRole =
+    props.agentRoleOverride && props.agentRoleOverride !== 'auto'
+      ? (props.agentRoleOverride as ReturnType<typeof getAgentRole>)
+      : null
+
+  const pool = forcedRole
+    ? Array.from(counts.values()).filter((a) => a.role === forcedRole)
+    : Array.from(counts.values())
+  const top = pool.sort((a, b) => b.count - a.count)[0]
+  const fallbackAgent = forcedRole ? defaultAgentByRole[forcedRole] : null
+
+  const name = top?.name || fallbackAgent?.name || latest.value?.agent || 'Jett'
+  const agentId =
+    top?.agentId ||
+    fallbackAgent?.id ||
+    latest.value?.agentId ||
+    'add6443a-41bd-e414-f6ad-e58d267f4e95'
+  const role = forcedRole ?? getAgentRole(name)
+  const kd = top && top.deaths > 0 ? (top.kills / top.deaths).toFixed(2) : top ? `${top.kills}.00` : '—'
+  return {
+    name,
+    agentId,
+    role,
+    roleLabel: localizeRole(role, props.overlayLanguage, locale.value),
+    roleColor: AGENT_ROLE_COLOR[role],
+    kd,
+    wins: top?.wins ?? props.win,
+    losses: top?.losses ?? props.lose,
+  }
+})
+
+const mapAccentColor = (mapName: string): string => {
+  const palette: Record<string, string> = {
+    ascent: '#7dd3fc',
+    haven: '#fbbf24',
+    bind: '#fb923c',
+    lotus: '#f472b6',
+    split: '#34d399',
+    sunset: '#f97316',
+    icebox: '#38bdf8',
+    pearl: '#818cf8',
+    breeze: '#2dd4bf',
+    fracture: '#a3e635',
+    abyss: '#c084fc',
+    corrode: '#facc15',
+  }
+  return palette[mapName.trim().toLowerCase()] ?? props.progressColor
+}
 
 const panelBg = computed(() =>
   props.disabledBackground ? 'transparent' : overlayBackground(props.backgroundColor, 'new'),
@@ -1585,6 +1691,172 @@ const actFrameLevel = computed(() => Math.max(1, actBorderLevel.value))
       <div class="text-[12px] font-medium opacity-70" :style="{ color: props.primaryTextColor }">
         {{ text.actWins(actWinCount) }}<template v-if="actBorderLevel > 0"> · LVL {{ actBorderLevel }}</template>
       </div>
+    </div>
+  </div>
+
+  <!-- 19. Map Winrate Strip -->
+  <div
+    v-else-if="props.overlayStyle === 'map_winrate_strip'"
+    class="inline-flex items-center gap-3 rounded-[14px] px-4 py-3"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_14px_34px_rgba(0,0,0,0.4)]')]"
+    :style="[rootVars, { background: panelBg }]"
+  >
+    <div class="flex shrink-0 items-center gap-2.5 border-r border-white/10 pr-3.5">
+      <img :src="currentRankSrc" alt="" class="size-9 shrink-0" :class="iconGlow" />
+      <div class="flex flex-col leading-none">
+        <span class="text-[13px] font-bold uppercase tracking-[0.04em] whitespace-nowrap">
+          {{ displayRank }}
+        </span>
+        <span class="mt-1 text-[16px] font-bold tabular-nums">
+          {{ props.rr }}
+          <span class="text-[10px] font-semibold opacity-60" :style="{ color: props.primaryTextColor }">RR</span>
+        </span>
+      </div>
+    </div>
+    <div v-if="mapWinrateStats.length" class="flex items-center gap-2.5">
+      <div
+        v-for="item in mapWinrateStats"
+        :key="item.map"
+        class="flex min-w-[78px] flex-col gap-1.5 rounded-lg bg-white/[0.04] px-2.5 py-2"
+      >
+        <div class="flex items-center justify-between gap-2 leading-none">
+          <span class="text-[11px] font-bold uppercase tracking-[0.04em]">
+            {{ item.map }}
+          </span>
+          <span
+            class="text-[11px] font-bold tabular-nums"
+            :style="{ color: item.winrate >= 50 ? props.winColor : props.loseColor }"
+          >
+            {{ item.winrate }}%
+          </span>
+        </div>
+        <div class="h-1 w-full overflow-hidden rounded-full bg-white/10">
+          <div
+            class="h-full rounded-full"
+            :style="{
+              width: `${item.winrate}%`,
+              backgroundColor: mapAccentColor(item.map),
+            }"
+          />
+        </div>
+        <span class="text-[10px] font-medium tabular-nums opacity-65" :style="{ color: props.primaryTextColor }">
+          {{ item.wins }}W – {{ item.losses }}L
+        </span>
+      </div>
+    </div>
+    <div v-else class="px-2 text-[12px] opacity-65" :style="{ color: props.primaryTextColor }">
+      {{ text.waiting }}
+    </div>
+  </div>
+
+  <!-- 20. Agent Role Badge -->
+  <div
+    v-else-if="props.overlayStyle === 'agent_role_badge'"
+    class="inline-flex items-center gap-3.5 rounded-[14px] px-4 py-3"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_14px_34px_rgba(0,0,0,0.42)]')]"
+    :style="[rootVars, { background: panelBg }]"
+  >
+    <div
+      class="relative grid size-13 shrink-0 place-items-center overflow-hidden rounded-xl border"
+      :style="{
+        borderColor: `${primaryAgentInfo.roleColor}66`,
+        backgroundColor: `${primaryAgentInfo.roleColor}18`,
+      }"
+    >
+      <img
+        v-if="!agentImgFailed"
+        :src="`https://media.valorant-api.com/agents/${primaryAgentInfo.agentId.toLowerCase()}/displayicon.png`"
+        :alt="primaryAgentInfo.name"
+        class="size-full object-cover"
+        @error="agentImgFailed = true"
+      />
+      <span v-else class="text-sm font-bold uppercase">{{ primaryAgentInfo.name.slice(0, 2) }}</span>
+    </div>
+    <div class="flex min-w-0 flex-col gap-1 leading-none">
+      <div class="flex items-center gap-2">
+        <span
+          class="inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em]"
+          :style="{
+            backgroundColor: `${primaryAgentInfo.roleColor}26`,
+            color: primaryAgentInfo.roleColor,
+          }"
+        >
+          <ValorantRoleIcon :role="primaryAgentInfo.role" class="size-3 shrink-0" />
+          {{ primaryAgentInfo.roleLabel }}
+        </span>
+        <span class="text-[12px] font-semibold opacity-75" :style="{ color: props.primaryTextColor }">
+          {{ primaryAgentInfo.name }}
+        </span>
+      </div>
+      <div class="flex items-baseline gap-2.5">
+        <span class="text-[20px] font-bold tracking-[-0.02em] whitespace-nowrap">
+          {{ displayRank }}
+        </span>
+        <span class="text-[14px] font-semibold tabular-nums" :style="{ color: props.progressColor }">
+          {{ props.rr }} RR
+        </span>
+      </div>
+      <div class="flex items-center gap-3 text-[11px] font-medium tabular-nums" :style="{ color: props.primaryTextColor }">
+        <span>K/D <b class="text-[var(--c-text)]">{{ primaryAgentInfo.kd }}</b></span>
+        <span v-if="!props.disabledWinLose">
+          <b :style="{ color: props.winColor }">{{ primaryAgentInfo.wins }}W</b>
+          <span class="mx-1 opacity-40">/</span>
+          <b :style="{ color: props.loseColor }">{{ primaryAgentInfo.losses }}L</b>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 21. Dual-Team Scoreboard Ribbon -->
+  <div
+    v-else-if="props.overlayStyle === 'dual_team_scoreboard'"
+    class="inline-flex items-center gap-2 rounded-[14px] px-3.5 py-2.5"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_14px_34px_rgba(0,0,0,0.42)]')]"
+    :style="[rootVars, { background: panelBg }]"
+  >
+    <div class="flex shrink-0 items-center gap-2 border-r border-white/10 pr-3">
+      <img :src="currentRankSrc" alt="" class="size-8 shrink-0" :class="iconGlow" />
+      <div class="flex flex-col leading-none">
+        <span class="text-[11px] font-bold uppercase tracking-[0.06em] whitespace-nowrap" :style="{ color: props.primaryTextColor }">
+          {{ localizeShortRank(props.rank, props.overlayLanguage, locale) }}
+        </span>
+        <span class="mt-0.5 text-[16px] font-bold tabular-nums">{{ props.rr }}</span>
+      </div>
+    </div>
+    <div v-if="scorestripMatches.length" class="flex items-center gap-1.5">
+      <div
+        v-for="m in scorestripMatches"
+        :key="m.id"
+        class="relative flex min-w-[78px] flex-col gap-1 overflow-hidden rounded-lg bg-white/[0.04] px-2.5 py-1.5"
+      >
+        <span
+          class="absolute inset-y-0 left-0 w-[3px]"
+          :style="{
+            backgroundColor:
+              m.result === 'Win' ? props.winColor : m.result === 'Lose' ? props.loseColor : props.primaryTextColor,
+          }"
+        />
+        <div class="flex items-center justify-between gap-2 pl-1 text-[10px] leading-none">
+          <span class="font-bold uppercase tracking-[0.05em] opacity-80" :style="{ color: mapAccentColor(m.map) }">
+            {{ m.map.slice(0, 3) }}
+          </span>
+          <span
+            v-if="m.rr !== undefined"
+            class="font-bold tabular-nums"
+            :style="{ color: deltaColor(m.rr) }"
+          >
+            {{ formatDelta(m.rr) }}
+          </span>
+        </div>
+        <div class="flex items-baseline justify-center gap-1 pl-1 font-mono text-[14px] font-bold leading-none tabular-nums">
+          <span :style="{ color: m.result === 'Win' ? props.winColor : undefined }">{{ m.won }}</span>
+          <span class="text-[11px] opacity-35">:</span>
+          <span :style="{ color: m.result === 'Lose' ? props.loseColor : undefined }">{{ m.lost }}</span>
+        </div>
+      </div>
+    </div>
+    <div v-else class="px-2 text-[12px] opacity-65" :style="{ color: props.primaryTextColor }">
+      {{ text.waiting }}
     </div>
   </div>
 </template>

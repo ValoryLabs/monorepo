@@ -14,6 +14,7 @@ import {
   type PreviewAlignTarget,
 } from '@/constants/valorantPreview'
 import { useSettingsStore, useValorantOverlayStore } from '@/stores'
+import { exportElementToPng } from '@/utils/exportOverlayPng'
 import {
   Camera,
   Check,
@@ -21,6 +22,7 @@ import {
   Expand,
   FlaskConical,
   Grid3x3,
+  ImageDown,
   Image as ImageIcon,
   Minimize2,
   Monitor,
@@ -120,46 +122,33 @@ const selectZoom = (option: 'fit' | number) => {
   activePopover.value = null
 }
 
-const confirmResetStyle = () => {
-  const snapshot = {
-    goalTier: valorantOverlayStore.goalTier,
-    tickerMask: valorantOverlayStore.tickerMask,
-    overlayStyle: valorantOverlayStore.overlayStyle,
-    backgroundColor: valorantOverlayStore.backgroundColor,
-    disabledBackground: valorantOverlayStore.disabledBackground,
-    disabledBorder: valorantOverlayStore.disabledBorder,
-    disabledBlur: valorantOverlayStore.disabledBlur,
-    disabledShadow: valorantOverlayStore.disabledShadow,
-    disabledBackgroundGradient: valorantOverlayStore.disabledBackgroundGradient,
-    disabledGlowEffect: valorantOverlayStore.disabledGlowEffect,
-    disabledPeakRankIcon: valorantOverlayStore.disabledPeakRankIcon,
-    disabledLeaderboardPlace: valorantOverlayStore.disabledLeaderboardPlace,
-    disabledPeakRR: valorantOverlayStore.disabledPeakRR,
-    textColor: valorantOverlayStore.textColor,
-    primaryTextColor: valorantOverlayStore.primaryTextColor,
-    overlayFont: valorantOverlayStore.overlayFont,
-    overlayLanguage: valorantOverlayStore.overlayLanguage,
-    winColor: valorantOverlayStore.winColor,
-    loseColor: valorantOverlayStore.loseColor,
-    disabledWinLose: valorantOverlayStore.disabledWinLose,
-    disabledLastMatchPoints: valorantOverlayStore.disabledLastMatchPoints,
-    disabledSlotUnderline: valorantOverlayStore.disabledSlotUnderline,
-    disabledProgress: valorantOverlayStore.disabledProgress,
-    progressColor: valorantOverlayStore.progressColor,
-    progressBgColor: valorantOverlayStore.progressBgColor,
-    capsuleColorMode: valorantOverlayStore.capsuleColorMode,
-    capsuleColor: valorantOverlayStore.capsuleColor,
-    camBarWidth: valorantOverlayStore.camBarWidth,
-    cornerPosition: valorantOverlayStore.cornerPosition,
-    disabledAccentBar: valorantOverlayStore.disabledAccentBar,
+const exportingPng = ref(false)
+
+const handleExportPng = async () => {
+  if (exportingPng.value) return
+  const target = document.querySelector<HTMLElement>('[data-overlay-measure]')
+  if (!target) return
+  exportingPng.value = true
+  try {
+    await exportElementToPng(target, `valory-${overlayStyle.value}.png`, 2)
+    toast.success(t('preview.tools.exportedPng'))
+  } catch (error) {
+    console.error('PNG export failed:', error)
+    toast.error(t('preview.tools.exportPngError'))
+  } finally {
+    exportingPng.value = false
   }
+}
+
+const confirmResetStyle = () => {
+  const snapshot = valorantOverlayStore.getSnapshot()
   valorantOverlayStore.reset()
   activePopover.value = null
   toast(t('preview.tools.styleResetToast'), {
     action: {
       label: t('preview.tools.undo'),
       onClick: () => {
-        Object.assign(valorantOverlayStore, snapshot)
+        valorantOverlayStore.applySnapshot(snapshot, { recordHistory: true, save: true })
       },
     },
   })
@@ -338,6 +327,22 @@ const confirmResetStyle = () => {
       </Tooltip>
 
       <span class="mx-1 h-4 w-px bg-white/10" aria-hidden="true" />
+
+      <!-- Export PNG preview -->
+      <Tooltip>
+        <TooltipTrigger as-child>
+          <button
+            type="button"
+            class="toolbar-btn w-8"
+            :disabled="exportingPng"
+            :aria-label="t('preview.tools.exportPng')"
+            @click="handleExportPng"
+          >
+            <ImageDown class="size-4" :class="exportingPng && 'animate-pulse opacity-60'" aria-hidden="true" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>{{ t('preview.tools.exportPng') }}</TooltipContent>
+      </Tooltip>
 
       <!-- Fullscreen -->
       <Tooltip>
@@ -569,6 +574,29 @@ const confirmResetStyle = () => {
                 </option>
               </select>
             </label>
+          </div>
+
+          <div class="flex flex-col gap-1.5 border-t border-white/10 pt-2.5">
+            <span class="text-[11px] font-medium text-zinc-400">
+              {{ t('sidebar.studio.testAnimations') }}
+            </span>
+            <div class="flex flex-wrap gap-1">
+              <button
+                v-for="ev in [
+                  { id: 'rank_up', key: 'animRankUp' },
+                  { id: 'derank', key: 'animDerank' },
+                  { id: 'rr_gain', key: 'animRrGain' },
+                  { id: 'rr_loss', key: 'animRrLoss' },
+                  { id: 'streak', key: 'animStreak' },
+                ] as const"
+                :key="ev.id"
+                type="button"
+                class="cursor-pointer rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 text-[11px] font-medium text-zinc-200 transition-[background-color,border-color,transform] duration-150 hover:border-white/25 hover:bg-white/10 active:scale-[0.96]"
+                @click="settingsStore.triggerPreviewAnimation(ev.id)"
+              >
+                {{ t(`sidebar.studio.${ev.key}`) }}
+              </button>
+            </div>
           </div>
         </div>
       </PopoverContent>

@@ -58,6 +58,31 @@ const disabledBackgroundGradient = computed(
 const backgroundColor = computed(() => overlayData.value?.background_color || '#07090E')
 const primaryTextColor = computed(() => overlayData.value?.primary_color || '#f2f2f2')
 
+import LiveOverlayEffects from '@/components/overlays/valorant/LiveOverlayEffects.vue'
+import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
+import { agentCapsuleColor, rankCapsuleColor } from '@/utils/capsuleColor'
+
+const effectiveAccentColor = computed(() => {
+  const mode = overlayData.value?.auto_accent_mode || 'off'
+  if (mode === 'rank') {
+    return rankCapsuleColor(MMRInformation.value.current.tier.id)
+  }
+  if (mode === 'agent') {
+    return (
+      agentCapsuleColor(valorantStore.sessionMatches[0]?.agent) ??
+      overlayData.value?.progress_color
+    )
+  }
+  return overlayData.value?.progress_color
+})
+
+const animationsEnabled = computed(() => overlayData.value?.animations_enabled !== false)
+
+const animatedRR = useAnimatedNumber(
+  () => MMRInformation.value.current.rr,
+  () => animationsEnabled.value,
+)
+
 const overlayProps = computed(() => ({
   ...(isSessionStyle(overlayStyle.value)
     ? {
@@ -80,6 +105,7 @@ const overlayProps = computed(() => ({
           seasonal: MMRInformation.value.seasonal,
           capsuleColorMode: overlayData.value?.capsule_color_mode || 'static',
           capsuleColor: overlayData.value?.capsule_color || '#f4f4f6',
+          agentRoleOverride: overlayData.value?.agent_role_override || 'auto',
           camBarWidth: overlayData.value?.cam_bar_width || 360,
           cornerPosition: overlayData.value?.corner_position || 'top_right',
           disabledAccentBar: overlayData.value?.disabled_accent_bar || false,
@@ -99,7 +125,7 @@ const overlayProps = computed(() => ({
   'disabled-blur': overlayData.value?.disabled_blur,
   'text-color': overlayData.value?.text_color,
   'primary-text-color': overlayData.value?.primary_color,
-  'progress-color': overlayData.value?.progress_color,
+  'progress-color': effectiveAccentColor.value,
   'progress-bg-color': overlayData.value?.progress_bg_color,
   'win-color': overlayData.value?.win_color,
   'lose-color': overlayData.value?.lose_color,
@@ -111,7 +137,7 @@ const overlayProps = computed(() => ({
   win: winCount.value,
   lose: loseCount.value,
   ptsDelta: MMRInformation.value.current.last_change,
-  rr: MMRInformation.value.current.rr,
+  rr: animatedRR.value,
   lastMatches: lastMatches.value,
   seasonWinRate: seasonWinrate.value,
   'riot-id': `${AccountInformation.value.name}#${AccountInformation.value.tag}`,
@@ -190,7 +216,32 @@ onUnmounted(() => {
       >
         {{ overlayData.overlay_type }} overlays are not supported yet
       </div>
-      <component v-else :is="overlayComponent" v-bind="overlayProps" />
+      <div v-else class="relative w-max">
+        <LiveOverlayEffects
+          :enabled="animationsEnabled"
+          :overlay-style="overlayStyle"
+          :overlay-font="overlayData?.overlay_font"
+          :overlay-language="overlayData?.overlay_language || 'auto'"
+          :background-color="overlayData?.background_color"
+          :text-color="overlayData?.text_color"
+          :primary-text-color="overlayData?.primary_color"
+          :disabled-background="disabledBackground"
+          :disabled-border="overlayData?.disabled_border"
+          :disabled-blur="overlayData?.disabled_blur"
+          :disabled-shadow="overlayData?.disabled_shadow"
+          :disabled-glow-effect="overlayData?.disabled_glow_effect"
+          :rank-id="MMRInformation.current.tier.id"
+          :rank-name="MMRInformation.current.tier.name"
+          :rr="MMRInformation.current.rr"
+          :pts-delta="MMRInformation.current.last_change"
+          :win-color="overlayData?.win_color"
+          :lose-color="overlayData?.lose_color"
+          :accent-color="effectiveAccentColor"
+          :shields="MMRInformation.current.rank_protection_shields || 0"
+          :hide-shield="overlayData?.disabled_shield_indicator"
+        />
+        <component :is="overlayComponent" v-bind="overlayProps" />
+      </div>
 
       <Transition name="branding">
         <div

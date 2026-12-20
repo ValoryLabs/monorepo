@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { getOverlayComponent } from '@/components/overlays/valorant'
+import LiveOverlayEffects from '@/components/overlays/valorant/LiveOverlayEffects.vue'
+import { useAnimatedNumber } from '@/composables/useAnimatedNumber'
 import { isCustomPresetStyle } from '@/constants/valorantCustomPresets'
 import {
   PREVIEW_AGENTS,
@@ -7,6 +9,7 @@ import {
   buildPreviewScenarioData,
 } from '@/constants/valorantPreview'
 import { isSessionStyle } from '@/constants/valorantSession'
+import { agentCapsuleColor, rankCapsuleColor } from '@/utils/capsuleColor'
 import {
   getAccountInformation,
   getMatchHistory,
@@ -26,6 +29,7 @@ const {
   previewRankOverride,
   previewAgentOverride,
   previewCamMockup,
+  previewAnimationEvent,
 } = storeToRefs(settingsStore)
 
 const valorantOverlayStore = useValorantOverlayStore()
@@ -38,6 +42,10 @@ const {
   progressBgColor,
   capsuleColorMode,
   capsuleColor,
+  autoAccentMode,
+  animationsEnabled,
+  disabledShieldIndicator,
+  agentRoleOverride,
   camBarWidth,
   cornerPosition,
   disabledAccentBar,
@@ -151,6 +159,28 @@ const showCamMockup = computed(
   () => overlayStyle.value === 'cam_frame_bar' && previewCamMockup.value,
 )
 
+const effectiveAccentColor = computed(() => {
+  if (autoAccentMode.value === 'rank') {
+    return rankCapsuleColor(effectiveRank.value.id)
+  }
+  if (autoAccentMode.value === 'agent') {
+    return agentCapsuleColor(effectiveMatches.value[0]?.agent) ?? progressColor.value
+  }
+  return progressColor.value
+})
+
+const animatedRR = useAnimatedNumber(
+  () => resolvedData.value.rr,
+  () => animationsEnabled.value,
+)
+
+const effectiveShields = computed(() => {
+  if (resolvedData.value.rr === 0 && resolvedData.value.rankIcon >= 3) {
+    return MMRInformation.value.current.rank_protection_shields || 1
+  }
+  return MMRInformation.value.current.rank_protection_shields || 0
+})
+
 onMounted(async () => {
   if (configuratorActive.value) {
     const loadedAccount = await getAccountInformation()
@@ -177,7 +207,31 @@ onMounted(async () => {
         </span>
       </div>
     </div>
-    <div data-overlay-measure class="w-max">
+    <div data-overlay-measure class="relative w-max">
+      <LiveOverlayEffects
+        :enabled="animationsEnabled"
+        :overlay-style="overlayStyle"
+        :overlay-font="overlayFont"
+        :overlay-language="overlayLanguage"
+        :background-color="backgroundColor"
+        :text-color="textColor"
+        :primary-text-color="primaryTextColor"
+        :disabled-background="disabledBackground"
+        :disabled-border="disabledBorder"
+        :disabled-blur="disabledBlur"
+        :disabled-shadow="disabledShadow"
+        :disabled-glow-effect="disabledGlowEffect"
+        :rank-id="resolvedData.rankIcon"
+        :rank-name="resolvedData.rank"
+        :rr="resolvedData.rr"
+        :pts-delta="resolvedData.ptsDelta"
+        :win-color="winColor"
+        :lose-color="loseColor"
+        :accent-color="effectiveAccentColor"
+        :shields="effectiveShields"
+        :hide-shield="disabledShieldIndicator"
+        :manual-event="previewAnimationEvent"
+      />
       <component
         :is="overlay"
         v-bind="
@@ -198,6 +252,7 @@ onMounted(async () => {
                   seasonal: resolvedData.seasonal,
                   capsuleColorMode: capsuleColorMode,
                   capsuleColor: capsuleColor,
+                  agentRoleOverride: agentRoleOverride,
                   camBarWidth: camBarWidth,
                   cornerPosition: cornerPosition,
                   disabledAccentBar: disabledAccentBar,
@@ -207,7 +262,7 @@ onMounted(async () => {
         :background-color="backgroundColor"
         :text-color="textColor"
         :primary-text-color="primaryTextColor"
-        :progress-color="progressColor"
+        :progress-color="effectiveAccentColor"
         :progress-bg-color="progressBgColor"
         :disabled-leaderboard-place="disabledLeaderboardPlace"
         :disabled-peak-rank-icon="disabledPeakRankIcon"
@@ -231,7 +286,7 @@ onMounted(async () => {
         :win="resolvedData.win"
         :lose="resolvedData.lose"
         :ptsDelta="resolvedData.ptsDelta"
-        :rr="resolvedData.rr"
+        :rr="animatedRR"
         :lastMatches="resolvedData.lastMatches"
         :seasonWinRate="resolvedData.seasonWinRate"
         :riot-id="resolvedData.riotId"
