@@ -31,10 +31,17 @@ type overlayResponse struct {
 	OverlayType                string    `json:"overlay_type"`
 	GoalTier                   int       `json:"goal_tier"`
 	TickerMask                 int       `json:"ticker_mask"`
+	CapsuleColorMode           string    `json:"capsule_color_mode"`
+	CapsuleColor               string    `json:"capsule_color"`
+	CamBarWidth                int       `json:"cam_bar_width"`
+	CornerPosition             string    `json:"corner_position"`
+	DisabledAccentBar          bool      `json:"disabled_accent_bar"`
 	OverlayStyle               string    `json:"overlay_style"`
 	BackgroundColor            string    `json:"background_color"`
 	DisabledBackground         bool      `json:"disabled_background"`
 	DisabledBorder             bool      `json:"disabled_border"`
+	DisabledBlur               bool      `json:"disabled_blur"`
+	DisabledShadow             bool      `json:"disabled_shadow"`
 	DisabledBackgroundGradient bool      `json:"disabled_background_gradient"`
 	DisabledGlowEffect         bool      `json:"disabled_glow_effect"`
 	DisabledPeakRankIcon       bool      `json:"disabled_peak_rank_icon"`
@@ -43,10 +50,12 @@ type overlayResponse struct {
 	TextColor                  string    `json:"text_color"`
 	PrimaryColor               string    `json:"primary_color"`
 	OverlayFont                string    `json:"overlay_font"`
+	OverlayLanguage            string    `json:"overlay_language"`
 	WinColor                   string    `json:"win_color"`
 	LoseColor                  string    `json:"lose_color"`
 	DisabledWinLose            bool      `json:"disabled_win_lose"`
 	DisabledLastMatchPoints    bool      `json:"disabled_last_match_points"`
+	DisabledSlotUnderline      bool      `json:"disabled_slot_underline"`
 	DisabledProgress           bool      `json:"disabled_progress"`
 	ProgressColor              string    `json:"progress_color"`
 	ProgressBgColor            string    `json:"progress_bg_color"`
@@ -97,6 +106,7 @@ func (a *API) getOverlay(ctx context.Context, input *struct {
 	for _, color := range []string{
 		overlay.BackgroundColor, overlay.TextColor, overlay.PrimaryColor,
 		overlay.WinColor, overlay.LoseColor, overlay.ProgressColor, overlay.ProgressBgColor,
+		overlay.CapsuleColor,
 	} {
 		if !hexColorPattern.MatchString(color) {
 			a.log.Error("overlay response validation failed", "reason", "invalid color", "value", color)
@@ -120,10 +130,17 @@ func (a *API) getOverlay(ctx context.Context, input *struct {
 		OverlayType:                overlay.OverlayType,
 		GoalTier:                   overlay.GoalTier,
 		TickerMask:                 overlay.TickerMask,
+		CapsuleColorMode:           overlay.CapsuleColorMode,
+		CapsuleColor:               strings.ToUpper(overlay.CapsuleColor),
+		CamBarWidth:                overlay.CamBarWidth,
+		CornerPosition:             overlay.CornerPosition,
+		DisabledAccentBar:          overlay.DisabledAccentBar,
 		OverlayStyle:               overlay.OverlayStyle,
 		BackgroundColor:            strings.ToUpper(overlay.BackgroundColor),
 		DisabledBackground:         overlay.DisabledBackground,
 		DisabledBorder:             overlay.DisabledBorder,
+		DisabledBlur:               overlay.DisabledBlur,
+		DisabledShadow:             overlay.DisabledShadow,
 		DisabledBackgroundGradient: overlay.DisabledBackgroundGradient,
 		DisabledGlowEffect:         overlay.DisabledGlowEffect,
 		DisabledPeakRankIcon:       overlay.DisabledPeakRankIcon,
@@ -132,10 +149,12 @@ func (a *API) getOverlay(ctx context.Context, input *struct {
 		TextColor:                  strings.ToUpper(overlay.TextColor),
 		PrimaryColor:               strings.ToUpper(overlay.PrimaryColor),
 		OverlayFont:                displayFont(overlay.OverlayFont),
+		OverlayLanguage:            overlay.OverlayLanguage,
 		WinColor:                   strings.ToUpper(overlay.WinColor),
 		LoseColor:                  strings.ToUpper(overlay.LoseColor),
 		DisabledWinLose:            overlay.DisabledWinLose,
 		DisabledLastMatchPoints:    overlay.DisabledLastMatchPoints,
+		DisabledSlotUnderline:      overlay.DisabledSlotUnderline,
 		DisabledProgress:           overlay.DisabledProgress,
 		ProgressColor:              strings.ToUpper(overlay.ProgressColor),
 		ProgressBgColor:            strings.ToUpper(overlay.ProgressBgColor),

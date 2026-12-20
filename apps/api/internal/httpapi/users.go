@@ -181,10 +181,17 @@ type overlaySettingsRequest struct {
 	OverlayType                *string `json:"overlayType,omitempty"`
 	GoalTier                   *int    `json:"goalTier,omitempty"`
 	TickerMask                 *int    `json:"tickerMask,omitempty"`
+	CapsuleColorMode           *string `json:"capsuleColorMode,omitempty"`
+	CapsuleColor               *string `json:"capsuleColor,omitempty"`
+	CamBarWidth                *int    `json:"camBarWidth,omitempty"`
+	CornerPosition             *string `json:"cornerPosition,omitempty"`
+	DisabledAccentBar          *bool   `json:"disabledAccentBar,omitempty"`
 	OverlayStyle               *string `json:"overlayStyle,omitempty"`
 	BackgroundColor            *string `json:"backgroundColor,omitempty"`
 	DisabledBackground         *bool   `json:"disabledBackground,omitempty"`
 	DisabledBorder             *bool   `json:"disabledBorder,omitempty"`
+	DisabledBlur               *bool   `json:"disabledBlur,omitempty"`
+	DisabledShadow             *bool   `json:"disabledShadow,omitempty"`
 	DisabledBackgroundGradient *bool   `json:"disabledBackgroundGradient,omitempty"`
 	DisabledGlowEffect         *bool   `json:"disabledGlowEffect,omitempty"`
 	DisabledPeakRankIcon       *bool   `json:"disabledPeakRankIcon,omitempty"`
@@ -193,10 +200,12 @@ type overlaySettingsRequest struct {
 	TextColor                  *string `json:"textColor,omitempty"`
 	PrimaryTextColor           *string `json:"primaryTextColor,omitempty"`
 	OverlayFont                *string `json:"overlayFont,omitempty"`
+	OverlayLanguage            *string `json:"overlayLanguage,omitempty"`
 	WinColor                   *string `json:"winColor,omitempty"`
 	LoseColor                  *string `json:"loseColor,omitempty"`
 	DisabledWinLose            *bool   `json:"disabledWinLose,omitempty"`
 	DisabledLastMatchPoints    *bool   `json:"disabledLastMatchPoints,omitempty"`
+	DisabledSlotUnderline      *bool   `json:"disabledSlotUnderline,omitempty"`
 	DisabledProgress           *bool   `json:"disabledProgress,omitempty"`
 	ProgressColor              *string `json:"progressColor,omitempty"`
 	ProgressBgColor            *string `json:"progressBgColor,omitempty"`
@@ -216,6 +225,21 @@ func (r *overlaySettingsRequest) patch() map[string]any {
 	if r.TickerMask != nil {
 		set("ticker_mask", *r.TickerMask)
 	}
+	if r.CapsuleColorMode != nil {
+		set("capsule_color_mode", *r.CapsuleColorMode)
+	}
+	if r.CapsuleColor != nil {
+		set("capsule_color", *r.CapsuleColor)
+	}
+	if r.CamBarWidth != nil {
+		set("cam_bar_width", *r.CamBarWidth)
+	}
+	if r.CornerPosition != nil {
+		set("corner_position", *r.CornerPosition)
+	}
+	if r.DisabledAccentBar != nil {
+		set("disabled_accent_bar", *r.DisabledAccentBar)
+	}
 	if r.OverlayStyle != nil {
 		set("overlay_style", *r.OverlayStyle)
 	}
@@ -227,6 +251,12 @@ func (r *overlaySettingsRequest) patch() map[string]any {
 	}
 	if r.DisabledBorder != nil {
 		set("disabled_border", *r.DisabledBorder)
+	}
+	if r.DisabledBlur != nil {
+		set("disabled_blur", *r.DisabledBlur)
+	}
+	if r.DisabledShadow != nil {
+		set("disabled_shadow", *r.DisabledShadow)
 	}
 	if r.DisabledBackgroundGradient != nil {
 		set("disabled_background_gradient", *r.DisabledBackgroundGradient)
@@ -252,6 +282,9 @@ func (r *overlaySettingsRequest) patch() map[string]any {
 	if r.OverlayFont != nil {
 		set("overlay_font", *r.OverlayFont)
 	}
+	if r.OverlayLanguage != nil {
+		set("overlay_language", *r.OverlayLanguage)
+	}
 	if r.WinColor != nil {
 		set("win_color", *r.WinColor)
 	}
@@ -263,6 +296,9 @@ func (r *overlaySettingsRequest) patch() map[string]any {
 	}
 	if r.DisabledLastMatchPoints != nil {
 		set("disabled_last_match_points", *r.DisabledLastMatchPoints)
+	}
+	if r.DisabledSlotUnderline != nil {
+		set("disabled_slot_underline", *r.DisabledSlotUnderline)
 	}
 	if r.DisabledProgress != nil {
 		set("disabled_progress", *r.DisabledProgress)
@@ -294,10 +330,17 @@ func overlaySettingsMap(o *model.Overlay) map[string]any {
 		"overlayType":                o.OverlayType,
 		"goalTier":                   o.GoalTier,
 		"tickerMask":                 o.TickerMask,
+		"capsuleColorMode":           o.CapsuleColorMode,
+		"capsuleColor":               o.CapsuleColor,
+		"camBarWidth":                o.CamBarWidth,
+		"cornerPosition":             o.CornerPosition,
+		"disabledAccentBar":          o.DisabledAccentBar,
 		"overlayStyle":               o.OverlayStyle,
 		"backgroundColor":            o.BackgroundColor,
 		"disabledBackground":         o.DisabledBackground,
 		"disabledBorder":             o.DisabledBorder,
+		"disabledBlur":               o.DisabledBlur,
+		"disabledShadow":             o.DisabledShadow,
 		"disabledBackgroundGradient": o.DisabledBackgroundGradient,
 		"disabledGlowEffect":         o.DisabledGlowEffect,
 		"disabledPeakRankIcon":       o.DisabledPeakRankIcon,
@@ -306,10 +349,12 @@ func overlaySettingsMap(o *model.Overlay) map[string]any {
 		"textColor":                  o.TextColor,
 		"primaryTextColor":           o.PrimaryColor,
 		"overlayFont":                displayFont(o.OverlayFont),
+		"overlayLanguage":            o.OverlayLanguage,
 		"winColor":                   o.WinColor,
 		"loseColor":                  o.LoseColor,
 		"disabledWinLose":            o.DisabledWinLose,
 		"disabledLastMatchPoints":    o.DisabledLastMatchPoints,
+		"disabledSlotUnderline":      o.DisabledSlotUnderline,
 		"disabledProgress":           o.DisabledProgress,
 		"progressColor":              o.ProgressColor,
 		"progressBgColor":            o.ProgressBgColor,
@@ -335,6 +380,13 @@ func (a *API) saveOverlaySettings(ctx context.Context, input *struct {
 	if r.OverlayFont != nil && !allowedFonts[*r.OverlayFont] {
 		return nil, apiErr(422, "Unsupported overlay font")
 	}
+	if r.OverlayLanguage != nil {
+		switch *r.OverlayLanguage {
+		case "auto", "en", "ru", "es", "de", "pt", "fr", "tr", "zh", "ja", "ko":
+		default:
+			return nil, apiErr(422, "Unsupported overlay language")
+		}
+	}
 	if r.OverlayType != nil && *r.OverlayType != "valorant" {
 		return nil, apiErr(422, "Unsupported overlay type")
 	}
@@ -344,19 +396,37 @@ func (a *API) saveOverlaySettings(ctx context.Context, input *struct {
 	if r.TickerMask != nil && (*r.TickerMask < 1 || *r.TickerMask > 31) {
 		return nil, apiErr(422, "Invalid ticker fields")
 	}
+	if r.CamBarWidth != nil && (*r.CamBarWidth < 240 || *r.CamBarWidth > 800) {
+		return nil, apiErr(422, "Invalid cam bar width")
+	}
+	if r.CornerPosition != nil {
+		switch *r.CornerPosition {
+		case "top_right", "top_left", "bottom_right", "bottom_left", "none":
+		default:
+			return nil, apiErr(422, "Invalid corner position")
+		}
+	}
+	if r.CapsuleColorMode != nil {
+		switch *r.CapsuleColorMode {
+		case "static", "rank", "accent", "last_match", "session", "streak", "agent":
+		default:
+			return nil, apiErr(422, "Invalid capsule color mode")
+		}
+	}
 	if r.OverlayStyle != nil {
 		switch *r.OverlayStyle {
 		case "old", "new", "minimal", "session", "history", "form", "last_match", "ticker", "rank_goal", "alerts", "new_v2",
 			"chip", "corner_tag", "vertical_totem", "pure_type", "pixel_badge",
 			"vct_lower_third", "tactical_bracket", "split_capsule", "broadcast_ticker",
 			"match_scorestrip", "radial_gauge", "road_to_next_tier", "rr_sparkline",
-			"session_grid", "peak_vs_now", "frost_glass", "cam_frame_bar", "agent_card":
+			"session_grid", "peak_vs_now", "frost_glass", "cam_frame_bar", "agent_card",
+			"delta_split", "act_triangle":
 		default:
 			return nil, apiErr(422, "Unsupported overlay style")
 		}
 	}
 	for _, color := range []*string{r.BackgroundColor, r.TextColor, r.PrimaryTextColor,
-		r.WinColor, r.LoseColor, r.ProgressColor, r.ProgressBgColor} {
+		r.WinColor, r.LoseColor, r.ProgressColor, r.ProgressBgColor, r.CapsuleColor} {
 		if color != nil && !hexColorPattern.MatchString(*color) {
 			return nil, apiErr(422, "Expected overlay color in #RRGGBB or #RRGGBBAA format")
 		}
