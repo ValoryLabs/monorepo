@@ -15,12 +15,13 @@ const { t } = useI18n()
 const compact = useMediaQuery('(max-width: 899px)')
 const configScrollRef = ref<HTMLElement | null>(null)
 const settingsStore = useSettingsStore()
-const { showRightSidebar, configuratorActive } = storeToRefs(settingsStore)
+const { showRightSidebar, configuratorActive, isPreviewFullscreen } = storeToRefs(settingsStore)
 const visible = computed(() => compact.value || showRightSidebar.value)
 </script>
 
 <template>
   <aside
+    v-if="!isPreviewFullscreen"
     :class="[
       'relative flex h-full w-86 shrink-0 max-[900px]:min-h-0 max-[900px]:w-full max-[900px]:flex-1 flex-col border bg-background motion-safe:transition-[margin-right] motion-safe:duration-240 ease-[cubic-bezier(0.76,0,0.24,1)]',
       !visible && '-mr-86',
@@ -74,7 +75,7 @@ const visible = computed(() => compact.value || showRightSidebar.value)
   </aside>
 
   <button
-    v-if="!visible"
+    v-if="!visible && !isPreviewFullscreen"
     @click="() => (showRightSidebar = !showRightSidebar)"
     aria-label="open sidebar"
     class="cursor-pointer fixed right-2 top-4 z-50 p-2 bg-background border rounded-md hover:bg-neutral-900 transition-colors duration-200"
