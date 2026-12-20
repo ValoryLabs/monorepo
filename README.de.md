@@ -13,11 +13,11 @@
 [English](./README.md) · [Русский](./README.ru.md) · [Español](./README.es.md) · **Deutsch** · [Feedback](https://github.com/ValoryLabs/Valory/issues/new)
 
 [![Better Stack Badge](https://uptime.betterstack.com/status-badges/v1/monitor/1suhk.svg)](https://uptime.betterstack.com/?utm_source=status_badge)
-[![GitHub License](https://shieldcn.dev/github/license/ValoryLabs/Valory.svg)](https://github.com/ValoryLabs/Valory/blob/main/LICENSE)
-[![Stars](https://shieldcn.dev/github/stars/ValoryLabs/Valory.svg)](https://github.com/ValoryLabs/Valory/stargazers)
-[![Forks](https://shieldcn.dev/github/forks/ValoryLabs/Valory.svg)](https://github.com/ValoryLabs/Valory/forks)
-[![Issues](https://shieldcn.dev/github/issues/ValoryLabs/Valory.svg)](https://github.com/ValoryLabs/Valory/issues)
-![GitHub last commit](https://shieldcn.dev/github/last-commit/ValoryLabs/Valory.svg)
+<a href="https://github.com/ValoryLabs/Valory/blob/main/LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/ValoryLabs/Valory.svg?variant=outline&amp;size=xs&amp;font=geist&amp;mode=dark"><img alt="Lizenz" src="https://shieldcn.dev/github/license/ValoryLabs/Valory.svg?variant=outline&amp;size=xs&amp;font=geist&amp;mode=light"></picture></a>
+<a href="https://github.com/ValoryLabs/Valory/stargazers"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/stars/ValoryLabs/Valory.svg?variant=outline&amp;size=xs&amp;font=geist&amp;mode=dark"><img alt="Sterne" src="https://shieldcn.dev/github/stars/ValoryLabs/Valory.svg?variant=outline&amp;size=xs&amp;font=geist&amp;mode=light"></picture></a>
+<a href="https://github.com/ValoryLabs/Valory/forks"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/forks/ValoryLabs/Valory.svg?variant=outline&amp;size=xs&amp;font=geist&amp;mode=dark"><img alt="Forks" src="https://shieldcn.dev/github/forks/ValoryLabs/Valory.svg?variant=outline&amp;size=xs&amp;font=geist&amp;mode=light"></picture></a>
+<a href="https://github.com/ValoryLabs/Valory/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/issues/ValoryLabs/Valory.svg?variant=outline&amp;size=xs&amp;font=geist&amp;mode=dark"><img alt="Issues" src="https://shieldcn.dev/github/issues/ValoryLabs/Valory.svg?variant=outline&amp;size=xs&amp;font=geist&amp;mode=light"></picture></a>
+<a href="https://github.com/ValoryLabs/Valory/commits"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/last-commit/ValoryLabs/Valory.svg?variant=outline&amp;size=xs&amp;font=geist&amp;mode=dark"><img alt="Letzter Commit" src="https://shieldcn.dev/github/last-commit/ValoryLabs/Valory.svg?variant=outline&amp;size=xs&amp;font=geist&amp;mode=light"></picture></a>
 
 </div>
 
