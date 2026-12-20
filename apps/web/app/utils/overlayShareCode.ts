@@ -1,4 +1,4 @@
-import { valorantOverlayDefaults } from '@/constants/valorantOverlayDefaults'
+import { valorantOverlayDefaults } from '../constants/valorantOverlayDefaults'
 
 export type OverlayStyleSnapshot = typeof valorantOverlayDefaults
 
