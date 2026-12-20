@@ -12,3 +12,9 @@ Guidelines for agents working in this repository.
 ## Commits
 
 - Write all commit messages **in English**.
+
+## Releases
+
+- Development happens on `dev`; pre-releases are tagged `v2.0.0-beta.1`, `v2.0.0-beta.2`, etc.
+- Stable releases (`v2.0.0`+) are tagged on `main` after merging `dev`.
+- Pushing a `v*` tag triggers `.github/workflows/release.yml`, which generates English release notes via `git-cliff` (`cliff.toml`), publishes a GitHub Release without assets, and syncs `CHANGELOG.md` + `apps/web/public/changelog.json` for the website.

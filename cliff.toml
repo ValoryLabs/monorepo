@@ -1,0 +1,60 @@
+# git-cliff configuration for ValoryLabs/monorepo
+# Generates clean, human-readable English release notes for GitHub Releases
+# and CHANGELOG.md (also exported to apps/web/public/changelog.json for the website).
+
+[changelog]
+header = """
+# Changelog
+
+All notable changes to Valory are documented here.
+Pre-releases (`v2.0.0-beta.x`) ship from `dev`; stable releases (`v2.0.0+`) ship from `main`.
+"""
+body = """
+{%- macro format_commit(commit) -%}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | upper_first }}
+{%- endmacro -%}
+
+{% if version -%}
+## {{ version }}{% if timestamp %} ({{ timestamp | date(format="%Y-%m-%d") }}){% endif %}
+{% else -%}
+## Unreleased
+{% endif -%}
+
+{% for group, commits in commits | group_by(attribute="group") %}
+{{ group }}
+{% for commit in commits %}
+{{ self::format_commit(commit=commit) }}
+{% endfor %}
+{% endfor -%}
+
+{%- if previous.version %}
+---
+[Full diff ({{ previous.version }}...{{ version }})](https://github.com/ValoryLabs/monorepo/compare/{{ previous.version }}...{{ version }})
+{%- endif %}
+"""
+footer = ""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+split_commits = false
+commit_preprocessors = [
+  { pattern = '\s*\(#([0-9]+)\)', replace = "" },
+]
+commit_parsers = [
+  { message = "^feat", group = "🆕 New" },
+  { message = "^fix", group = "🐛 Fixes" },
+  { message = "^perf", group = "⚡ Performance" },
+  { message = "^refactor", group = "♻️ Improvements" },
+  { message = "^style", group = "♻️ Improvements" },
+  { message = "^docs", group = "📚 Documentation" },
+  { message = "^test", group = "🧪 Tests" },
+  { message = "^chore\\(release\\)", skip = true },
+  { message = "^chore: update changelog", skip = true },
+  { message = "^chore|^ci|^build", group = "🔧 Maintenance" },
+]
+protect_breaking_commits = true
+filter_commits = false
+tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+sort_commits = "oldest"
