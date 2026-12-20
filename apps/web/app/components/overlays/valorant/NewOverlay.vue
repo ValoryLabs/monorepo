@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { overlayBackground } from '@/utils/overlayColor'
+import { getOverlayCopy, localizeRank } from '@/utils/overlayI18n'
 import { ArrowDown, ArrowUp } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 
 interface Props {
   backgroundColor?: string
@@ -10,10 +12,12 @@ interface Props {
   loseColor?: string
   disabledBackground?: boolean
   disabledBorder?: boolean
+  disabledBlur?: boolean
   disabledGlowEffect?: boolean
   disabledWinLose?: boolean
   disabledProgress?: boolean
   overlayFont?: string
+  overlayLanguage?: string
 
   rankIcon?: string | number
   rank?: string
@@ -34,10 +38,12 @@ const props = withDefaults(defineProps<Props>(), {
   loseColor: '#FF7986',
   disabledBackground: false,
   disabledBorder: false,
+  disabledBlur: false,
   disabledGlowEffect: false,
   disabledWinLose: false,
   disabledProgress: false,
   overlayFont: 'Inter',
+  overlayLanguage: 'auto',
 
   rankIcon: 'Unranked',
   rank: 'Unranked',
@@ -49,6 +55,10 @@ const props = withDefaults(defineProps<Props>(), {
   lastMatches: () => ['-', '-', '-', '-', '-'],
   seasonWinRate: 0,
 })
+
+const { locale } = useI18n()
+const text = computed(() => getOverlayCopy(props.overlayLanguage, locale.value))
+const displayRank = computed(() => localizeRank(props.rank, props.overlayLanguage, locale.value))
 </script>
 
 <template>
@@ -63,6 +73,7 @@ const props = withDefaults(defineProps<Props>(), {
       }"
       :class="{
         'border-[2px] border-white/10': !disabledBackground && !disabledBorder,
+        'backdrop-blur-md': !disabledBlur,
         'h-fit': disabledBackground,
       }"
     >
@@ -90,7 +101,7 @@ const props = withDefaults(defineProps<Props>(), {
           <span
             class="text-[18px] leading-none font-bold text-[var(--primary-text-color)] uppercase"
           >
-            {{ props.rank }}
+            {{ displayRank }}
           </span>
           <span
             class="flex flex-row items-center gap-2 text-base leading-none font-medium text-[var(--text-color)] uppercase"
@@ -133,9 +144,9 @@ const props = withDefaults(defineProps<Props>(), {
                 backgroundColor: 'color-mix(in srgb, currentColor 50%, transparent)',
               }"
             >
-              <span v-if="result === 'Win'">W</span>
-              <span v-else-if="result === 'Lose'">L</span>
-              <span v-else-if="result === 'Draw'">D</span>
+              <span v-if="result === 'Win'">{{ text.winShort }}</span>
+              <span v-else-if="result === 'Lose'">{{ text.loseShort }}</span>
+              <span v-else-if="result === 'Draw'">{{ text.drawShort }}</span>
               <span v-else> - </span>
             </div>
             <span class="text-sm leading-none font-bold text-[var(--text-color)]">{{

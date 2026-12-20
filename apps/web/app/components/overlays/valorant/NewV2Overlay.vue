@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { overlayBackground } from '@/utils/overlayColor'
+import { getOverlayCopy, localizeRank } from '@/utils/overlayI18n'
+import { useI18n } from 'vue-i18n'
 interface Props {
   backgroundColor?: string
   textColor?: string
@@ -9,9 +11,11 @@ interface Props {
   disabledBackground?: boolean
   disabledGlowEffect?: boolean
   disabledBorder?: boolean
+  disabledBlur?: boolean
   disabledWinLose?: boolean
   disabledProgress?: boolean
   overlayFont?: string
+  overlayLanguage?: string
 
   riotId?: string
   rankIcon?: string | number
@@ -29,9 +33,11 @@ const props = withDefaults(defineProps<Props>(), {
   disabledBackground: false,
   disabledGlowEffect: false,
   disabledBorder: false,
+  disabledBlur: false,
   disabledWinLose: false,
   disabledProgress: false,
   overlayFont: 'Inter',
+  overlayLanguage: 'auto',
 
   riotId: 'undefined',
   rankIcon: 'Unranked',
@@ -39,6 +45,10 @@ const props = withDefaults(defineProps<Props>(), {
   level: 0,
   seasonWinRate: 0,
 })
+
+const { locale } = useI18n()
+const text = computed(() => getOverlayCopy(props.overlayLanguage, locale.value))
+const displayRank = computed(() => localizeRank(props.rank, props.overlayLanguage, locale.value))
 </script>
 
 <template>
@@ -51,7 +61,10 @@ const props = withDefaults(defineProps<Props>(), {
           : overlayBackground(props.backgroundColor, 'new_v2'),
         fontFamily: props.overlayFont,
       }"
-      :class="{ 'border-[2px] border-white/10': !disabledBackground && !disabledBorder }"
+      :class="{
+        'border-[2px] border-white/10': !disabledBackground && !disabledBorder,
+        'backdrop-blur-md': !disabledBlur,
+      }"
     >
       <div class="relative px-5 py-7">
         <img
@@ -81,12 +94,12 @@ const props = withDefaults(defineProps<Props>(), {
             class="flex flex-row items-center gap-2 text-xl leading-none font-extrabold text-[var(--text-color)] capitalize"
             :class="{ 'drop-shadow-[0px_0px_12px_var(--text-color)]': !disabledGlowEffect }"
           >
-            {{ props.rank }}
+            {{ displayRank }}
           </span>
           <span
             class="text-sm leading-none font-medium text-[var(--primary-text-color)] capitalize"
           >
-            Level: {{ props.level }}
+            {{ text.level }}: {{ props.level }}
           </span>
         </div>
         <div v-if="!disabledWinLose" class="flex flex-col items-center justify-center gap-1">
@@ -103,7 +116,7 @@ const props = withDefaults(defineProps<Props>(), {
             >{{ props.seasonWinRate }}%</span
           >
           <span class="text-center text-xs leading-none font-medium whitespace-pre-line"
-            >Winrate</span
+            >{{ text.winrate }}</span
           >
         </div>
       </div>

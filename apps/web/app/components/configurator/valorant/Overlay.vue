@@ -2,7 +2,11 @@
 import { getOverlayComponent } from '@/components/overlays/valorant'
 import { isCustomPresetStyle } from '@/constants/valorantCustomPresets'
 import { isSessionStyle } from '@/constants/valorantSession'
-import { getAccountInformation, getMMRInformation } from '@/services/henrik/playerInformation'
+import {
+  getAccountInformation,
+  getMatchHistory,
+  getMMRInformation,
+} from '@/services/henrik/playerInformation'
 import { useSettingsStore, useValorantOverlayStore, useValorantStore } from '@/stores'
 import { storeToRefs } from 'pinia'
 
@@ -17,18 +21,27 @@ const {
   primaryTextColor,
   progressColor,
   progressBgColor,
+  capsuleColorMode,
+  capsuleColor,
+  camBarWidth,
+  cornerPosition,
+  disabledAccentBar,
   winColor,
   loseColor,
   overlayStyle,
   overlayFont,
+  overlayLanguage,
   disabledPeakRR,
   disabledLeaderboardPlace,
   disabledPeakRankIcon,
   disabledBackground,
   disabledBackgroundGradient,
   disabledBorder,
+  disabledBlur,
+  disabledShadow,
   disabledGlowEffect,
   disabledLastMatchPoints,
+  disabledSlotUnderline,
   disabledWinLose,
   disabledProgress,
 } = storeToRefs(valorantOverlayStore)
@@ -38,10 +51,14 @@ const { AccountInformation, MMRInformation, lastMatches, winCount, loseCount, se
 
 const overlay = computed(() => getOverlayComponent(overlayStyle.value))
 
-onMounted(() => {
+onMounted(async () => {
   if (configuratorActive.value) {
-    getAccountInformation()
-    getMMRInformation()
+    const loadedAccount = await getAccountInformation()
+    if (loadedAccount) {
+      await Promise.all([getMMRInformation(), getMatchHistory({ preview: true })])
+    } else {
+      await getMMRInformation()
+    }
   }
 })
 </script>
@@ -58,12 +75,19 @@ onMounted(() => {
               matches: valorantStore.sessionMatches,
               goalTier: valorantOverlayStore.goalTier,
               tickerMask: valorantOverlayStore.tickerMask,
+              disabledSlotUnderline: disabledSlotUnderline,
             }
           : isCustomPresetStyle(overlayStyle)
             ? {
                 overlayStyle,
                 preview: true,
                 matches: valorantStore.sessionMatches,
+                seasonal: MMRInformation.seasonal,
+                capsuleColorMode: capsuleColorMode,
+                capsuleColor: capsuleColor,
+                camBarWidth: camBarWidth,
+                cornerPosition: cornerPosition,
+                disabledAccentBar: disabledAccentBar,
               }
             : {}
       "
@@ -77,6 +101,8 @@ onMounted(() => {
       :disabledPeakRR="disabledPeakRR"
       :disabled-background="disabledBackground"
       :disabled-border="disabledBorder"
+      :disabled-blur="disabledBlur"
+      :disabled-shadow="disabledShadow"
       :disabled-background-gradient="disabledBackgroundGradient"
       :disabled-glow-effect="disabledGlowEffect"
       :disabled-last-match-points="disabledLastMatchPoints"
@@ -85,6 +111,7 @@ onMounted(() => {
       :win-color="winColor"
       :lose-color="loseColor"
       :overlay-font="overlayFont"
+      :overlay-language="overlayLanguage"
       :rank-icon="MMRInformation.current.tier.id"
       :rank="MMRInformation.current.tier.name"
       :elo="MMRInformation.current.elo"

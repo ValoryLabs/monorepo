@@ -7,7 +7,9 @@ import {
   type SessionStyle,
 } from '@/constants/valorantSession'
 import { overlayBackground, progressBackground } from '@/utils/overlayColor'
-import { Flame, TrendingUp, Trophy } from 'lucide-vue-next'
+import { getOverlayCopy, localizeRank } from '@/utils/overlayI18n'
+import { TrendingUp, Trophy } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 import AgentPortrait from './AgentPortrait.vue'
 
 defineOptions({ inheritAttrs: false })
@@ -22,6 +24,7 @@ const props = withDefaults(
     goalTier: number
     tickerMask: number
     overlayFont: string
+    overlayLanguage?: string
     backgroundColor: string
     textColor: string
     primaryTextColor: string
@@ -32,12 +35,23 @@ const props = withDefaults(
     disabledBackground?: boolean
     disabledGlowEffect?: boolean
     disabledBorder?: boolean
+    disabledBlur?: boolean
     disabledWinLose?: boolean
     disabledProgress?: boolean
     disabledLastMatchPoints?: boolean
+    disabledSlotUnderline?: boolean
   }>(),
-  { matches: () => [] },
+  { matches: () => [], overlayLanguage: 'auto' },
 )
+
+const { locale } = useI18n()
+const text = computed(() => getOverlayCopy(props.overlayLanguage, locale.value))
+const displayRank = computed(() => localizeRank(props.rank, props.overlayLanguage, locale.value))
+const displayGoalRank = computed(() =>
+  localizeRank(tiers[props.goalTier - 3], props.overlayLanguage, locale.value),
+)
+const resultLabel = (result: SessionMatch['result']) =>
+  result === 'Win' ? text.value.win : result === 'Lose' ? text.value.lose : text.value.drawShort
 
 const games = computed(() => (props.preview && !props.matches.length ? demoMatches : props.matches))
 const latest = computed(() => games.value[0])
@@ -71,15 +85,16 @@ const totalRR = computed(() =>
 const wins = computed(() => games.value.filter((g) => g.result === 'Win').length)
 const losses = computed(() => games.value.filter((g) => g.result === 'Lose').length)
 const fields = computed(() => {
+  const labels = [text.value.rank, 'W / L', 'K/D', text.value.performance, 'HS%']
   const values = [
-    props.rank,
+    displayRank.value,
     wins.value + ' – ' + losses.value,
     latest.value ? kd(sum('kills'), sum('deaths')) : '—',
     average.value,
     hs(sum('headshots'), sum('hits')),
   ]
   return tickerFields
-    .map((field, i) => ({ ...field, value: values[i] }))
+    .map((field, i) => ({ ...field, label: labels[i]!, value: values[i] }))
     .filter((field) =>
       props.overlayStyle === 'ticker' ? props.tickerMask & field.bit : field.bit >= 4,
     )
@@ -100,16 +115,45 @@ watchEffect((cleanup) => {
   cleanup(() => clearInterval(cycle))
 })
 
-const streak = computed(() => {
+const winStreak = computed(() => {
   const end = games.value.findIndex((g) => g.result !== 'Win')
   return end < 0 ? games.value.length : end
 })
+const loseStreak = computed(() => {
+  const end = games.value.findIndex((g) => g.result !== 'Lose')
+  return end < 0 ? games.value.length : end
+})
 const event = computed(() => {
-  if (latest.value?.promoted) return { icon: TrendingUp, title: 'Rank up', value: props.rank }
+  if (latest.value?.promoted)
+    return { icon: TrendingUp, title: text.value.rankUp, value: displayRank.value, tone: 'positive' }
   if (latest.value?.distinction)
-    return { icon: Trophy, title: 'Distinction', value: score(latest.value.performance) }
-  if (streak.value >= 3 || props.preview)
-    return { icon: Flame, title: 'Win streak', value: props.preview ? 3 : streak.value }
+    return {
+      icon: Trophy,
+      title: text.value.distinction,
+      value: score(latest.value.performance),
+      tone: 'positive',
+    }
+  if (winStreak.value >= 3)
+    return {
+      image: '/valorant/fire-apple.png',
+      title: text.value.winStreak,
+      value: winStreak.value,
+      tone: 'positive',
+    }
+  if (loseStreak.value >= 3)
+    return {
+      image: '/valorant/skull-apple.png',
+      title: text.value.loseStreak,
+      value: loseStreak.value,
+      tone: 'negative',
+    }
+  if (props.preview)
+    return {
+      image: '/valorant/fire-apple.png',
+      title: text.value.winStreak,
+      value: 3,
+      tone: 'positive',
+    }
   return null
 })
 const visible = ref(false)
@@ -132,7 +176,11 @@ watch(
     class="panel"
     :class="[
       overlayStyle,
-      { glow: !disabledGlowEffect, framed: !disabledBackground && !disabledBorder },
+      {
+        glow: !disabledGlowEffect,
+        framed: !disabledBackground && !disabledBorder,
+        'backdrop-blur-md': !disabledBlur,
+      },
     ]"
     :style="{
       fontFamily: overlayFont,
@@ -149,7 +197,7 @@ watch(
       <div v-if="overlayStyle === 'session'" class="line rank">
         <img :src="rankImage" alt="" class="badge size-12" />
         <div>
-          <strong>{{ rank }}</strong
+          <strong>{{ displayRank }}</strong
           ><small>{{ rr }} RR</small>
         </div>
       </div>
@@ -163,13 +211,13 @@ watch(
     </div>
 
     <header v-if="['session', 'history', 'form'].includes(overlayStyle)" class="line">
-      <span>{{ overlayStyle === 'form' ? 'Form' : 'Session' }}</span>
+      <span>{{ overlayStyle === 'form' ? text.form : text.session }}</span>
       <strong v-if="!disabledWinLose"
-        ><b class="positive">{{ wins }}W</b> <b class="negative">{{ losses }}L</b></strong
+        ><b class="positive">{{ wins }}{{ text.winShort }}</b> <b class="negative">{{ losses }}{{ text.loseShort }}</b></strong
       >
       <b v-if="!disabledLastMatchPoints" :class="tone(totalRR)">{{ delta(totalRR) }}</b>
       <small v-if="overlayStyle === 'history'" class="ml-auto"
-        ><span v-if="pages > 1">{{ page + 1 }}/{{ pages }} · </span> AVG <b>{{ average }}</b></small
+        ><span v-if="pages > 1">{{ page + 1 }}/{{ pages }} · </span> {{ text.avg }} <b>{{ average }}</b></small
       >
     </header>
     <div v-if="overlayStyle === 'session' || overlayStyle === 'form'" class="slots">
@@ -177,7 +225,7 @@ watch(
         v-for="(game, i) in slots"
         :key="game?.id ?? i"
         class="slot"
-        :class="game && outcome(game)"
+        :class="[game && outcome(game), { underlined: !disabledSlotUnderline }]"
       >
         <AgentPortrait v-if="game" :game="game" class="size-8" />
         <span v-else class="size-8 rounded-md bg-white/5" />
@@ -191,7 +239,7 @@ watch(
         <div class="grow">
           <b>{{ game.map }}</b>
           <small
-            ><b :class="outcome(game)">{{ game.result }}</b> {{ game.won }}–{{ game.lost }}
+            ><b :class="outcome(game)">{{ resultLabel(game.result) }}</b> {{ game.won }}–{{ game.lost }}
             <b v-if="!disabledLastMatchPoints" :class="tone(game.rr)">{{ delta(game.rr) }}</b>
           </small>
         </div>
@@ -206,7 +254,7 @@ watch(
       v-if="!latest && ['history', 'last_match'].includes(overlayStyle)"
       class="py-3 text-center"
     >
-      Waiting for first match
+      {{ text.waiting }}
     </div>
     <template v-if="overlayStyle === 'last_match' && latest">
       <div class="line">
@@ -217,7 +265,7 @@ watch(
         </div>
         <div class="text-right">
           <strong :class="outcome(latest)"
-            >{{ latest.result }} · {{ latest.won }}–{{ latest.lost }}</strong
+            >{{ resultLabel(latest.result) }} · {{ latest.won }}–{{ latest.lost }}</strong
           >
           <small v-if="!disabledLastMatchPoints"
             ><b :class="tone(latest.rr)">{{ delta(latest.rr) }}</b></small
@@ -228,17 +276,17 @@ watch(
         <div><small>K/D/A</small>{{ latest.kills }}/{{ latest.deaths }}/{{ latest.assists }}</div>
         <div><small>K/D</small>{{ kd(latest.kills, latest.deaths) }}</div>
         <div><small>HS%</small>{{ hs(latest.headshots, latest.hits) }}</div>
-        <div class="text-right"><small>Performance</small>{{ score(latest.performance) }}</div>
+        <div class="text-right"><small>{{ text.performance }}</small>{{ score(latest.performance) }}</div>
       </div>
     </template>
     <div v-if="overlayStyle === 'rank_goal'" class="line">
       <img class="badge size-14" :src="rankImage" alt="" />
       <div class="grow">
-        <small>{{ rank }} · {{ rr }} RR</small>
+        <small>{{ displayRank }} · {{ rr }} RR</small>
         <div class="line justify-between">
-          <strong>{{ tiers[goalTier - 3] }}</strong>
+          <strong>{{ displayGoalRank }}</strong>
           <small v-if="rankIcon >= 3">{{
-            remaining ? '+' + remaining + ' tier' + (remaining === 1 ? '' : 's') : 'Reached'
+            remaining ? text.ranksLeft(remaining) : text.goalReached
           }}</small>
         </div>
         <div
@@ -260,8 +308,14 @@ watch(
       </div>
       <img class="badge size-11" :src="`/ranks/${goalTier}.webp`" alt="" />
     </div>
-    <div v-if="overlayStyle === 'alerts' && event" class="line positive">
-      <component :is="event.icon" class="size-10" />
+    <div v-if="overlayStyle === 'alerts' && event" class="line" :class="event.tone">
+      <img
+        v-if="'image' in event"
+        :src="event.image"
+        alt=""
+        class="size-10 shrink-0 object-contain"
+      />
+      <component :is="event.icon" v-else class="size-10 shrink-0" />
       <div>
         <small>{{ event.title }}</small
         ><strong>{{ event.value }}</strong>
@@ -276,7 +330,7 @@ watch(
   padding: 15px 18px;
   border-radius: 8px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -292,14 +346,30 @@ watch(
 }
 strong {
   font-size: 19px;
-  font-weight: 800;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+b {
+  font-weight: 600;
 }
 small {
   display: block;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--muted);
   opacity: 0.82;
+}
+header strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.slot b {
+  font-size: 12px;
+  font-weight: 600;
+}
+.rating {
+  font-size: 17px;
+  font-weight: 600;
 }
 .positive {
   color: var(--win);
@@ -354,8 +424,8 @@ small {
   border-radius: 6px;
   background: color-mix(in srgb, currentColor 9%, transparent);
 }
-.slot.positive,
-.slot.negative {
+.slot.underlined.positive,
+.slot.underlined.negative {
   box-shadow: inset 0 -2px currentColor;
 }
 .slot:not(.positive, .negative) {

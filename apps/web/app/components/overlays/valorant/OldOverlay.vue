@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { overlayBackground, progressBackground } from '@/utils/overlayColor'
+import { getOverlayCopy, localizeRank } from '@/utils/overlayI18n'
 import { ArrowDown, ArrowUp } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 
 interface Props {
   backgroundColor?: string
@@ -16,6 +18,7 @@ interface Props {
   disabledWinLose?: boolean
   disabledProgress?: boolean
   overlayFont?: string
+  overlayLanguage?: string
 
   rankIcon?: string | number
   rank?: string
@@ -40,6 +43,7 @@ const props = withDefaults(defineProps<Props>(), {
   disabledWinLose: false,
   disabledProgress: false,
   overlayFont: 'Inter',
+  overlayLanguage: 'auto',
 
   rankIcon: 'Unranked',
   rank: 'Unranked',
@@ -49,6 +53,10 @@ const props = withDefaults(defineProps<Props>(), {
   lose: 0,
   ptsDelta: 0,
 })
+
+const { locale } = useI18n()
+const text = computed(() => getOverlayCopy(props.overlayLanguage, locale.value))
+const displayRank = computed(() => localizeRank(props.rank, props.overlayLanguage, locale.value))
 </script>
 
 <template>
@@ -76,14 +84,14 @@ const props = withDefaults(defineProps<Props>(), {
     <div
       class="ml-5 flex w-[340px] flex-col flex-nowrap content-between items-start justify-center gap-[6px] py-5 font-bold"
     >
-      <span class="text-[20px] leading-none text-[var(--text-color)] uppercase"> RATING </span>
+      <span class="text-[20px] leading-none text-[var(--text-color)] uppercase"> {{ text.rating }} </span>
       <span class="text-[24px] leading-none text-[var(--primary-text-color)] uppercase">
-        {{ props.rank }} - {{ props.rr }} RR
+        {{ displayRank }} - {{ props.rr }} RR
       </span>
       <span v-if="!disabledWinLose" class="text-[17px] leading-none text-[var(--text-color)]">
-        Win:
+        {{ text.win }}:
         <span class="text-[var(--primary-text-color)]"> {{ props.win }} </span>
-        Lose:
+        {{ text.lose }}:
         <span class="text-[var(--primary-text-color)]"> {{ props.lose }} </span>
       </span>
       <div
@@ -93,7 +101,7 @@ const props = withDefaults(defineProps<Props>(), {
       ></div>
       <div v-if="!disabledLastMatchPoints" class="inline-flex items-center gap-1 text-base">
         <span :class="`text-[15px] leading-none text-[var(--text-color)] uppercase`">
-          Last match:
+          {{ text.lastMatch }}:
         </span>
         <span class="text-[15px] leading-none text-[var(--primary-text-color)] uppercase">
           {{ props.ptsDelta }} PTS

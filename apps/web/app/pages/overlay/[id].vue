@@ -71,13 +71,21 @@ const overlayProps = computed(() => ({
         disabledWinLose: overlayData.value?.disabled_win_lose,
         disabledProgress: overlayData.value?.disabled_progress,
         disabledLastMatchPoints: overlayData.value?.disabled_last_match_points,
+        disabledSlotUnderline: overlayData.value?.disabled_slot_underline,
       }
     : isCustomPresetStyle(overlayStyle.value)
       ? {
           overlayStyle: overlayStyle.value,
           matches: valorantStore.sessionMatches,
+          seasonal: MMRInformation.value.seasonal,
+          capsuleColorMode: overlayData.value?.capsule_color_mode || 'static',
+          capsuleColor: overlayData.value?.capsule_color || '#f4f4f6',
+          camBarWidth: overlayData.value?.cam_bar_width || 360,
+          cornerPosition: overlayData.value?.corner_position || 'top_right',
+          disabledAccentBar: overlayData.value?.disabled_accent_bar || false,
           disabledBackground: disabledBackground.value,
           disabledBorder: overlayData.value?.disabled_border,
+          disabledShadow: overlayData.value?.disabled_shadow,
           disabledGlowEffect: overlayData.value?.disabled_glow_effect,
           disabledWinLose: overlayData.value?.disabled_win_lose,
           disabledProgress: overlayData.value?.disabled_progress,
@@ -88,6 +96,7 @@ const overlayProps = computed(() => ({
         }
       : overlayData.value),
   'background-color': overlayData.value?.background_color,
+  'disabled-blur': overlayData.value?.disabled_blur,
   'text-color': overlayData.value?.text_color,
   'primary-text-color': overlayData.value?.primary_color,
   'progress-color': overlayData.value?.progress_color,
@@ -95,6 +104,7 @@ const overlayProps = computed(() => ({
   'win-color': overlayData.value?.win_color,
   'lose-color': overlayData.value?.lose_color,
   'overlay-font': overlayData.value?.overlay_font,
+  'overlay-language': overlayData.value?.overlay_language || 'auto',
   'rank-icon': MMRInformation.value.current.tier.id,
   rank: MMRInformation.value.current.tier.name,
   elo: MMRInformation.value.current.elo,

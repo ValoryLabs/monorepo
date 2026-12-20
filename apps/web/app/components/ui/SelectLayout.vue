@@ -10,12 +10,49 @@ import {
 } from '@/constants/valorantCustomPresets'
 import { valorantOverlayDefaults } from '@/constants/valorantOverlayDefaults'
 import { isSessionStyle, sessionStyles } from '@/constants/valorantSession'
+import { useValorantOverlayStore, useValorantStore } from '@/stores'
 import { Check } from 'lucide-vue-next'
+import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 
 const overlayStyle = defineModel<string>({ required: true })
+
+const valorantStore = useValorantStore()
+const valorantOverlayStore = useValorantOverlayStore()
+const { overlayLanguage } = storeToRefs(valorantOverlayStore)
+const {
+  AccountInformation,
+  MMRInformation,
+  lastMatches,
+  winCount,
+  loseCount,
+  seasonWinrate,
+  sessionMatches,
+} = storeToRefs(valorantStore)
+
+const hasPlayerData = computed(() => Boolean(AccountInformation.value.name))
+const previewRiotId = computed(() =>
+  AccountInformation.value.name
+    ? `${AccountInformation.value.name}#${AccountInformation.value.tag}`
+    : 'haxgun#VAL',
+)
+
+const previewMaps = [
+  'ascent',
+  'haven',
+  'bind',
+  'lotus',
+  'split',
+  'sunset',
+  'icebox',
+  'pearl',
+  'breeze',
+  'fracture',
+  'abyss',
+  'corrode',
+] as const
 
 const images = [
   {
@@ -34,8 +71,14 @@ const images = [
     codeName: 'minimal',
     src: '/valorant/overlay_previews/minimal.webp',
   },
-  ...sessionStyles.map((codeName) => ({ codeName, src: '' })),
-  ...customPresetStyles.map((codeName) => ({ codeName, src: '' })),
+  ...sessionStyles.map((codeName, i) => ({
+    codeName,
+    src: `/valorant/overlay_previews/bg/${previewMaps[i % previewMaps.length]}.webp`,
+  })),
+  ...customPresetStyles.map((codeName, i) => ({
+    codeName,
+    src: `/valorant/overlay_previews/bg/${previewMaps[(i + sessionStyles.length) % previewMaps.length]}.webp`,
+  })),
 ]
 </script>
 
@@ -55,29 +98,45 @@ const images = [
       >
         <div
           v-if="isSessionStyle(image.codeName)"
-          class="pointer-events-none grid h-[68px] w-30 place-items-center overflow-hidden rounded bg-[#181d29]"
+          class="pointer-events-none relative grid h-[68px] w-30 place-items-center overflow-hidden rounded bg-[#181d29]"
           aria-hidden="true"
         >
+          <img
+            :src="image.src"
+            alt=""
+            class="absolute inset-0 block h-full w-full object-cover"
+            loading="lazy"
+          />
           <div
+            class="relative"
             :style="{
               zoom: image.codeName === 'ticker' ? 0.18 : image.codeName === 'history' ? 0.18 : 0.24,
             }"
           >
             <SessionOverlay
               v-bind="{ ...valorantOverlayDefaults, overlayStyle: image.codeName }"
-              :rank-icon="22"
-              rank="Ascendant 2"
-              :rr="78"
+              :overlay-language="overlayLanguage"
+              :matches="hasPlayerData ? sessionMatches : []"
+              :rank-icon="hasPlayerData ? MMRInformation.current.tier.id : 22"
+              :rank="hasPlayerData ? MMRInformation.current.tier.name : 'Ascendant 2'"
+              :rr="hasPlayerData ? MMRInformation.current.rr : 78"
               preview
             />
           </div>
         </div>
         <div
           v-else-if="isCustomPresetStyle(image.codeName)"
-          class="pointer-events-none grid h-[68px] w-30 place-items-center overflow-hidden rounded bg-[#181d29]"
+          class="pointer-events-none relative grid h-[68px] w-30 place-items-center overflow-hidden rounded bg-[#181d29]"
           aria-hidden="true"
         >
+          <img
+            :src="image.src"
+            alt=""
+            class="absolute inset-0 block h-full w-full object-cover"
+            loading="lazy"
+          />
           <div
+            class="relative"
             :style="{
               zoom: presetPreviewZoom[image.codeName],
             }"
@@ -93,25 +152,35 @@ const images = [
                 winColor: '#4ade80',
                 loseColor: '#f87171',
               }"
-              :rank-icon="25"
-              rank="Immortal 2"
-              :rr="87"
-              :elo="1862"
-              :win="5"
-              :lose="2"
-              :pts-delta="17"
-              :season-win-rate="57"
-              :last-matches="['Win', 'Win', 'Lose', 'Win', 'Win']"
-              :peak-id="27"
-              peak-name="Radiant"
-              :peak-r-r="612"
-              :leaderboard-place="418"
-              riot-id="haxgun#VAL"
+              :matches="hasPlayerData ? sessionMatches : []"
+              :overlay-language="overlayLanguage"
+              :seasonal="hasPlayerData ? MMRInformation.seasonal : []"
+              :rank-icon="hasPlayerData ? MMRInformation.current.tier.id : 25"
+              :rank="hasPlayerData ? MMRInformation.current.tier.name : 'Immortal 2'"
+              :rr="hasPlayerData ? MMRInformation.current.rr : 87"
+              :elo="hasPlayerData ? MMRInformation.current.elo : 1862"
+              :win="hasPlayerData ? winCount : 5"
+              :lose="hasPlayerData ? loseCount : 2"
+              :pts-delta="hasPlayerData ? MMRInformation.current.last_change : 17"
+              :season-win-rate="hasPlayerData ? seasonWinrate : 57"
+              :last-matches="
+                hasPlayerData ? lastMatches : ['Win', 'Win', 'Lose', 'Win', 'Win']
+              "
+              :peak-id="hasPlayerData ? (MMRInformation.peak?.tier.id ?? 0) : 27"
+              :peak-name="hasPlayerData ? (MMRInformation.peak?.tier.name ?? 'Unranked') : 'Radiant'"
+              :peak-r-r="hasPlayerData ? (MMRInformation.peak?.rr ?? 0) : 612"
+              :leaderboard-place="hasPlayerData ? MMRInformation.leaderboard_placement : 418"
+              :riot-id="previewRiotId"
               preview
             />
           </div>
         </div>
         <img v-else class="pointer-events-none w-30" :src="image.src" alt="" />
+        <Check
+          class="mark pointer-events-none absolute top-1.5 right-1.5 z-20 size-4.5 rounded-full bg-white p-0.5 text-black shadow-sm"
+          :stroke-width="3"
+          aria-hidden="true"
+        />
       </TiltCard>
 
       <div
@@ -119,11 +188,6 @@ const images = [
         :class="[overlayStyle === image.codeName ? 'text-white' : '']"
       >
         <span class="min-w-0 wrap-anywhere">{{ t(`components.selectLayout.${image.codeName}`) }}</span>
-        <Check
-          class="mark pointer-events-none size-4 shrink-0 rounded-full bg-white p-0.5 text-black"
-          :stroke-width="3"
-          aria-hidden="true"
-        />
       </div>
     </button>
   </div>

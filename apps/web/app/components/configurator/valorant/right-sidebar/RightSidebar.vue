@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ScrollFade from '@/components/ui/ScrollFade.vue'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useMediaQuery } from '@vueuse/core'
 import { ChevronLeft } from 'lucide-vue-next'
@@ -12,6 +13,7 @@ import { Configuration } from './configuration'
 const { t } = useI18n()
 
 const compact = useMediaQuery('(max-width: 899px)')
+const configScrollRef = ref<HTMLElement | null>(null)
 const settingsStore = useSettingsStore()
 const { showRightSidebar, configuratorActive } = storeToRefs(settingsStore)
 const visible = computed(() => compact.value || showRightSidebar.value)
@@ -41,9 +43,15 @@ const visible = computed(() => compact.value || showRightSidebar.value)
 
         <TabsContent
           value="configuration"
-          class="ml-2 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain pr-3 pb-5"
+          class="relative flex min-h-0 flex-col overflow-hidden data-[state=inactive]:hidden"
         >
-          <Configuration />
+          <div
+            ref="configScrollRef"
+            class="ml-2 min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pr-3 pb-5"
+          >
+            <Configuration />
+          </div>
+          <ScrollFade :target="configScrollRef" />
         </TabsContent>
 
         <TabsContent value="generate" class="ml-2 min-h-0 overflow-y-auto pr-3 pb-5">

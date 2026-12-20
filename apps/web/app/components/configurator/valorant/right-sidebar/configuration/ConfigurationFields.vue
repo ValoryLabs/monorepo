@@ -1,16 +1,29 @@
 <script setup lang="ts">
 import { SelectFont, SelectLayout, SelectRank } from '@/components/ui'
+import SelectOverlayLanguage from '@/components/ui/SelectOverlayLanguage.vue'
 import { ColorPicker } from '@/components/ui/color-picker'
 import { Label } from '@/components/ui/label'
-import { SwitchToggle } from '@/components/ui/switch-toggle'
 import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { SwitchToggle } from '@/components/ui/switch-toggle'
+import { Slider } from '@/components/ui/slider'
+import {
+  blurCapableCustomPresets,
   isCustomPresetStyle,
   lastMatchCustomPresets,
   progressCapableCustomPresets,
   rankMetaCustomPresets,
+  shadowCapableCustomPresets,
 } from '@/constants/valorantCustomPresets'
 import type { valorantOverlayDefaults } from '@/constants/valorantOverlayDefaults'
 import { tickerFields } from '@/constants/valorantSession'
+import { capsuleColorModes } from '@/utils/capsuleColor'
 import { overlayBackground, progressBackground } from '@/utils/overlayColor'
 import { useI18n } from 'vue-i18n'
 import { ConfigurationContent, ConfigurationRoot, ConfigurationSection } from '.'
@@ -24,20 +37,29 @@ const {
   primaryTextColor,
   progressColor,
   progressBgColor,
+  capsuleColorMode,
+  capsuleColor,
+  camBarWidth,
+  cornerPosition,
+  disabledAccentBar,
   winColor,
   loseColor,
   overlayStyle,
   goalTier,
   tickerMask,
   overlayFont,
+  overlayLanguage,
   disabledPeakRR,
   disabledLeaderboardPlace,
   disabledPeakRankIcon,
   disabledBackground,
   disabledBackgroundGradient,
   disabledBorder,
+  disabledBlur,
+  disabledShadow,
   disabledGlowEffect,
   disabledLastMatchPoints,
+  disabledSlotUnderline,
   disabledProgress,
   disabledWinLose,
 } = toRefs(props.settings)
@@ -76,6 +98,153 @@ const {
       </ConfigurationContent>
     </ConfigurationSection>
 
+    <ConfigurationSection
+      v-if="overlayStyle === 'split_capsule'"
+      accordion
+      accordion-value="SplitCapsule"
+      :label="t('sidebar.configuration.settings.label.capsule')"
+      :summary="t(`sidebar.configuration.settings.capsuleColorModes.${capsuleColorMode}`)"
+    >
+      <ConfigurationContent>
+        <Label :for="`${fieldId}-capsuleColorMode`">
+          {{ t('sidebar.configuration.settings.capsuleColorMode') }}
+        </Label>
+        <Select v-model="capsuleColorMode">
+          <SelectTrigger
+            :id="`${fieldId}-capsuleColorMode`"
+            class="w-full cursor-pointer data-[state=open]:border-white/25 data-[state=open]:bg-white/5 motion-safe:[&>svg]:transition-transform motion-safe:[&>svg]:duration-150 data-[state=open]:[&>svg]:rotate-180"
+          >
+            <SelectValue class="flex-1">
+              {{ t(`sidebar.configuration.settings.capsuleColorModes.${capsuleColorMode}`) }}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent class="w-[var(--reka-select-trigger-width)]">
+            <SelectGroup>
+              <SelectItem
+                v-for="mode in capsuleColorModes"
+                :key="mode"
+                :value="mode"
+                :text-value="t(`sidebar.configuration.settings.capsuleColorModes.${mode}`)"
+                class="cursor-pointer data-[state=checked]:bg-white/10"
+              >
+                {{ t(`sidebar.configuration.settings.capsuleColorModes.${mode}`) }}
+              </SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </ConfigurationContent>
+      <ConfigurationContent v-if="capsuleColorMode === 'accent'">
+        <Label :for="`${fieldId}-capsuleAccentColor`">
+          {{ t('sidebar.configuration.settings.capsuleAccentColor') }}
+        </Label>
+        <ColorPicker
+          :id="`${fieldId}-capsuleAccentColor`"
+          v-model="progressColor"
+          show-value
+          output-format="hex8"
+        />
+      </ConfigurationContent>
+      <ConfigurationContent v-else-if="capsuleColorMode !== 'rank'">
+        <Label :for="`${fieldId}-capsuleColor`">
+          {{
+            t(
+              capsuleColorMode === 'static'
+                ? 'sidebar.configuration.settings.capsuleColor'
+                : 'sidebar.configuration.settings.capsuleFallbackColor',
+            )
+          }}
+        </Label>
+        <ColorPicker
+          :id="`${fieldId}-capsuleColor`"
+          v-model="capsuleColor"
+          show-value
+          output-format="hex8"
+        />
+      </ConfigurationContent>
+    </ConfigurationSection>
+
+    <ConfigurationSection
+      v-if="overlayStyle === 'corner_tag'"
+      accordion
+      accordion-value="CornerTag"
+      :label="t('sidebar.configuration.settings.label.cornerTag')"
+      :summary="t(`sidebar.configuration.settings.cornerPositions.${cornerPosition}`)"
+    >
+      <ConfigurationContent>
+        <Label :for="`${fieldId}-cornerPosition`">
+          {{ t('sidebar.configuration.settings.cornerPosition') }}
+        </Label>
+        <Select v-model="cornerPosition">
+          <SelectTrigger
+            :id="`${fieldId}-cornerPosition`"
+            class="w-full cursor-pointer data-[state=open]:border-white/25 data-[state=open]:bg-white/5 motion-safe:[&>svg]:transition-transform motion-safe:[&>svg]:duration-150 data-[state=open]:[&>svg]:rotate-180"
+          >
+            <SelectValue class="flex-1">
+              {{ t(`sidebar.configuration.settings.cornerPositions.${cornerPosition}`) }}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent class="w-[var(--reka-select-trigger-width)]">
+            <SelectGroup>
+              <SelectItem
+                v-for="pos in ['top_right', 'top_left', 'bottom_right', 'bottom_left', 'none']"
+                :key="pos"
+                :value="pos"
+                :text-value="t(`sidebar.configuration.settings.cornerPositions.${pos}`)"
+                class="cursor-pointer data-[state=checked]:bg-white/10"
+              >
+                {{ t(`sidebar.configuration.settings.cornerPositions.${pos}`) }}
+              </SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+      </ConfigurationContent>
+      <ConfigurationContent class="flex items-center space-x-2">
+        <Label for="cornerAccentBar">
+          {{ t('sidebar.configuration.settings.disableLeftBar') }}
+        </Label>
+        <SwitchToggle id="cornerAccentBar" v-model="disabledAccentBar" />
+      </ConfigurationContent>
+    </ConfigurationSection>
+
+    <ConfigurationSection
+      v-if="overlayStyle === 'pure_type'"
+      accordion
+      accordion-value="PureType"
+      :label="t('sidebar.configuration.settings.label.pureType')"
+    >
+      <ConfigurationContent class="flex items-center space-x-2">
+        <Label for="pureTypeAccentBar">
+          {{ t('sidebar.configuration.settings.disableAccentBar') }}
+        </Label>
+        <SwitchToggle id="pureTypeAccentBar" v-model="disabledAccentBar" />
+      </ConfigurationContent>
+    </ConfigurationSection>
+
+    <ConfigurationSection
+      v-if="overlayStyle === 'cam_frame_bar'"
+      accordion
+      accordion-value="CamFrameBar"
+      :label="t('sidebar.configuration.settings.label.camFrameBar')"
+      :summary="`${camBarWidth} px`"
+    >
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center justify-between text-xs">
+          <Label :for="`${fieldId}-camBarWidth`">
+            {{ t('sidebar.configuration.settings.camBarWidth') }}
+          </Label>
+          <span class="text-second font-medium tabular-nums">{{ camBarWidth }} px</span>
+        </div>
+        <Slider
+          :id="`${fieldId}-camBarWidth`"
+          :model-value="[camBarWidth]"
+          :min="240"
+          :max="800"
+          :step="10"
+          @update:model-value="(val) => { if (val?.[0] != null) camBarWidth = val[0] }"
+        />
+      </div>
+    </ConfigurationSection>
+
     <!-- Background section -->
     <ConfigurationSection
       :accordion="true"
@@ -111,6 +280,27 @@ const {
           {{ t('sidebar.configuration.settings.disableBorder') }}
         </Label>
         <SwitchToggle id="disableBorder" :disabled="disabledBackground" v-model="disabledBorder" />
+      </ConfigurationContent>
+      <ConfigurationContent
+        v-if="
+          overlayStyle !== 'old' &&
+          (!isCustomPresetStyle(overlayStyle) || blurCapableCustomPresets.includes(overlayStyle))
+        "
+        class="flex items-center space-x-2"
+      >
+        <Label for="disableBlur">
+          {{ t('sidebar.configuration.settings.disableBlur') }}
+        </Label>
+        <SwitchToggle id="disableBlur" v-model="disabledBlur" />
+      </ConfigurationContent>
+      <ConfigurationContent
+        v-if="isCustomPresetStyle(overlayStyle) && shadowCapableCustomPresets.includes(overlayStyle)"
+        class="flex items-center space-x-2"
+      >
+        <Label for="disableShadow">
+          {{ t('sidebar.configuration.settings.disableShadow') }}
+        </Label>
+        <SwitchToggle id="disableShadow" v-model="disabledShadow" />
       </ConfigurationContent>
 
       <!-- Glow effect section -->
@@ -168,6 +358,12 @@ const {
       <ConfigurationContent>
         <Label> {{ t('sidebar.configuration.settings.font') }}</Label>
         <SelectFont v-model="overlayFont" />
+      </ConfigurationContent>
+      <ConfigurationContent>
+        <Label :for="`${fieldId}-overlayLanguage`">
+          {{ t('sidebar.configuration.settings.overlayLanguage') }}
+        </Label>
+        <SelectOverlayLanguage :id="`${fieldId}-overlayLanguage`" v-model="overlayLanguage" />
       </ConfigurationContent>
       <ConfigurationContent v-if="overlayStyle !== 'minimal'">
         <Label :for="`${fieldId}-textColor`">
@@ -242,6 +438,15 @@ const {
           {{ t('sidebar.configuration.settings.disableLastMatchPoints') }}
         </Label>
         <SwitchToggle id="lastPoints" v-model="disabledLastMatchPoints" />
+      </ConfigurationContent>
+      <ConfigurationContent
+        v-if="['session', 'form'].includes(overlayStyle)"
+        class="flex items-center space-x-2"
+      >
+        <Label for="slotUnderline">
+          {{ t('sidebar.configuration.settings.disableSlotUnderline') }}
+        </Label>
+        <SwitchToggle id="slotUnderline" v-model="disabledSlotUnderline" />
       </ConfigurationContent>
     </ConfigurationSection>
 

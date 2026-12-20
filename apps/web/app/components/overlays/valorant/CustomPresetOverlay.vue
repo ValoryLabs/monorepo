@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import type { MMRV3Seasonal } from '#shared/api/henrikdev-openapi'
 import type { CustomPresetStyle } from '@/constants/valorantCustomPresets'
 import { demoMatches, tiers, type SessionMatch } from '@/constants/valorantSession'
+import { capsuleTextPalette, resolveCapsuleColor } from '@/utils/capsuleColor'
 import { overlayBackground, progressBackground } from '@/utils/overlayColor'
+import { getOverlayCopy, localizeRank, localizeShortRank } from '@/utils/overlayI18n'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Globe } from 'lucide-vue-next'
+import { useI18n } from 'vue-i18n'
 
 defineOptions({ inheritAttrs: false })
 
@@ -18,10 +22,18 @@ interface Props {
   progressBgColor?: string
   winColor?: string
   loseColor?: string
+  capsuleColorMode?: string
+  capsuleColor?: string
+  camBarWidth?: number
+  cornerPosition?: string
+  disabledAccentBar?: boolean
   overlayFont?: string
+  overlayLanguage?: string
 
   disabledBackground?: boolean
   disabledBorder?: boolean
+  disabledBlur?: boolean
+  disabledShadow?: boolean
   disabledGlowEffect?: boolean
   disabledWinLose?: boolean
   disabledProgress?: boolean
@@ -44,6 +56,7 @@ interface Props {
   peakId?: string | number
   peakName?: string
   peakRR?: number
+  seasonal?: MMRV3Seasonal[]
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -56,9 +69,17 @@ const props = withDefaults(defineProps<Props>(), {
   progressBgColor: '#f2f2f2',
   winColor: '#4ade80',
   loseColor: '#f87171',
+  capsuleColorMode: 'static',
+  capsuleColor: '#f4f4f6',
+  camBarWidth: 360,
+  cornerPosition: 'top_right',
+  disabledAccentBar: false,
   overlayFont: 'Geist',
+  overlayLanguage: 'auto',
   disabledBackground: false,
   disabledBorder: false,
+  disabledBlur: false,
+  disabledShadow: false,
   disabledGlowEffect: false,
   disabledWinLose: false,
   disabledProgress: false,
@@ -80,10 +101,13 @@ const props = withDefaults(defineProps<Props>(), {
   peakId: 0,
   peakName: 'Unranked',
   peakRR: 0,
+  seasonal: () => [],
 })
 
 const gradId = `spark-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 const agentImgFailed = ref(false)
+const { locale } = useI18n()
+const text = computed(() => getOverlayCopy(props.overlayLanguage, locale.value))
 
 const tierId = computed(() => {
   const n = Number(props.rankIcon)
@@ -98,60 +122,19 @@ const rankSrc = (id: string | number | undefined) => {
 const currentRankSrc = computed(() => rankSrc(props.rankIcon))
 const peakRankSrc = computed(() => rankSrc(props.peakId))
 
-const shortRank = computed(() => {
-  const r = (props.rank || 'Unranked').trim()
-  if (/unranked/i.test(r)) return 'UNR'
-  if (/radiant/i.test(r)) return 'RAD'
-  const match = r.match(/^([A-Za-z]+)\s*(\d+)?$/)
-  if (!match) return r.slice(0, 6).toUpperCase()
-  const base = match[1]!
-  const num = match[2] ?? ''
-  const abbr =
-    base.toLowerCase() === 'ascendant'
-      ? 'ASC'
-      : base.toLowerCase() === 'immortal'
-        ? 'IMM'
-        : base.toLowerCase() === 'diamond'
-          ? 'DIA'
-          : base.toLowerCase() === 'platinum'
-            ? 'PLA'
-            : base.toLowerCase() === 'gold'
-              ? 'GLD'
-              : base.toLowerCase() === 'silver'
-                ? 'SLV'
-                : base.toLowerCase() === 'bronze'
-                  ? 'BRZ'
-                  : base.toLowerCase() === 'iron'
-                    ? 'IRN'
-                    : base.slice(0, 3).toUpperCase()
-  return num ? `${abbr} ${num}` : abbr
-})
+const displayRank = computed(() => localizeRank(props.rank, props.overlayLanguage, locale.value))
+const displayPeakName = computed(() =>
+  localizeRank(props.peakName, props.overlayLanguage, locale.value),
+)
+
+const shortRank = computed(() =>
+  localizeShortRank(props.rank, props.overlayLanguage, locale.value),
+)
 
 const shortNameForTier = (id: number) => {
   const name = tiers[id - 3]
   if (!name) return '—'
-  if (name === 'Radiant') return 'RAD'
-  const parts = name.split(' ')
-  const base = parts[0]!
-  const abbr =
-    base === 'Ascendant'
-      ? 'ASC'
-      : base === 'Immortal'
-        ? 'IMM'
-        : base === 'Diamond'
-          ? 'DIA'
-          : base === 'Platinum'
-            ? 'PLA'
-            : base === 'Gold'
-              ? 'GLD'
-              : base === 'Silver'
-                ? 'SLV'
-                : base === 'Bronze'
-                  ? 'BRZ'
-                  : base === 'Iron'
-                    ? 'IRN'
-                    : base.slice(0, 3).toUpperCase()
-  return parts[1] ? `${abbr} ${parts[1]}` : abbr
+  return localizeShortRank(name, props.overlayLanguage, locale.value)
 }
 
 const prevTierId = computed(() => (tierId.value > 3 ? tierId.value - 1 : 0))
@@ -257,6 +240,15 @@ const panelBg = computed(() =>
 const borderClass = computed(() =>
   !props.disabledBackground && !props.disabledBorder ? 'border border-white/14' : '',
 )
+const blurClass = (strength: 'sm' | 'md' | 'xl' = 'md') =>
+  props.disabledBlur
+    ? ''
+    : strength === 'sm'
+      ? 'backdrop-blur-sm'
+      : strength === 'xl'
+        ? 'backdrop-blur-xl'
+        : 'backdrop-blur-md'
+const shadowClass = (value: string) => (props.disabledShadow ? '' : value)
 const trackBg = computed(() => progressBackground(props.progressBgColor, 'new'))
 const rootVars = computed(() => ({
   fontFamily: props.overlayFont,
@@ -271,16 +263,188 @@ const rootVars = computed(() => ({
 const iconGlow = computed(() =>
   !props.disabledGlowEffect ? 'drop-shadow-[0_0_12px_rgba(255,255,255,0.26)]' : '',
 )
+const clampedCamBarWidth = computed(() =>
+  Math.min(800, Math.max(240, Number(props.camBarWidth) || 360)),
+)
+const cornerClipPath = computed(() => {
+  switch (props.cornerPosition) {
+    case 'top_left':
+      return 'polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px)'
+    case 'bottom_right':
+      return 'polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%)'
+    case 'bottom_left':
+      return 'polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px))'
+    case 'none':
+      return 'none'
+    default:
+      return 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)'
+  }
+})
 const textGlow = (color: string) =>
   !props.disabledGlowEffect ? { textShadow: `0 0 12px color-mix(in srgb, ${color} 45%, transparent)` } : {}
+
+const capsuleBg = computed(() =>
+  resolveCapsuleColor({
+    mode: props.capsuleColorMode,
+    staticColor: props.capsuleColor,
+    tierId: tierId.value,
+    progressColor: props.progressColor,
+    winColor: props.winColor,
+    loseColor: props.loseColor,
+    ptsDelta: props.ptsDelta,
+    netSessionRR: netSessionRR.value,
+    win: props.win,
+    lose: props.lose,
+    games: games.value,
+    lastMatches: props.lastMatches,
+    latestResult: latest.value?.result,
+    latestAgent: latest.value?.agent,
+  }),
+)
+const capsulePalette = computed(() => capsuleTextPalette(capsuleBg.value))
+
+// Delta Split left panel background follows the last match RR delta.
+const deltaPanelBg = computed(() =>
+  props.ptsDelta > 0
+    ? props.winColor
+    : props.ptsDelta < 0
+      ? props.loseColor
+      : props.disabledBackground
+        ? 'transparent'
+        : 'rgba(255, 255, 255, 0.12)',
+)
+const deltaPanelPalette = computed(() => capsuleTextPalette(deltaPanelBg.value))
+
+// Valorant Act Rank Triangle: upright 7-row lattice (49 faceted triangles).
+const actTriCx = 90
+const actTriCy = 106.75
+const actTriInnerR = 72.75
+const actTriRows = 7
+const actTriW = 18
+const actTriH = 15.588457
+const actTriTopY = actTriCy - actTriInnerR
+
+interface ActTriCell {
+  outline: string
+  facets: [string, string, string]
+  glint: string
+}
+
+const ptStr = (x: number, y: number) => `${x.toFixed(1)},${y.toFixed(1)}`
+
+const actTriangleCells: ActTriCell[] = (() => {
+  const cells: ActTriCell[] = []
+  for (let r = 0; r < actTriRows; r++) {
+    const count = 2 * r + 1
+    const startX = actTriCx - (r + 1) * (actTriW / 2)
+    const y = actTriTopY + r * actTriH
+    for (let c = 0; c < count; c++) {
+      const x = startX + c * (actTriW / 2)
+      const up = c % 2 === 0
+      const p1: [number, number] = up ? [x + actTriW / 2, y] : [x, y]
+      const p2: [number, number] = up ? [x, y + actTriH] : [x + actTriW, y]
+      const p3: [number, number] = up ? [x + actTriW, y + actTriH] : [x + actTriW / 2, y + actTriH]
+      const mx = (p1[0] + p2[0] + p3[0]) / 3
+      const my = (p1[1] + p2[1] + p3[1]) / 3
+      const cPt = ptStr(mx, my)
+      cells.push({
+        outline: `${ptStr(p1[0], p1[1])} ${ptStr(p2[0], p2[1])} ${ptStr(p3[0], p3[1])}`,
+        facets: up
+          ? [
+              `${ptStr(p1[0], p1[1])} ${ptStr(p2[0], p2[1])} ${cPt}`,
+              `${ptStr(p1[0], p1[1])} ${cPt} ${ptStr(p3[0], p3[1])}`,
+              `${ptStr(p2[0], p2[1])} ${ptStr(p3[0], p3[1])} ${cPt}`,
+            ]
+          : [
+              `${ptStr(p1[0], p1[1])} ${ptStr(p2[0], p2[1])} ${cPt}`,
+              `${ptStr(p1[0], p1[1])} ${cPt} ${ptStr(p3[0], p3[1])}`,
+              `${ptStr(p2[0], p2[1])} ${ptStr(p3[0], p3[1])} ${cPt}`,
+            ],
+        glint: `M ${(mx - 2.1).toFixed(1)},${(my - 0.8).toFixed(1)} L ${mx.toFixed(1)},${(my + 1.8).toFixed(1)} L ${(mx + 2.1).toFixed(1)},${(my - 0.8).toFixed(1)}`,
+      })
+    }
+  }
+  return cells
+})()
+
+const actTriangleEmptyPalette: [string, string, string] = ['#292d33', '#202328', '#17191d']
+
+const actTrianglePalette = (id: number): [string, string, string] => {
+  if (id >= 27) return ['#fff0ad', '#f0cf65', '#c89b32'] // Radiant
+  if (id >= 24) return ['#ee4f6c', '#c42b47', '#86192f'] // Immortal
+  if (id >= 21) return ['#55e0a8', '#1d9b6f', '#106246'] // Ascendant
+  if (id >= 18) return ['#ebb0ff', '#be6ce0', '#833ca3'] // Diamond
+  if (id >= 15) return ['#71e4ee', '#2aa8b8', '#196f7d'] // Platinum
+  if (id >= 12) return ['#ffec85', '#e4b73d', '#ab7b18'] // Gold
+  if (id >= 9) return ['#f0f3f7', '#bcc4ce', '#7c8591'] // Silver
+  if (id >= 6) return ['#e3ad7e', '#b57b47', '#7a4d26'] // Bronze
+  if (id >= 3) return ['#b4bac2', '#7d848d', '#4f555d'] // Iron
+  return ['#7c828c', '#585e68', '#383d45'] // Unranked
+}
+
+const currentAct = computed(() => {
+  const list = props.seasonal
+  if (!list?.length) return null
+  const score = (s?: string) => {
+    const m = s?.match(/^e(\d+)a(\d+)$/i)
+    return m ? Number(m[1]) * 10 + Number(m[2]) : -1
+  }
+  return list.reduce((best, item) =>
+    score(item.season?.short) >= score(best.season?.short) ? item : best,
+  )
+})
+
+const demoActWinTiers = computed<number[]>(() => {
+  const top = tierId.value >= 3 ? tierId.value : 25
+  const stepDown = (delta: number) => Math.max(3, top - delta * 3)
+  return [
+    ...Array<number>(9).fill(top),
+    ...Array<number>(7).fill(stepDown(1)),
+    ...Array<number>(11).fill(stepDown(2)),
+    ...Array<number>(10).fill(stepDown(3)),
+    ...Array<number>(12).fill(stepDown(4)),
+  ]
+})
+
+const actWinTiers = computed<number[]>(() => {
+  const wins = currentAct.value?.act_wins
+  if (wins?.length) {
+    return wins
+      .map((w) => Number(w.id) || 0)
+      .sort((a, b) => b - a)
+      .slice(0, actTriangleCells.length)
+  }
+  if (currentAct.value?.wins != null) {
+    return Array.from(
+      { length: Math.min(actTriangleCells.length, currentAct.value.wins) },
+      () => tierId.value,
+    )
+  }
+  return props.preview ? demoActWinTiers.value : []
+})
+
+const actWinCount = computed(() => currentAct.value?.wins ?? (props.preview ? 75 : 0))
+
+// Official VALORANT Act Rank Border thresholds:
+// LVL 1: 9, LVL 2: 25, LVL 3: 50, LVL 4: 75, LVL 5: 100+ competitive wins.
+const actBorderLevel = computed(() => {
+  const wins = actWinCount.value
+  if (wins >= 100) return 5
+  if (wins >= 75) return 4
+  if (wins >= 50) return 3
+  if (wins >= 25) return 2
+  if (wins >= 9) return 1
+  return 0
+})
+const actFrameLevel = computed(() => Math.max(1, actBorderLevel.value))
 </script>
 
 <template>
   <!-- 01: Chip -->
   <div
     v-if="props.overlayStyle === 'chip'"
-    class="inline-flex h-11 items-center gap-2.5 rounded-full pr-4 pl-2 shadow-[0_6px_20px_rgba(0,0,0,0.4)] backdrop-blur-md tabular-nums"
-    :class="borderClass"
+    class="inline-flex h-11 items-center gap-2.5 rounded-full pr-4 pl-2 tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_6px_20px_rgba(0,0,0,0.4)]')]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <img :src="currentRankSrc" alt="" class="size-7 shrink-0" :class="iconGlow" />
@@ -299,9 +463,20 @@ const textGlow = (color: string) =>
   <!-- 02: Corner Tag -->
   <div
     v-else-if="props.overlayStyle === 'corner_tag'"
-    class="corner-clip relative inline-flex h-[52px] items-center gap-3 pr-6 pl-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md tabular-nums"
-    :class="!props.disabledBackground && !props.disabledBorder ? 'border-l-2' : ''"
-    :style="{ ...rootVars, backgroundColor: panelBg, borderLeftColor: props.progressColor }"
+    class="relative inline-flex h-[52px] items-center gap-3 pr-6 pl-3.5 tabular-nums"
+    :class="[
+      !props.disabledBackground && !props.disabledBorder && !props.disabledAccentBar
+        ? 'border-l-2'
+        : '',
+      blurClass('md'),
+      shadowClass('shadow-[0_8px_24px_rgba(0,0,0,0.45)]'),
+    ]"
+    :style="{
+      ...rootVars,
+      backgroundColor: panelBg,
+      borderLeftColor: props.progressColor,
+      clipPath: cornerClipPath,
+    }"
   >
     <img :src="currentRankSrc" alt="" class="size-8 shrink-0" :class="iconGlow" />
     <div class="flex flex-col leading-none">
@@ -313,7 +488,10 @@ const textGlow = (color: string) =>
     <span
       v-if="!props.disabledWinLose"
       class="ml-1.5 inline-flex items-center gap-1.5 text-xs font-medium"
-      :style="{ color: props.seasonWinRate >= 50 ? props.winColor : props.loseColor }"
+      :style="{
+        color: props.seasonWinRate >= 50 ? props.winColor : props.loseColor,
+        ...textGlow(props.seasonWinRate >= 50 ? props.winColor : props.loseColor),
+      }"
     >
       <span class="size-1.5 rounded-full bg-current" />
       {{ props.seasonWinRate }}%
@@ -323,8 +501,8 @@ const textGlow = (color: string) =>
   <!-- 03: Vertical Totem -->
   <div
     v-else-if="props.overlayStyle === 'vertical_totem'"
-    class="flex w-[112px] flex-col items-center gap-3 rounded-2xl px-3 py-4 text-center shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md tabular-nums"
-    :class="borderClass"
+    class="flex w-[112px] flex-col items-center gap-3 rounded-2xl px-3 py-4 text-center tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_10px_28px_rgba(0,0,0,0.45)]')]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <img :src="currentRankSrc" alt="" class="size-12 shrink-0" :class="iconGlow" />
@@ -345,9 +523,9 @@ const textGlow = (color: string) =>
       <div class="h-full rounded-full" :style="{ width: `${clampedRR}%`, backgroundColor: props.progressColor }" />
     </div>
     <div v-if="!props.disabledWinLose" class="flex w-full items-center justify-between text-[11px] font-medium">
-      <span :style="{ color: props.winColor }">{{ props.win }}W</span>
+      <span :style="{ color: props.winColor, ...textGlow(props.winColor) }">{{ props.win }}{{ text.winShort }}</span>
       <span class="opacity-30">/</span>
-      <span :style="{ color: props.loseColor }">{{ props.lose }}L</span>
+      <span :style="{ color: props.loseColor, ...textGlow(props.loseColor) }">{{ props.lose }}{{ text.loseShort }}</span>
     </div>
   </div>
 
@@ -355,35 +533,47 @@ const textGlow = (color: string) =>
   <div
     v-else-if="props.overlayStyle === 'pure_type'"
     class="inline-flex flex-col gap-1.5 tabular-nums"
-    :style="{ ...rootVars, textShadow: '0 2px 12px rgba(0, 0, 0, 0.85)' }"
+    :style="{
+      ...rootVars,
+      textShadow: props.disabledShadow ? 'none' : '0 2px 12px rgba(0, 0, 0, 0.85)',
+    }"
   >
     <div class="flex items-center gap-2">
-      <span class="h-[2px] w-5 shadow-[0_1px_6px_rgba(0,0,0,0.6)]" :style="{ backgroundColor: props.progressColor }" />
+      <span
+        v-if="!props.disabledAccentBar"
+        class="h-[2px] w-5"
+        :class="shadowClass('shadow-[0_1px_6px_rgba(0,0,0,0.6)]')"
+        :style="{ backgroundColor: props.progressColor }"
+      />
       <span class="text-[11px] font-medium tracking-[0.14em] opacity-85 uppercase" :style="{ color: props.primaryTextColor }">
         {{ props.riotId }}
       </span>
     </div>
     <div class="flex items-baseline gap-2.5 leading-none">
-      <span class="text-[30px] font-semibold tracking-[-0.03em]">{{ props.rank }}</span>
+      <span class="text-[30px] font-semibold tracking-[-0.03em]">{{ displayRank }}</span>
       <span class="text-[15px] font-medium opacity-80">{{ props.rr }} RR</span>
       <span
         v-if="!props.disabledLastMatchPoints"
         class="text-[13px] font-semibold"
-        :style="{ color: deltaColor(props.ptsDelta) }"
+        :style="{ color: deltaColor(props.ptsDelta), ...textGlow(deltaColor(props.ptsDelta)) }"
       >
         {{ formatDelta(props.ptsDelta) }}
       </span>
     </div>
     <div v-if="!props.disabledWinLose" class="text-xs font-medium opacity-80" :style="{ color: props.primaryTextColor }">
-      {{ props.win }}W {{ props.lose }}L · {{ props.seasonWinRate }}% winrate · {{ props.elo }} ELO
+      {{ props.win }}{{ text.winShort }} {{ props.lose }}{{ text.loseShort }} · {{ props.seasonWinRate }}% {{ text.winrate.toLowerCase() }} · {{ props.elo }} ELO
     </div>
   </div>
 
   <!-- 05: Pixel Badge -->
   <div
     v-else-if="props.overlayStyle === 'pixel_badge'"
-    class="w-[286px] px-3.5 py-2.5 shadow-[4px_4px_0_rgba(0,0,0,0.75)] tabular-nums"
-    :class="!props.disabledBackground && !props.disabledBorder ? 'border-2 border-white/85' : ''"
+    class="w-[286px] px-3.5 py-2.5 tabular-nums"
+    :class="[
+      !props.disabledBackground && !props.disabledBorder ? 'border-2 border-white/85' : '',
+      blurClass('md'),
+      shadowClass('shadow-[4px_4px_0_rgba(0,0,0,0.75)]'),
+    ]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <div class="flex items-center justify-between gap-2">
@@ -394,9 +584,9 @@ const textGlow = (color: string) =>
           <div
             v-if="!props.disabledLastMatchPoints"
             class="mt-0.5 text-[13px] font-medium"
-            :style="{ color: deltaColor(props.ptsDelta) }"
+            :style="{ color: deltaColor(props.ptsDelta), ...textGlow(deltaColor(props.ptsDelta)) }"
           >
-            {{ formatDelta(props.ptsDelta) }} RR LAST
+            {{ formatDelta(props.ptsDelta) }} {{ text.rrLast }}
           </div>
         </div>
       </div>
@@ -425,9 +615,16 @@ const textGlow = (color: string) =>
                 : m === 'Lose'
                   ? props.loseColor
                   : props.primaryTextColor,
+            ...textGlow(
+              m === 'Win'
+                ? props.winColor
+                : m === 'Lose'
+                  ? props.loseColor
+                  : props.primaryTextColor,
+            ),
           }"
         >
-          {{ m === 'Win' ? 'W' : m === 'Lose' ? 'L' : m === 'Draw' ? 'D' : '-' }}
+          {{ m === 'Win' ? text.winShort : m === 'Lose' ? text.loseShort : m === 'Draw' ? text.drawShort : '-' }}
         </span>
       </div>
     </div>
@@ -436,8 +633,8 @@ const textGlow = (color: string) =>
   <!-- 06: VCT Lower Third -->
   <div
     v-else-if="props.overlayStyle === 'vct_lower_third'"
-    class="relative w-full max-w-[420px] overflow-hidden shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-md tabular-nums"
-    :class="borderClass"
+    class="relative w-full max-w-[420px] overflow-hidden tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_12px_32px_rgba(0,0,0,0.55)]')]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <div class="flex items-stretch">
@@ -445,7 +642,16 @@ const textGlow = (color: string) =>
         class="flex w-[64px] shrink-0 items-center justify-center px-2"
         :style="{ backgroundColor: props.disabledBackground ? 'transparent' : props.progressColor }"
       >
-        <img :src="currentRankSrc" alt="" class="size-11 drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]" />
+        <img
+          :src="currentRankSrc"
+          alt=""
+          class="size-11"
+          :class="
+            props.disabledGlowEffect
+              ? shadowClass('drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]')
+              : iconGlow
+          "
+        />
       </div>
       <div class="flex flex-1 items-center justify-between gap-4 px-4 py-2.5">
         <div class="leading-none">
@@ -453,7 +659,7 @@ const textGlow = (color: string) =>
             {{ props.riotId }}
           </div>
           <div class="mt-1 text-[22px] font-bold tracking-[0.02em] uppercase">
-            {{ props.rank }}
+            {{ displayRank }}
           </div>
           <div
             v-if="!props.disabledWinLose || !props.disabledLastMatchPoints"
@@ -467,7 +673,7 @@ const textGlow = (color: string) =>
             </template>
             <template v-if="!props.disabledLastMatchPoints">
               <span v-if="!props.disabledWinLose" class="opacity-35">·</span>
-              <span :style="{ color: deltaColor(props.ptsDelta) }">
+              <span :style="{ color: deltaColor(props.ptsDelta), ...textGlow(deltaColor(props.ptsDelta)) }">
                 {{ formatDelta(props.ptsDelta) }} RR
               </span>
             </template>
@@ -489,7 +695,8 @@ const textGlow = (color: string) =>
   <!-- 07: Tactical Bracket -->
   <div
     v-else-if="props.overlayStyle === 'tactical_bracket'"
-    class="relative w-full max-w-[360px] px-4 py-3 backdrop-blur-sm tabular-nums"
+    class="relative w-full max-w-[360px] px-4 py-3 tabular-nums"
+    :class="blurClass('sm')"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <template v-if="!props.disabledBorder">
@@ -508,7 +715,7 @@ const textGlow = (color: string) =>
       <div class="flex items-center gap-3">
         <img :src="currentRankSrc" alt="" class="size-10 shrink-0" :class="iconGlow" />
         <div class="leading-none">
-          <div class="text-[15px] font-semibold uppercase">{{ props.rank }}</div>
+          <div class="text-[15px] font-semibold uppercase">{{ displayRank }}</div>
           <div class="mt-1 text-[11px] opacity-70" :style="{ color: props.primaryTextColor }">
             ELO {{ props.elo }}<template v-if="games.length"> · KD {{ avgKD }}</template>
           </div>
@@ -521,7 +728,7 @@ const textGlow = (color: string) =>
         <div
           v-if="!props.disabledLastMatchPoints"
           class="mt-1 text-[11px] font-semibold"
-          :style="{ color: deltaColor(props.ptsDelta) }"
+          :style="{ color: deltaColor(props.ptsDelta), ...textGlow(deltaColor(props.ptsDelta)) }"
         >
           {{ formatDelta(props.ptsDelta) }}
         </div>
@@ -540,14 +747,31 @@ const textGlow = (color: string) =>
   <!-- 08: Split Capsule -->
   <div
     v-else-if="props.overlayStyle === 'split_capsule'"
-    class="inline-flex h-[60px] items-stretch overflow-hidden rounded-full shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md tabular-nums"
-    :class="borderClass"
+    class="inline-flex h-[60px] items-stretch overflow-hidden rounded-full tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_10px_28px_rgba(0,0,0,0.45)]')]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
-    <div class="flex items-center gap-2.5 bg-[#f4f4f6] pr-4 pl-3 text-[#121215]">
-      <img :src="currentRankSrc" alt="" class="size-9 shrink-0" />
+    <div
+      class="flex items-center gap-2.5 pr-4 pl-3 transition-colors duration-300"
+      :style="{ backgroundColor: capsuleBg, color: capsulePalette.text }"
+    >
+      <img
+        :src="currentRankSrc"
+        alt=""
+        class="size-9 shrink-0"
+        :class="
+          props.disabledGlowEffect
+            ? capsulePalette.needsIconShadow
+              ? shadowClass('drop-shadow-[0_1px_4px_rgba(0,0,0,0.28)]')
+              : ''
+            : iconGlow
+        "
+      />
       <div class="leading-none">
-        <div class="text-[11px] font-medium tracking-[0.04em] text-[#121215]/60 uppercase">
+        <div
+          class="text-[11px] font-medium tracking-[0.04em] uppercase"
+          :style="{ color: capsulePalette.muted }"
+        >
           {{ shortRank }}
         </div>
         <div class="mt-0.5 text-[17px] font-semibold">{{ props.rr }} RR</div>
@@ -556,20 +780,23 @@ const textGlow = (color: string) =>
     <div v-if="!props.disabledWinLose || !props.disabledLastMatchPoints" class="flex items-center gap-4 px-5">
       <div v-if="!props.disabledWinLose" class="leading-none">
         <div class="text-[10px] tracking-[0.08em] opacity-60 uppercase" :style="{ color: props.primaryTextColor }">
-          Session
+          {{ text.session }}
         </div>
         <div class="mt-1 text-sm font-semibold">
-          <span :style="{ color: props.winColor }">{{ props.win }}W</span>
+          <span :style="{ color: props.winColor, ...textGlow(props.winColor) }">{{ props.win }}{{ text.winShort }}</span>
           <span class="mx-1 opacity-30">·</span>
-          <span :style="{ color: props.loseColor }">{{ props.lose }}L</span>
+          <span :style="{ color: props.loseColor, ...textGlow(props.loseColor) }">{{ props.lose }}{{ text.loseShort }}</span>
         </div>
       </div>
       <span v-if="!props.disabledWinLose && !props.disabledLastMatchPoints" class="h-6 w-px bg-white/12" />
       <div v-if="!props.disabledLastMatchPoints" class="leading-none">
         <div class="text-[10px] tracking-[0.08em] opacity-60 uppercase" :style="{ color: props.primaryTextColor }">
-          Last
+          {{ text.last }}
         </div>
-        <div class="mt-1 text-sm font-semibold" :style="{ color: deltaColor(props.ptsDelta) }">
+        <div
+          class="mt-1 text-sm font-semibold"
+          :style="{ color: deltaColor(props.ptsDelta), ...textGlow(deltaColor(props.ptsDelta)) }"
+        >
           {{ formatDelta(props.ptsDelta) }}
         </div>
       </div>
@@ -579,8 +806,8 @@ const textGlow = (color: string) =>
   <!-- 09: Broadcast Ticker -->
   <div
     v-else-if="props.overlayStyle === 'broadcast_ticker'"
-    class="flex w-full max-w-[560px] items-center justify-between gap-2 overflow-hidden rounded-xl px-3.5 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md tabular-nums"
-    :class="borderClass"
+    class="flex w-full max-w-[560px] items-center justify-between gap-2 overflow-hidden rounded-xl px-3.5 py-2 tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_8px_24px_rgba(0,0,0,0.45)]')]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <div class="flex items-center gap-2.5 pr-1">
@@ -595,7 +822,7 @@ const textGlow = (color: string) =>
     <template v-if="!props.disabledWinLose">
       <span class="h-5 w-px bg-white/12" />
       <div class="text-center leading-tight">
-        <div class="text-[10px] opacity-60" :style="{ color: props.primaryTextColor }">W / L</div>
+        <div class="text-[10px] opacity-60" :style="{ color: props.primaryTextColor }">{{ text.winShort }} / {{ text.loseShort }}</div>
         <div class="text-[13px] font-semibold">{{ props.win }}–{{ props.lose }}</div>
       </div>
     </template>
@@ -612,7 +839,10 @@ const textGlow = (color: string) =>
     <span class="h-5 w-px bg-white/12" />
     <div class="text-center leading-tight">
       <div class="text-[10px] opacity-60" :style="{ color: props.primaryTextColor }">Δ RR</div>
-      <div class="text-[13px] font-semibold" :style="{ color: deltaColor(netSessionRR) }">
+      <div
+        class="text-[13px] font-semibold"
+        :style="{ color: deltaColor(netSessionRR), ...textGlow(deltaColor(netSessionRR)) }"
+      >
         {{ formatDelta(netSessionRR) }}
       </div>
     </div>
@@ -628,24 +858,24 @@ const textGlow = (color: string) =>
   <!-- 10: Match Scorestrip -->
   <div
     v-else-if="props.overlayStyle === 'match_scorestrip'"
-    class="w-full max-w-[450px] rounded-xl p-3 shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md tabular-nums"
-    :class="borderClass"
+    class="w-full max-w-[450px] rounded-xl p-3 tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_10px_28px_rgba(0,0,0,0.45)]')]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <img :src="currentRankSrc" alt="" class="size-8 shrink-0" :class="iconGlow" />
         <div class="leading-none">
-          <span class="text-[15px] font-semibold">{{ props.rank }}</span>
+          <span class="text-[15px] font-semibold">{{ displayRank }}</span>
           <span class="ml-2 text-xs opacity-65" :style="{ color: props.primaryTextColor }">{{ props.rr }} RR</span>
         </div>
       </div>
       <div
         v-if="!props.disabledWinLose"
         class="text-xs font-semibold"
-        :style="{ color: deltaColor(netSessionRR) }"
+        :style="{ color: deltaColor(netSessionRR), ...textGlow(deltaColor(netSessionRR)) }"
       >
-        {{ props.win }}W {{ props.lose }}L · {{ formatDelta(netSessionRR) }} RR
+        {{ props.win }}{{ text.winShort }} {{ props.lose }}{{ text.loseShort }} · {{ formatDelta(netSessionRR) }} RR
       </div>
     </div>
     <div
@@ -682,6 +912,13 @@ const textGlow = (color: string) =>
                 : m.result === 'Lose'
                   ? props.loseColor
                   : props.textColor,
+            ...textGlow(
+              m.result === 'Win'
+                ? props.winColor
+                : m.result === 'Lose'
+                  ? props.loseColor
+                  : props.textColor,
+            ),
           }"
         >
           {{ m.won }}–{{ m.lost }}
@@ -689,15 +926,15 @@ const textGlow = (color: string) =>
       </div>
     </div>
     <div v-else class="mt-2.5 border-t border-white/10 pt-2 text-center text-xs opacity-60">
-      Waiting for first match
+      {{ text.waiting }}
     </div>
   </div>
 
   <!-- 11: Radial Gauge -->
   <div
     v-else-if="props.overlayStyle === 'radial_gauge'"
-    class="inline-flex items-center gap-4 rounded-2xl py-3 pr-5 pl-3 shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md tabular-nums"
-    :class="borderClass"
+    class="inline-flex items-center gap-4 rounded-2xl py-3 pr-5 pl-3 tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_10px_28px_rgba(0,0,0,0.45)]')]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <div class="relative flex size-[72px] shrink-0 items-center justify-center">
@@ -721,12 +958,12 @@ const textGlow = (color: string) =>
       <span class="text-[11px] font-medium opacity-65" :style="{ color: props.primaryTextColor }">
         ELO {{ props.elo }}
       </span>
-      <span class="text-[20px] font-semibold tracking-[-0.02em]">{{ props.rank }}</span>
+      <span class="text-[20px] font-semibold tracking-[-0.02em]">{{ displayRank }}</span>
       <div class="mt-1 flex items-center gap-2.5 text-xs font-medium">
         <span>{{ props.rr }} / 100 RR</span>
         <template v-if="!props.disabledLastMatchPoints">
           <span class="opacity-30">·</span>
-          <span :style="{ color: deltaColor(props.ptsDelta) }">
+          <span :style="{ color: deltaColor(props.ptsDelta), ...textGlow(deltaColor(props.ptsDelta)) }">
             {{ formatDelta(props.ptsDelta) }}
           </span>
         </template>
@@ -737,16 +974,16 @@ const textGlow = (color: string) =>
   <!-- 12: Road to Next Tier -->
   <div
     v-else-if="props.overlayStyle === 'road_to_next_tier'"
-    class="w-full max-w-[390px] rounded-2xl p-4 shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md tabular-nums"
-    :class="borderClass"
+    class="w-full max-w-[390px] rounded-2xl p-4 tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_10px_28px_rgba(0,0,0,0.45)]')]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <div class="flex items-baseline justify-between text-xs">
       <span class="font-medium opacity-70" :style="{ color: props.primaryTextColor }">
-        {{ nextTierId ? `Next: ${shortNameForTier(nextTierId)}` : 'Top Tier' }}
+        {{ nextTierId ? `${text.next}: ${shortNameForTier(nextTierId)}` : text.topTier }}
       </span>
       <span class="font-semibold">
-        {{ nextTierId ? `${rrLeft} RR left` : `${props.rr} RR` }}
+        {{ nextTierId ? text.rrLeft(rrLeft) : `${props.rr} RR` }}
       </span>
     </div>
     <div class="mt-3 flex items-center gap-2.5">
@@ -778,36 +1015,36 @@ const textGlow = (color: string) =>
   <!-- 13: RR Sparkline -->
   <div
     v-else-if="props.overlayStyle === 'rr_sparkline'"
-    class="w-full max-w-[370px] rounded-2xl p-4 shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md tabular-nums"
-    :class="borderClass"
+    class="w-full max-w-[370px] rounded-2xl p-4 tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_10px_28px_rgba(0,0,0,0.45)]')]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <div class="flex items-start justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <img :src="currentRankSrc" alt="" class="size-10 shrink-0" :class="iconGlow" />
         <div class="leading-none">
-          <div class="text-xs opacity-65" :style="{ color: props.primaryTextColor }">{{ props.rank }}</div>
+          <div class="text-xs opacity-65" :style="{ color: props.primaryTextColor }">{{ displayRank }}</div>
           <div class="mt-1 text-[20px] font-semibold">{{ props.rr }} RR</div>
         </div>
       </div>
       <div class="text-right leading-none">
         <div
           class="inline-flex items-center gap-0.5 text-xs font-semibold"
-          :style="{ color: deltaColor(netSessionRR) }"
+          :style="{ color: deltaColor(netSessionRR), ...textGlow(deltaColor(netSessionRR)) }"
         >
           <ArrowUpRight v-if="sparkPositive" :size="13" />
           <ArrowDownRight v-else :size="13" />
           {{ formatDelta(netSessionRR) }}
         </div>
         <div class="mt-1 text-[10px] opacity-55" :style="{ color: props.primaryTextColor }">
-          {{ sparkSeries.length }} games
+          {{ text.games(sparkSeries.length) }}
         </div>
       </div>
     </div>
     <div class="mt-3 flex items-end justify-between gap-3 border-t border-white/10 pt-2.5">
       <div class="text-[11px] leading-tight opacity-70" :style="{ color: props.primaryTextColor }">
         <div>ELO {{ props.elo }}</div>
-        <div v-if="!props.disabledWinLose" class="mt-0.5">{{ props.win }}W · {{ props.lose }}L</div>
+        <div v-if="!props.disabledWinLose" class="mt-0.5">{{ props.win }}{{ text.winShort }} · {{ props.lose }}{{ text.loseShort }}</div>
       </div>
       <svg :viewBox="`0 0 ${sparkW} ${sparkH}`" class="h-[42px] w-[164px] shrink-0 overflow-visible">
         <defs>
@@ -840,8 +1077,8 @@ const textGlow = (color: string) =>
   <!-- 14: Session Grid -->
   <div
     v-else-if="props.overlayStyle === 'session_grid'"
-    class="grid w-full max-w-[360px] grid-cols-[96px_1fr] overflow-hidden rounded-2xl shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md tabular-nums"
-    :class="borderClass"
+    class="grid w-full max-w-[360px] grid-cols-[96px_1fr] overflow-hidden rounded-2xl tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_10px_28px_rgba(0,0,0,0.45)]')]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <div class="flex flex-col items-center justify-center gap-1.5 border-r border-white/10 bg-white/[0.03] px-3 py-4 text-center">
@@ -850,28 +1087,33 @@ const textGlow = (color: string) =>
     </div>
     <div class="grid grid-cols-2">
       <div class="border-r border-b border-white/10 px-3.5 py-2.5">
-        <div class="text-[10px] opacity-55" :style="{ color: props.primaryTextColor }">Rating</div>
+        <div class="text-[10px] opacity-55" :style="{ color: props.primaryTextColor }">{{ text.rating }}</div>
         <div class="mt-0.5 text-[20px] leading-tight font-semibold">
           {{ props.rr }} <span class="text-xs font-normal opacity-60">RR</span>
         </div>
       </div>
       <div class="border-b border-white/10 px-3.5 py-2.5">
-        <div class="text-[10px] opacity-55" :style="{ color: props.primaryTextColor }">Last</div>
+        <div class="text-[10px] opacity-55" :style="{ color: props.primaryTextColor }">{{ text.last }}</div>
         <div
           class="mt-0.5 text-[20px] leading-tight font-semibold"
-          :style="{ color: props.disabledLastMatchPoints ? props.textColor : deltaColor(props.ptsDelta) }"
+          :style="{
+            color: props.disabledLastMatchPoints ? props.textColor : deltaColor(props.ptsDelta),
+            ...textGlow(
+              props.disabledLastMatchPoints ? props.textColor : deltaColor(props.ptsDelta),
+            ),
+          }"
         >
           {{ props.disabledLastMatchPoints ? `${props.elo}` : formatDelta(props.ptsDelta) }}
         </div>
       </div>
       <div class="border-r border-white/10 px-3.5 py-2.5">
-        <div class="text-[10px] opacity-55" :style="{ color: props.primaryTextColor }">Session</div>
+        <div class="text-[10px] opacity-55" :style="{ color: props.primaryTextColor }">{{ text.session }}</div>
         <div class="mt-0.5 text-[15px] font-semibold">
-          {{ props.disabledWinLose ? `${props.elo} ELO` : `${props.win}W · ${props.lose}L` }}
+          {{ props.disabledWinLose ? `${props.elo} ELO` : `${props.win}${text.winShort} · ${props.lose}${text.loseShort}` }}
         </div>
       </div>
       <div class="px-3.5 py-2.5">
-        <div class="text-[10px] opacity-55" :style="{ color: props.primaryTextColor }">Winrate</div>
+        <div class="text-[10px] opacity-55" :style="{ color: props.primaryTextColor }">{{ text.winrate }}</div>
         <div class="mt-0.5 text-[15px] font-semibold">{{ props.seasonWinRate }}%</div>
       </div>
     </div>
@@ -880,16 +1122,22 @@ const textGlow = (color: string) =>
   <!-- 15: Peak vs Now -->
   <div
     v-else-if="props.overlayStyle === 'peak_vs_now'"
-    class="w-full max-w-[370px] rounded-2xl px-4 py-3.5 shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md tabular-nums"
-    :class="borderClass"
+    class="w-full max-w-[370px] rounded-2xl px-4 py-3.5 tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_10px_28px_rgba(0,0,0,0.45)]')]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 opacity-80">
-        <img v-if="!props.disabledPeakRankIcon" :src="peakRankSrc" alt="" class="size-10 shrink-0" />
+        <img
+          v-if="!props.disabledPeakRankIcon"
+          :src="peakRankSrc"
+          alt=""
+          class="size-10 shrink-0"
+          :class="iconGlow"
+        />
         <div class="leading-tight">
-          <div class="text-[10px] font-medium opacity-60" :style="{ color: props.primaryTextColor }">Peak</div>
-          <div class="text-sm font-semibold">{{ props.peakName }}</div>
+          <div class="text-[10px] font-medium opacity-60" :style="{ color: props.primaryTextColor }">{{ text.peak }}</div>
+          <div class="text-sm font-semibold">{{ displayPeakName }}</div>
           <div v-if="!props.disabledPeakRR" class="text-[11px] opacity-65" :style="{ color: props.primaryTextColor }">
             {{ props.peakRR }} RR
           </div>
@@ -899,9 +1147,12 @@ const textGlow = (color: string) =>
       <div class="flex items-center gap-2.5">
         <img :src="currentRankSrc" alt="" class="size-11 shrink-0" :class="iconGlow" />
         <div class="leading-tight">
-          <div class="text-[10px] font-medium opacity-60" :style="{ color: props.primaryTextColor }">Now</div>
-          <div class="text-[15px] font-semibold">{{ props.rank }}</div>
-          <div class="text-[11px]" :style="{ color: deltaColor(props.ptsDelta) }">
+          <div class="text-[10px] font-medium opacity-60" :style="{ color: props.primaryTextColor }">{{ text.now }}</div>
+          <div class="text-[15px] font-semibold">{{ displayRank }}</div>
+          <div
+            class="text-[11px]"
+            :style="{ color: deltaColor(props.ptsDelta), ...textGlow(deltaColor(props.ptsDelta)) }"
+          >
             {{ props.rr }} RR<template v-if="!props.disabledLastMatchPoints"> · {{ formatDelta(props.ptsDelta) }}</template>
           </div>
         </div>
@@ -913,18 +1164,22 @@ const textGlow = (color: string) =>
       :style="{ color: props.primaryTextColor }"
     >
       <span v-if="props.leaderboardPlace && !props.disabledLeaderboardPlace">
-        Leaderboard #{{ props.leaderboardPlace }}
+        {{ text.leaderboard }} #{{ props.leaderboardPlace }}
       </span>
       <span v-else>ELO {{ props.elo }}</span>
-      <span v-if="!props.disabledWinLose">{{ props.win }}W {{ props.lose }}L ({{ props.seasonWinRate }}%)</span>
+      <span v-if="!props.disabledWinLose">{{ props.win }}{{ text.winShort }} {{ props.lose }}{{ text.loseShort }} ({{ props.seasonWinRate }}%)</span>
     </div>
   </div>
 
   <!-- 17: Frost Glass -->
   <div
     v-else-if="props.overlayStyle === 'frost_glass'"
-    class="w-full max-w-[340px] rounded-2xl px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_12px_32px_rgba(0,0,0,0.28)] backdrop-blur-xl tabular-nums"
-    :class="!props.disabledBackground && !props.disabledBorder ? 'border border-white/22' : ''"
+    class="w-full max-w-[340px] rounded-2xl px-4 py-3.5 tabular-nums"
+    :class="[
+      !props.disabledBackground && !props.disabledBorder ? 'border border-white/22' : '',
+      blurClass('xl'),
+      shadowClass('shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_12px_32px_rgba(0,0,0,0.28)]'),
+    ]"
     :style="{
       ...rootVars,
       backgroundColor: props.disabledBackground
@@ -933,20 +1188,29 @@ const textGlow = (color: string) =>
     }"
   >
     <div class="flex items-center gap-3.5">
-      <img :src="currentRankSrc" alt="" class="size-12 shrink-0 drop-shadow-[0_4px_10px_rgba(0,0,0,0.3)]" />
+      <img
+        :src="currentRankSrc"
+        alt=""
+        class="size-12 shrink-0"
+        :class="
+          props.disabledGlowEffect
+            ? shadowClass('drop-shadow-[0_4px_10px_rgba(0,0,0,0.3)]')
+            : iconGlow
+        "
+      />
       <div class="min-w-0 flex-1 leading-tight">
         <div class="flex items-baseline justify-between gap-2">
-          <span class="text-[18px] font-semibold tracking-[-0.02em]">{{ props.rank }}</span>
+          <span class="text-[18px] font-semibold tracking-[-0.02em]">{{ displayRank }}</span>
           <span
             v-if="!props.disabledLastMatchPoints"
             class="text-xs font-semibold"
-            :style="{ color: deltaColor(props.ptsDelta) }"
+            :style="{ color: deltaColor(props.ptsDelta), ...textGlow(deltaColor(props.ptsDelta)) }"
           >
             {{ formatDelta(props.ptsDelta) }}
           </span>
         </div>
         <div class="mt-0.5 text-xs opacity-80" :style="{ color: props.primaryTextColor }">
-          {{ props.rr }} RR<template v-if="!props.disabledWinLose"> · {{ props.win }}W {{ props.lose }}L · {{ props.seasonWinRate }}%</template>
+          {{ props.rr }} RR<template v-if="!props.disabledWinLose"> · {{ props.win }}{{ text.winShort }} {{ props.lose }}{{ text.loseShort }} · {{ props.seasonWinRate }}%</template>
         </div>
         <div
           v-if="!props.disabledProgress"
@@ -962,9 +1226,18 @@ const textGlow = (color: string) =>
   <!-- 19: Cam Frame Bar -->
   <div
     v-else-if="props.overlayStyle === 'cam_frame_bar'"
-    class="flex h-11 w-full max-w-[360px] items-center justify-between gap-3 px-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.45)] tabular-nums"
-    :class="!props.disabledBackground && !props.disabledBorder ? 'border-t-2' : ''"
-    :style="{ ...rootVars, backgroundColor: panelBg, borderTopColor: props.progressColor }"
+    class="flex h-11 items-center justify-between gap-3 px-3.5 whitespace-nowrap tabular-nums"
+    :class="[
+      !props.disabledBackground && !props.disabledBorder ? 'border-t-2' : '',
+      blurClass('md'),
+      shadowClass('shadow-[0_8px_24px_rgba(0,0,0,0.45)]'),
+    ]"
+    :style="{
+      ...rootVars,
+      width: `${clampedCamBarWidth}px`,
+      backgroundColor: panelBg,
+      borderTopColor: props.progressColor,
+    }"
   >
     <div class="flex items-center gap-2">
       <img :src="currentRankSrc" alt="" class="size-7 shrink-0" :class="iconGlow" />
@@ -972,14 +1245,14 @@ const textGlow = (color: string) =>
       <span class="text-xs opacity-65" :style="{ color: props.primaryTextColor }">{{ props.rr }} RR</span>
     </div>
     <div v-if="!props.disabledWinLose" class="text-xs font-medium">
-      <span :style="{ color: props.winColor }">{{ props.win }}W</span>
+      <span :style="{ color: props.winColor, ...textGlow(props.winColor) }">{{ props.win }}{{ text.winShort }}</span>
       <span class="mx-1 opacity-30">/</span>
-      <span :style="{ color: props.loseColor }">{{ props.lose }}L</span>
+      <span :style="{ color: props.loseColor, ...textGlow(props.loseColor) }">{{ props.lose }}{{ text.loseShort }}</span>
     </div>
     <div
       v-if="!props.disabledLastMatchPoints"
       class="inline-flex items-center gap-0.5 text-xs font-semibold"
-      :style="{ color: deltaColor(props.ptsDelta) }"
+      :style="{ color: deltaColor(props.ptsDelta), ...textGlow(deltaColor(props.ptsDelta)) }"
     >
       <ArrowUpRight v-if="props.ptsDelta >= 0" :size="13" />
       <ArrowDownRight v-else :size="13" />
@@ -990,26 +1263,29 @@ const textGlow = (color: string) =>
   <!-- 20: Agent Card -->
   <div
     v-else-if="props.overlayStyle === 'agent_card'"
-    class="relative flex w-full max-w-[390px] overflow-hidden rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.5)] backdrop-blur-md tabular-nums"
-    :class="borderClass"
+    class="relative flex w-full max-w-[390px] overflow-hidden rounded-2xl tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_12px_30px_rgba(0,0,0,0.5)]')]"
     :style="{ ...rootVars, backgroundColor: panelBg }"
   >
     <div class="relative z-10 flex flex-1 flex-col justify-between gap-3 px-4 py-3.5">
       <div class="flex items-center gap-2.5">
         <img :src="currentRankSrc" alt="" class="size-9 shrink-0" :class="iconGlow" />
         <div class="leading-tight">
-          <div class="text-[16px] font-semibold">{{ props.rank }} · {{ props.rr }} RR</div>
+          <div class="text-[16px] font-semibold">{{ displayRank }} · {{ props.rr }} RR</div>
           <div class="text-xs opacity-65" :style="{ color: props.primaryTextColor }">
-            {{ latest ? `Last · ${latest.map}` : `ELO ${props.elo}` }}
+            {{ latest ? `${text.last} · ${latest.map}` : `ELO ${props.elo}` }}
           </div>
         </div>
       </div>
       <div v-if="latest" class="flex items-center gap-4 text-xs leading-tight">
         <div>
-          <div class="opacity-55" :style="{ color: props.primaryTextColor }">Score</div>
+          <div class="opacity-55" :style="{ color: props.primaryTextColor }">{{ text.score }}</div>
           <div
             class="mt-0.5 font-semibold"
-            :style="{ color: latest.result === 'Win' ? props.winColor : latest.result === 'Lose' ? props.loseColor : props.textColor }"
+            :style="{
+              color: latest.result === 'Win' ? props.winColor : latest.result === 'Lose' ? props.loseColor : props.textColor,
+              ...textGlow(latest.result === 'Win' ? props.winColor : latest.result === 'Lose' ? props.loseColor : props.textColor),
+            }"
           >
             {{ latest.won }}–{{ latest.lost }}
           </div>
@@ -1024,12 +1300,15 @@ const textGlow = (color: string) =>
         </div>
         <div v-if="!props.disabledLastMatchPoints && latest.rr != null">
           <div class="opacity-55" :style="{ color: props.primaryTextColor }">RR</div>
-          <div class="mt-0.5 font-semibold" :style="{ color: deltaColor(latest.rr) }">
+          <div
+            class="mt-0.5 font-semibold"
+            :style="{ color: deltaColor(latest.rr), ...textGlow(deltaColor(latest.rr)) }"
+          >
             {{ formatDelta(latest.rr) }}
           </div>
         </div>
       </div>
-      <div v-else class="text-xs opacity-60">Waiting for first match</div>
+      <div v-else class="text-xs opacity-60">{{ text.waiting }}</div>
     </div>
     <div v-if="latest" class="relative flex w-[112px] shrink-0 items-center justify-center overflow-hidden">
       <img
@@ -1049,10 +1328,265 @@ const textGlow = (color: string) =>
       </span>
     </div>
   </div>
+
+  <!-- 21: Delta Split -->
+  <div
+    v-else-if="props.overlayStyle === 'delta_split'"
+    class="inline-flex h-[108px] items-stretch overflow-hidden rounded-2xl tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_12px_30px_rgba(0,0,0,0.45)]')]"
+    :style="{ ...rootVars, backgroundColor: panelBg }"
+  >
+    <div
+      class="flex min-w-[216px] items-center justify-center gap-2 px-7 transition-colors duration-300"
+      :style="{ backgroundColor: deltaPanelBg, color: deltaPanelPalette.text }"
+    >
+      <span class="text-[64px] leading-none font-bold tracking-[-0.04em]">
+        {{ formatDelta(props.ptsDelta) }}
+      </span>
+      <span
+        class="self-end mb-[26px] text-[15px] leading-none font-semibold tracking-[0.04em] uppercase"
+        :style="{ color: deltaPanelPalette.muted }"
+      >
+        RR
+      </span>
+    </div>
+    <div class="flex min-w-[124px] shrink-0 flex-col items-center justify-center gap-1.5 px-4 py-3 text-center">
+      <img :src="currentRankSrc" alt="" class="size-10 shrink-0" :class="iconGlow" />
+      <div class="text-[12px] leading-none font-bold tracking-[0.04em] uppercase whitespace-nowrap">
+        {{ displayRank }}
+      </div>
+      <div class="text-[15px] leading-none font-bold">
+        {{ props.rr }}<span class="ml-0.5 text-[11px] font-medium opacity-60" :style="{ color: props.primaryTextColor }">RR</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 22: Act Triangle -->
+  <div
+    v-else-if="props.overlayStyle === 'act_triangle'"
+    class="inline-flex min-w-[348px] items-center gap-5 rounded-2xl px-4 py-3 tabular-nums"
+    :class="[borderClass, blurClass('md'), shadowClass('shadow-[0_12px_30px_rgba(0,0,0,0.45)]')]"
+    :style="{ ...rootVars, backgroundColor: panelBg }"
+  >
+    <svg viewBox="-18 -8 216 196" class="h-[122px] w-[134px] shrink-0" aria-hidden="true">
+      <!-- Outer metallic Act Rank Border (evolves across LVL 1–5 by act wins) -->
+      <g
+        v-for="angle in [0, 120, 240]"
+        :key="angle"
+        :transform="`rotate(${angle} ${actTriCx} ${actTriCy})`"
+      >
+        <!-- LVL 1 (0–24 wins, unlocked at 9): clean beveled frame -->
+        <template v-if="actFrameLevel === 1">
+          <polygon
+            points="12.5,151.5 23.8,145 156.2,145 167.5,151.5"
+            fill="#9ca2a8"
+            stroke="#15171b"
+            stroke-width="1.3"
+            stroke-linejoin="round"
+          />
+          <polygon
+            points="18,148.5 23.8,145 156.2,145 162,148.5"
+            fill="#5e646c"
+            opacity="0.7"
+          />
+        </template>
+
+        <!-- LVL 2 (25–49 wins): beveled frame + small center facet + side accent ticks -->
+        <template v-else-if="actFrameLevel === 2">
+          <polygon
+            points="10,153 23.8,145 156.2,145 170,153"
+            fill="#b4bac0"
+            stroke="#15171b"
+            stroke-width="1.3"
+            stroke-linejoin="round"
+          />
+          <polygon
+            points="16,149.4 23.8,145 156.2,145 164,149.4"
+            fill="#697078"
+            opacity="0.7"
+          />
+          <polygon
+            points="54,153 90,160.5 126,153"
+            fill="#838990"
+            stroke="#15171b"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+          <polygon points="90,160.5 126,153 90,153" fill="#5e646c" opacity="0.6" />
+          <line x1="82" y1="165" x2="98" y2="165" stroke="#e4e7eb" stroke-width="1.5" stroke-linecap="round" />
+        </template>
+
+        <!-- LVL 3 (50–74 wins): heavy faceted armor plates + arched wire brackets -->
+        <template v-else-if="actFrameLevel === 3">
+          <!-- Open white wire bracket -->
+          <path
+            d="M 60,158 L 68,167.5 L 112,167.5 L 120,158"
+            fill="none"
+            stroke="#e7eaee"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <!-- Left faceted armor plate -->
+          <polygon
+            points="7,155 23.8,145 90,145 90,160.5 42,160.5"
+            fill="#a7adb4"
+            stroke="#15171b"
+            stroke-width="1.3"
+            stroke-linejoin="round"
+          />
+          <polygon points="7,155 23.8,145 58,153.5 42,160.5" fill="#d5dae0" />
+          <!-- Right faceted armor plate -->
+          <polygon
+            points="173,155 156.2,145 90,145 90,160.5 138,160.5"
+            fill="#7a8088"
+            stroke="#15171b"
+            stroke-width="1.3"
+            stroke-linejoin="round"
+          />
+          <polygon points="173,155 156.2,145 122,153.5 138,160.5" fill="#9ea4ab" />
+          <!-- Inner bevel strip -->
+          <line x1="26" y1="149.5" x2="154" y2="149.5" stroke="#15171b" stroke-width="0.9" opacity="0.55" />
+        </template>
+
+        <!-- LVL 4 (75–99 wins): mitered rails + solid white brackets + corner finials -->
+        <template v-else-if="actFrameLevel === 4">
+          <polygon
+            points="13.4,151 23.8,145 156.2,145 166.6,151"
+            fill="#969ca2"
+            stroke="#15171b"
+            stroke-width="1.3"
+            stroke-linejoin="round"
+          />
+          <line x1="26" y1="156.5" x2="54" y2="156.5" stroke="#e4e7eb" stroke-width="1.3" stroke-linecap="round" />
+          <line x1="126" y1="156.5" x2="154" y2="156.5" stroke="#e4e7eb" stroke-width="1.3" stroke-linecap="round" />
+          <path
+            d="M 59,145 L 68,162 L 112,162 L 121,145 L 114.5,145 L 107.5,155.2 L 72.5,155.2 L 65.5,145 Z"
+            fill="#e7eaee"
+            stroke="#15171b"
+            stroke-width="1.3"
+            stroke-linejoin="round"
+          />
+          <g transform="translate(90, 9.5)">
+            <path
+              d="M 0,-7.2 L 6.2,1 Q 7.1,2.5 5.2,3.1 L 1.4,3.1 L 1.4,5.1 L -1.4,5.1 L -1.4,3.1 L -5.2,3.1 Q -7.1,2.5 -6.2,1 Z"
+              fill="none"
+              stroke="#e7eaee"
+              stroke-width="1.3"
+              stroke-linejoin="round"
+            />
+            <circle cx="0" cy="-0.4" r="1" fill="#e7eaee" />
+            <line x1="-2.2" y1="7" x2="2.2" y2="7" stroke="#e7eaee" stroke-width="1.15" stroke-linecap="round" />
+          </g>
+        </template>
+
+        <!-- LVL 5 (100+ wins): flared armored wings + segmented white plates + clasp -->
+        <template v-else>
+          <!-- Flared dark backing rail -->
+          <polygon
+            points="0,159 23.8,145 156.2,145 180,159"
+            fill="#1f2328"
+            stroke="#111317"
+            stroke-width="1.4"
+            stroke-linejoin="round"
+          />
+          <!-- Left & right angled silver wing plates -->
+          <polygon
+            points="2,158.5 23.8,145 78,145 74,158.5"
+            fill="#cfd4da"
+            stroke="#14161a"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+          <polygon
+            points="178,158.5 156.2,145 102,145 106,158.5"
+            fill="#a4abb3"
+            stroke="#14161a"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+          <!-- Segmented dark cutouts inside wings -->
+          <polygon points="28,148.5 52,148.5 48,154 24,154" fill="#17191d" />
+          <polygon points="152,148.5 128,148.5 132,154 156,154" fill="#17191d" />
+          <!-- Center clasp & twin white bars -->
+          <path
+            d="M 71,158.5 L 77,165 L 103,165 L 109,158.5 L 103,158.5 L 99,161.5 L 81,161.5 L 77,158.5 Z"
+            fill="#e7eaee"
+            stroke="#14161a"
+            stroke-width="1.1"
+            stroke-linejoin="round"
+          />
+          <rect x="85" y="145.5" width="3" height="10" rx="0.8" fill="#f2f5f8" stroke="#14161a" stroke-width="0.9" />
+          <rect x="92" y="145.5" width="3" height="10" rx="0.8" fill="#f2f5f8" stroke="#14161a" stroke-width="0.9" />
+        </template>
+      </g>
+
+      <!-- Dark inner recess triangle -->
+      <polygon
+        points="90,30.3 23.8,145 156.2,145"
+        fill="#17191d"
+        stroke="#52575e"
+        stroke-width="1.2"
+        stroke-linejoin="round"
+      />
+
+      <!-- 49 faceted win triangles (7 rows, highest ranks at apex) -->
+      <g v-for="(cell, i) in actTriangleCells" :key="i">
+        <polygon
+          :points="cell.facets[0]"
+          :fill="i < actWinTiers.length ? actTrianglePalette(actWinTiers[i]!)[0] : actTriangleEmptyPalette[0]"
+        />
+        <polygon
+          :points="cell.facets[1]"
+          :fill="i < actWinTiers.length ? actTrianglePalette(actWinTiers[i]!)[1] : actTriangleEmptyPalette[1]"
+        />
+        <polygon
+          :points="cell.facets[2]"
+          :fill="i < actWinTiers.length ? actTrianglePalette(actWinTiers[i]!)[2] : actTriangleEmptyPalette[2]"
+        />
+        <polygon
+          :points="cell.outline"
+          fill="none"
+          stroke="#15171b"
+          stroke-width="0.95"
+          stroke-linejoin="round"
+        />
+        <path
+          v-if="i < actWinTiers.length && actWinTiers[i]! >= 27"
+          :d="cell.glint"
+          fill="none"
+          stroke="#fffbe0"
+          stroke-width="1.15"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
+    </svg>
+    <div class="flex min-w-0 flex-col gap-2 leading-none">
+      <div class="flex items-center gap-2.5">
+        <img :src="currentRankSrc" alt="" class="size-8 shrink-0" :class="iconGlow" />
+        <span class="text-[18px] font-bold tracking-[0.02em] uppercase whitespace-nowrap">
+          {{ displayRank }}
+        </span>
+      </div>
+      <div class="flex items-baseline gap-1.5">
+        <span class="text-[28px] font-bold tracking-[-0.02em]">{{ props.rr }}</span>
+        <span class="text-[12px] font-semibold opacity-60" :style="{ color: props.primaryTextColor }">
+          RR
+        </span>
+        <span
+          v-if="!props.disabledLastMatchPoints"
+          class="ml-1 text-[15px] font-semibold"
+          :style="{ color: deltaColor(props.ptsDelta), ...textGlow(deltaColor(props.ptsDelta)) }"
+        >
+          {{ formatDelta(props.ptsDelta) }}
+        </span>
+      </div>
+      <div class="text-[12px] font-medium opacity-70" :style="{ color: props.primaryTextColor }">
+        {{ text.actWins(actWinCount) }}<template v-if="actBorderLevel > 0"> · LVL {{ actBorderLevel }}</template>
+      </div>
+    </div>
+  </div>
 </template>
 
-<style scoped>
-.corner-clip {
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
-}
-</style>
+<style scoped></style>

@@ -13,6 +13,7 @@ interface Props {
   disabledPeakRankIcon?: boolean
   disabledBackground?: boolean
   disabledBorder?: boolean
+  disabledBlur?: boolean
   disabledGlowEffect?: boolean
   disabledWinLose?: boolean
   disabledProgress?: boolean
@@ -43,6 +44,7 @@ const props = withDefaults(defineProps<Props>(), {
   disabledPeakRankIcon: false,
   disabledBackground: false,
   disabledBorder: false,
+  disabledBlur: false,
   disabledWinLose: false,
   disabledProgress: false,
   disabledGlowEffect: false,
@@ -79,6 +81,7 @@ function extractRankNumber(rank: string): string {
     :class="{
       'overflow-hidden border-[2px] border-white/10': !disabledBackground,
       'border-none': disabledBorder,
+      'backdrop-blur-md': !disabledBlur,
       'h-fit': disabledBackground,
     }"
   >
